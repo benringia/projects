@@ -27,7 +27,7 @@ A marketing email (EDM) for One More Pack, my Roblox card shop game.
 | File | What it is |
 |---|---|
 | `template.html` | The template to load into Mailchimp |
-| `index.html` | The browser preview, built from the template by `../build_preview.py` |
+| `index.html` | The browser preview with sample values, built from the template by `../build_preview.py` (full image URLs, so its code still shows the images pasted anywhere) |
 | `images/` | Images sized at 2x for sharp screens, compressed (JPG for photos, PNG for cut-outs) |
 
 Rebuild the preview after editing the template: `python emails/build_preview.py`.
