@@ -71,6 +71,41 @@ Fonts: **Inter** (body) + **JetBrains Mono** (code, BC logo, accents) — loaded
 - `js/jquery-3.4.1.min.js` — present but **not loaded** in the current HTML
 
 
+## Projects in their own repos
+
+Some projects live in their own repos, each published as its own GitHub Pages site, and the portfolio's cards link
+there (each card's picture stays in `images/`). Their local copies sit in `C:/Users/Ben/Documents/web-projects/`:
+
+| Project | Repo | Live |
+|---|---|---|
+| One More Pack GSAP landing page | `benringia/one-more-pack-landing` | https://benringia.github.io/one-more-pack-landing/ |
+| One More Pack monthly update email | `benringia/one-more-pack-email` | https://benringia.github.io/one-more-pack-email/ |
+| Kiln & Tide Black Friday email | `benringia/kiln-and-tide-email` | https://benringia.github.io/kiln-and-tide-email/ |
+
+- `emails/` only keeps the old email addresses working (they were shared before the move): each folder's
+  `index.html` sends visitors on to the new preview, and its `images/` stay for emails already sent. No code there.
+- A new project with its own repo: its card links to the live site and to the repo (`Code`), never to a folder here.
+
+## Public repo
+
+- Nothing private goes in: no resume or CV, no phone number, no employer names, no resume notes.
+- The history was rewritten on 2026-12-05. A clone made before that date must be cloned again, never pushed or merged
+  into this one.
+
+## Tests
+
+`node --test "tests/*.test.mjs"` from the root (Node's own runner, no packages). Run them before every push.
+- `tests/portfolio.test.mjs`: the moved projects' cards open their own sites and repos, the old email addresses
+  still send visitors on, and the sitemap.
+- `tests/privacy.test.mjs`: no resume or CV document, and no file holding a term listed in `~/.private-terms`
+  (outside every repo, since the terms are private themselves; the check is skipped without it). Never write a
+  private term into a test or any other file here.
+
+## Sitemap
+
+`sitemap.xml` lists the portfolio root with a `lastmod`. A project site can't serve `robots.txt` (it must sit at the
+domain root), so the sitemap is submitted in Google Search Console. Each project repo has its own sitemap.
+
 ## Adding Project Cards
 
 - Always inspect existing cards in the target section before writing new markup
