@@ -11,7 +11,8 @@ files are committed, because Pages serves them as they are. No npm packages: the
 built-ins only.
 
 Every page works with JavaScript off. The scripts only add small things: `js/site.js` shows Copy email, and
-`js/old-links.js` (start page only) sends old `#tab` links to their new pages.
+`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/live.js` brings the project
+screens to life when pointed at; without it the still screens show.
 
 ## The file map
 
@@ -30,7 +31,9 @@ Every page works with JavaScript off. The scripts only add small things: `js/sit
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and all page styles |
 | `css/og.css` | the share cards' styles |
-| `js/site.js` | Copy email |
+| `js/site.js` | Copy email; loads `js/live.js` |
+| `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt), and on a phone when nearly all on screen |
+| `js/live-rules.js` | the live screens' timings and rules, free of the page so the tests can run them |
 | `js/old-links.js` | start page only: old `#tab` links to their new places |
 | `fonts/` | WOFF2 files and their OFL licence texts |
 | `img/` | the pictures (`-s.webp`: small copies) |
@@ -219,7 +222,7 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 
 `node --test "tests/*.test.mjs"` from the root (or `npm test`). Run them before every commit.
 - `tests/site.test.mjs`: the pure modules (`html`, `safeUrl`, page paths and links, the More than picks, the old tab
-  links) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
+  links, the live screens' timings and tilt) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
   updated date).
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
   stylesheet loading only the repo's own).
@@ -231,7 +234,8 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 - `tests/privacy.test.mjs`: no file holds a term listed in `~/.private-terms` (outside every repo, since the terms are
   private themselves; those checks are skipped without it), no resume or CV document but the public one, and that one
   printed from its page with no private term in its bytes. Never write a private term into a test or any other file.
-- `tests/helpers.mjs`: helpers the others share (reading files, page lists, picture sizes, link and size checks).
+- `tests/helpers.mjs`: helpers the others share (reading files, page lists, picture sizes, link and size checks, a
+  script's weight with the modules it imports).
 
 ## Sitemap
 

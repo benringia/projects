@@ -176,6 +176,12 @@ h1 span { display: block; }
 }
 .scene-phone .scene-screen { aspect-ratio: 390 / 844; border-radius: 2.5cqw; }
 .scene-screen > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* What js/live.js lays over a screen: the whole page a tour scrolls through, an app's second view, a recording */
+.scene-screen > .scene-tour { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+.scene-view, .live-clip {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top;
+  opacity: 0; border-radius: inherit;
+}
 .flat { position: relative; border-radius: 10px; }
 .flat img {
   display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: inherit; background: var(--surface);
@@ -278,6 +284,18 @@ p { text-wrap: pretty; }
 }
 @keyframes rise-out { to { transform: translateY(-18px); opacity: 0; } }
 @keyframes rise-in { from { transform: translateY(22px); opacity: 0; } }
+/* A flat picture leans toward the pointer, lit where the pointer is (js/live.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .flat[data-live="tilt"] img {
+    transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out;
+  }
+  .flat[data-live="tilt"]::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / .45), transparent 60%);
+    mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s;
+  }
+  .flat[data-live="tilt"].is-on::after { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

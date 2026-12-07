@@ -7,7 +7,8 @@ import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
 import { safeUrl } from '../site/html.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pageUrls, pngSize, read, textOf } from './helpers.mjs';
+import { gzipSync } from 'node:zlib';
+import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pageUrls, pngSize, read, scriptBytes, textOf } from './helpers.mjs';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
 const metaContent = (page, key, value) =>
@@ -313,6 +314,45 @@ test("each page's first screen is at most 150 KB", () => {
   for (const { id, path } of PAGES) {
     const bytes = firstScreenBytes(path);
     assert.ok(bytes <= 150 * 1024, `${id}: first screen is ${(bytes / 1024).toFixed(1)} KB, the limit is 150 KB`);
+  }
+});
+
+test('the first screen counts the modules the page scripts import', () => {
+  const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js'));
+});
+
+test('live screens stay still with reduced motion, and phones on Data Saver play nothing by themselves', () => {
+  const source = read('js/live.js');
+  assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(source, /saveData/);
+  assert.match(read('js/site.js'), /^import '\.\/live\.js';$/m);
+});
+
+// [start, end] of every @media (prefers-reduced-motion: no-preference) block, by counting braces.
+const noPreferenceBlocks = (css) => {
+  const marker = '@media (prefers-reduced-motion: no-preference)';
+  const blocks = [];
+  for (let start = css.indexOf(marker); start >= 0; start = css.indexOf(marker, start + 1)) {
+    let depth = 0;
+    for (let i = css.indexOf('{', start); i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      if (css[i] === '}' && --depth === 0) {
+        blocks.push([start, i]);
+        break;
+      }
+    }
+  }
+  return blocks;
+};
+
+test('the live pictures turn and fade only for people who allow motion', () => {
+  const css = read('css/site.css');
+  const blocks = noPreferenceBlocks(css);
+  const inside = (index) => blocks.some(([start, end]) => index > start && index < end);
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const [, selector, body] = match;
+    if (/^\s*\.(scene|flat)/.test(selector) && /rotate[XY]\(|transition\s*:/.test(body)) assert.ok(inside(match.index), selector.trim());
   }
 });
 

@@ -63,8 +63,20 @@ export const localRefs = (pagePath, markup) => {
   return refs;
 };
 
+// A script and every module it imports (import ... from './x.js' and import './x.js'), each file once, gzipped.
+export const scriptBytes = (path, counted = new Set()) => {
+  if (counted.has(path)) return 0;
+  counted.add(path);
+  const source = readFileSync(join(ROOT, path));
+  const imports = [...source.toString('utf8').matchAll(/^\s*import\s+(?:[^'";]+?\s+from\s+)?['"](\.{1,2}\/[^'"]+)['"]/gm)];
+  return imports.reduce(
+    (total, [, ref]) => total + scriptBytes(posix.normalize(posix.join(posix.dirname(path), ref)), counted),
+    gzipSync(source).length,
+  );
+};
+
 // What a visitor downloads before scrolling: the page, its stylesheets (and the files they name), its scripts
-// and its pictures that are not lazy. Every file but the pictures and fonts is counted gzipped.
+// (and the modules they import) and its pictures that are not lazy. Every file but the pictures and fonts is counted gzipped.
 export const firstScreenBytes = (pagePath) => {
   const page = readFileSync(join(ROOT, pagePath));
   const markup = page.toString('utf8');
@@ -78,9 +90,10 @@ export const firstScreenBytes = (pagePath) => {
     total += gzipSync(readFileSync(join(ROOT, sheet))).length;
     for (const [, , ref] of read(sheet).matchAll(/url\((['"]?)([^'")]+)\1\)/g)) total += size(fileAt(sheet, ref));
   }
+  const scripts = new Set();
   for (const [tag] of markup.matchAll(/<script\b[^>]*>/g)) {
     const src = attr(tag, 'src');
-    if (src) total += gzipSync(readFileSync(join(ROOT, fileAt(`${folder}/x`, src)))).length;
+    if (src) total += scriptBytes(fileAt(`${folder}/x`, src), scripts);
   }
   for (const [tag] of markup.matchAll(/<img\b[^>]*>/g)) {
     if (attr(tag, 'loading') === 'lazy') continue;

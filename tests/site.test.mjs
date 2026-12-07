@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
 import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
+import { autoPlays, tiltFor, tourDuration, visibleAction } from '../js/live-rules.js';
 import { parseContact } from '../site/contact.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
 import * as data from '../site/data.mjs';
@@ -56,6 +57,40 @@ test("More than shows each other area's first project the page does not feature"
     { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'email', projectId: 'kiln' }, { roleId: 'ai', projectId: 'fish' }]);
   assert.deepEqual(othersFor('all', FEATURED), []);
 });
+test('a tour runs 0.75 s a screen, between 4 and 6 s, and not at all for a page that fits', () => {
+  assert.equal(tourDuration(0, 500), 0);
+  assert.equal(tourDuration(1, 500), 0);
+  assert.equal(tourDuration(500, 500), 4000);
+  assert.equal(tourDuration(3000, 500), 4500);
+  assert.equal(tourDuration(20000, 500), 6000);
+  assert.equal(tourDuration(3000, 0), 0);
+});
+
+test('on a phone a big picture plays at 75% on screen and rests under 35%', () => {
+  assert.equal(visibleAction(1), 'play');
+  assert.equal(visibleAction(0.75), 'play');
+  assert.equal(visibleAction(0.5), null);
+  assert.equal(visibleAction(0.35), null);
+  assert.equal(visibleAction(0.34), 'rest');
+  assert.equal(visibleAction(0), 'rest');
+});
+
+test('only big pictures on a touch screen play by themselves, never with Data Saver or reduced motion', () => {
+  const phone = { touchOnly: true, saveData: false, reducedMotion: false, big: true };
+  assert.equal(autoPlays(phone), true);
+  for (const change of [{ touchOnly: false }, { saveData: true }, { reducedMotion: true }, { big: false }]) {
+    assert.equal(autoPlays({ ...phone, ...change }), false, JSON.stringify(change));
+  }
+});
+
+test('the tilt leans toward the pointer, 14 degrees across and 10 up and down, with the light under it', () => {
+  const box = { left: 100, top: 50, width: 400, height: 200 };
+  assert.deepEqual(tiltFor(300, 150, box), { rx: '0.00deg', ry: '0.00deg', lx: '50.0%', ly: '50.0%' });
+  assert.deepEqual(tiltFor(500, 50, box), { rx: '5.00deg', ry: '7.00deg', lx: '100.0%', ly: '0.0%' });
+  assert.deepEqual(tiltFor(900, 900, box), { rx: '-5.00deg', ry: '7.00deg', lx: '100.0%', ly: '100.0%' });
+  assert.deepEqual(tiltFor(10, 10, { left: 0, top: 0, width: 0, height: 0 }), { rx: '0.00deg', ry: '0.00deg', lx: '50.0%', ly: '50.0%' });
+});
+
 test('old tab links go to their new places', () => {
   const moves = { '#emails': 'email/', '#fswebsites': 'shopify/', '#claudecode': 'ai/', '#bots': 'ai/', '#godotgames': 'ai/',
     '#recents': '#work', '#websites': '#more', '#jsapps': '#more', '#about': '#top', '#home': '#top' };
