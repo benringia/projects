@@ -1,5 +1,5 @@
 import { html, raw, safeUrl } from './html.mjs';
-import { hrefTo, pagePath, pageUrl, rootHref } from './rules.mjs';
+import { hrefTo, othersFor, pagePath, pageUrl, rootHref } from './rules.mjs';
 
 const CSP =
   "default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -85,6 +85,142 @@ const renderFooter = ({ SITE }) => html`<footer class="site-footer">
     </div>
   </footer>`;
 
+const renderPicture = (id, picture, attrs) =>
+  html`<img${picture.contain ? raw(' class="contain"') : ''} src="${safeUrl(rootHref(id, picture.src))}" width="${picture.width}" height="${picture.height}" alt="${attrs.alt}"${attrs.first ? raw(' fetchpriority="high"') : raw(' loading="lazy"')}>`;
+
+const renderSpread = (id, projectId, first, { PROJECTS }) => {
+  const project = PROJECTS[projectId];
+  return html`<article class="spread" data-hue="${project.hue}" data-project="${projectId}">
+          <figure>${renderPicture(id, project.picture, { alt: project.picture.alt, first })}</figure>
+          <div>
+            <p class="kind">${project.kind}</p>
+            <h3>${project.name}</h3>
+            <p>${project.summary}</p>${project.facts.length ? html`
+            <ul class="facts">
+              ${lines(project.facts.map((fact) => html`<li>${fact}</li>`), '              ')}
+            </ul>` : ''}
+            <dl class="meta">
+              <div><dt>My part</dt><dd>${project.part}</dd></div>
+              <div><dt>Built with</dt><dd>${project.builtWith}</dd></div>
+            </dl>
+            <div class="links">
+              ${lines(project.links.map((link, i) => html`<a class="button${i === 0 ? ' button--primary' : ''}" href="${safeUrl(link.href)}">${link.label}</a>`), '              ')}
+            </div>${project.note ? html`
+            <p class="note">${project.note}</p>` : ''}
+          </div>
+        </article>`;
+};
+
+const renderWork = (id, data) => {
+  const role = data.ROLES.find((entry) => entry.id === id);
+  return html`<section id="work" class="work wrap" aria-labelledby="work-title">
+      <h2 class="visually-hidden" id="work-title">Selected work</h2>
+      <p class="work-intro">${role.intro}</p>
+
+      <div class="spreads">
+        ${lines(role.featured.map((projectId, i) => renderSpread(id, projectId, i === 0, data)), '        ')}
+      </div>
+    </section>`;
+};
+
+const renderOther = (id, { roleId, projectId }, { ROLES, PROJECTS }) => {
+  const role = ROLES.find((entry) => entry.id === roleId);
+  const project = PROJECTS[projectId];
+  const { small } = project.picture;
+  return html`<li class="other" data-hue="${roleId}" data-project="${projectId}">
+          <figure>${renderPicture(id, { ...small, contain: project.picture.contain }, { alt: project.picture.alt, first: false })}</figure>
+          <p class="kind">${role.label}</p>
+          <h3>${project.name}</h3>
+          <p>${project.line}</p>
+          <a href="${safeUrl(hrefTo(id, roleId))}">${role.see}</a>
+        </li>`;
+};
+
+const renderMoreThan = (id, data) => {
+  if (id === 'all') return '';
+  const role = data.ROLES.find((entry) => entry.id === id);
+  return html`
+
+    <section id="more-than" class="more-than wrap" aria-labelledby="more-than-title">
+      <h2 id="more-than-title">${role.moreThan}</h2>
+      <ul class="others">
+        ${lines(othersFor(id, data.ROLES).map((other) => renderOther(id, other, data)), '        ')}
+      </ul>
+    </section>`;
+};
+
+const renderHow = ({ HOW }) => html`<section id="how" class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How I work</h2>
+        <div class="how-body">
+          <div class="plain">
+            ${lines(HOW.sentences.map((sentence) => html`<p>${sentence}</p>`), '            ')}
+          </div>
+          <div class="catch" data-hue="ai">
+            <p class="kind">What the review caught</p>
+            <p>${HOW.caught}</p>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+const renderRow = (row) => html`<tr><td>${row.name}</td><td><span class="tag"${row.hue ? html` data-hue="${row.hue}"` : ''}>${row.kind}</span></td><td>${row.builtWith}</td><td><a href="${safeUrl(row.href)}">${row.label}</a></td></tr>`;
+
+const renderMoreWork = ({ MORE_WORK, SITE }) => html`<section id="more" class="section" aria-labelledby="more-title">
+      <div class="wrap">
+        <h2 id="more-title">More work</h2>
+        <table class="index">
+          <caption>Client sites, apps and games, newest first.</caption>
+          <thead><tr><th scope="col">Project</th><th scope="col">Kind</th><th scope="col">Built with</th><th scope="col">Open</th></tr></thead>
+          <tbody>
+            ${lines(MORE_WORK.map(renderRow), '            ')}
+          </tbody>
+        </table>
+        <p class="older">Older practice projects (JavaScript exercises and small games) are on <a href="${safeUrl(SITE.github)}">GitHub</a>.</p>
+      </div>
+    </section>`;
+
+const renderExperience = ({ EXPERIENCE }) => html`<section id="experience" class="section" aria-labelledby="experience-title">
+      <div class="wrap">
+        <h2 id="experience-title">Experience</h2>
+        <ol class="timeline" reversed>
+          ${lines(EXPERIENCE.map((job) => html`<li><time>${job.when}</time><div><strong>${job.role}</strong><span>${job.text}</span></div></li>`), '          ')}
+        </ol>
+      </div>
+    </section>`;
+
+const renderContact = (id, { SITE, FACTS }) => html`<section id="contact" class="section contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div>
+          <h2 id="contact-title">Send me the job post.</h2>
+          <p>Tell me what you're hiring for and I'll answer with the work that fits it.</p>
+          <div class="links">
+            <a class="button button--primary" href="${safeUrl(`mailto:${SITE.email}`)}">Email me</a>
+            <button class="button" type="button" id="copy-email" data-email="${SITE.email}" hidden>Copy email</button>
+            <a class="button" href="${safeUrl(SITE.linkedin)}">LinkedIn</a>
+            <a class="button" href="${safeUrl(SITE.github)}">GitHub</a>
+            <a class="button" href="${safeUrl(rootHref(id, 'resume/'))}">Resume</a>
+          </div>
+          <p class="visually-hidden" id="copy-status" aria-live="polite"></p>
+        </div>
+        <dl class="hire-facts">
+          ${lines(FACTS.map(([term, detail]) => html`<div><dt>${term}</dt><dd>${detail}</dd></div>`), '          ')}
+        </dl>
+      </div>
+    </section>`;
+
+const renderBody = (id, data) => html`${renderHero(id, data)}
+
+    ${renderWork(id, data)}${renderMoreThan(id, data)}
+
+    ${renderHow(data)}
+
+    ${renderMoreWork(data)}
+
+    ${renderExperience(data)}
+
+    ${renderContact(id, data)}`;
+
 export const renderPage = (id, data) => `<!doctype html>
 <html lang="en">
 ${renderHead(id, data)}
@@ -92,7 +228,7 @@ ${renderHead(id, data)}
   ${renderHeader(id, data)}
 
   <main id="top">
-    ${renderHero(id, data)}
+    ${renderBody(id, data)}
   </main>
 
   ${renderFooter(data)}

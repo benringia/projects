@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,3 +43,16 @@ export const textOf = (markup) =>
     .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity])
     .replace(/\s+/g, ' ')
     .trim();
+
+export const localRefs = (pagePath, markup) => {
+  const refs = [];
+  for (const [, , value] of markup.matchAll(/\s(href|src)="([^"]*)"/g)) {
+    if (value === '' || value.startsWith('#') || /^(https:|mailto:)/i.test(value)) continue;
+    const target = value.replace(/[#?].*$/, '');
+    let path = posix.normalize(posix.join(posix.dirname(pagePath), target));
+    if (path === './') path = 'index.html';
+    else if (path.endsWith('/')) path += 'index.html';
+    refs.push(path);
+  }
+  return refs;
+};

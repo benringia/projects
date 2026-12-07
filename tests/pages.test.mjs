@@ -3,8 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as data from '../site/data.mjs';
 import { buildSite } from '../site/render.mjs';
-import { hrefTo, pageUrl, rootHref } from '../site/rules.mjs';
-import { PAGES, attr, pageHtml, read, textOf } from './helpers.mjs';
+import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
+import { safeUrl } from '../site/html.mjs';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { PAGES, ROOT, attr, localRefs, pageHtml, read, textOf } from './helpers.mjs';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
 const metaContent = (page, key, value) =>
@@ -89,4 +92,146 @@ test('the sitemap lists the five pages with the updated date', () => {
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc), PAGES.map(({ id }) => pageUrl(id)));
   const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(([, date]) => date);
   assert.deepEqual(dates, PAGES.map(() => data.SITE.updated));
+});
+
+const CSP =
+  "default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
+const spreads = (page) => [...page.matchAll(/<article class="spread"[^>]*>[\s\S]*?<\/article>/g)].map(([markup]) => markup);
+
+test('each page features exactly its projects, in order', () => {
+  for (const { id } of PAGES) {
+    const projects = spreads(pageHtml(id)).map((markup) => attr(markup.match(/<article[^>]*>/)[0], 'data-project'));
+    assert.deepEqual(projects, role(id).featured, id);
+  }
+});
+
+test("Ben's first rule, part 2: role pages show the other three areas and link their pages; the start page does not", () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const items = [...page.matchAll(/<li class="other"[^>]*>[\s\S]*?<\/li>/g)].map(([markup]) => markup);
+    const expected = othersFor(id, data.ROLES);
+    assert.equal(page.includes('id="more-than"'), id !== 'all', `${id}: More than section`);
+    assert.deepEqual(
+      items.map((markup) => ({ roleId: attr(markup.match(/<li[^>]*>/)[0], 'data-hue'), projectId: attr(markup.match(/<li[^>]*>/)[0], 'data-project') })),
+      expected,
+      id,
+    );
+    items.forEach((markup, i) => {
+      assert.equal(attr(markup.match(/<a\b[^>]*>/)[0], 'href'), hrefTo(id, expected[i].roleId), `${id}: link ${i}`);
+    });
+    if (id !== 'all') assert.equal(textOf(page.match(/<section id="more-than"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/)[1]), role(id).moreThan, `${id}: heading`);
+  }
+});
+
+test('every page has How I work, the whole More work table, Experience and Contact', () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    for (const section of ['how', 'more', 'experience', 'contact']) assert.ok(page.includes(`<section id="${section}"`), `${id}: #${section}`);
+    const body = page.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
+    assert.equal(body.match(/<tr\b/g).length, 16, `${id}: table rows`);
+    assert.equal(page.match(/<ol class="timeline"[^>]*>([\s\S]*?)<\/ol>/)[1].match(/<li\b/g).length, 6, `${id}: timeline`);
+    assert.equal(page.match(/<dl class="hire-facts">([\s\S]*?)<\/dl>/)[1].match(/<dt\b/g).length, 5, `${id}: facts`);
+  }
+});
+
+test('the projects that live in their own repos open their own site and code', () => {
+  const OWN = [['landing', 'one-more-pack-landing', ['how-it-moves.html']], ['kiln', 'kiln-and-tide-email', []], ['ompEmail', 'one-more-pack-email', []]];
+  for (const { id } of PAGES) {
+    for (const markup of spreads(pageHtml(id))) {
+      const project = attr(markup.match(/<article[^>]*>/)[0], 'data-project');
+      const own = OWN.find(([key]) => key === project);
+      if (!own) continue;
+      const [, repo, extra] = own;
+      assert.ok(markup.includes(`href="https://benringia.github.io/${repo}/"`), `${id}: ${project} site`);
+      assert.ok(markup.includes(`href="https://github.com/benringia/${repo}"`), `${id}: ${project} code`);
+      for (const file of extra) assert.ok(markup.includes(`href="https://benringia.github.io/${repo}/${file}"`), `${id}: ${project} ${file}`);
+    }
+  }
+});
+
+test('every picture has alt text, a width and a height; only the first featured one loads eagerly', () => {
+  for (const { id } of PAGES) {
+    const images = [...pageHtml(id).matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+    assert.ok(images.length >= role(id).featured.length, `${id}: pictures`);
+    images.forEach((tag, i) => {
+      assert.ok(attr(tag, 'alt'), `${id}: alt ${i}`);
+      assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: size ${i}`);
+      if (i === 0) {
+        assert.equal(attr(tag, 'fetchpriority'), 'high', `${id}: first is high priority`);
+        assert.equal(attr(tag, 'loading'), undefined, `${id}: first is not lazy`);
+      } else {
+        assert.equal(attr(tag, 'loading'), 'lazy', `${id}: picture ${i} is lazy`);
+        assert.equal(attr(tag, 'fetchpriority'), undefined, `${id}: picture ${i} is not high priority`);
+      }
+    });
+  }
+});
+
+test('every link inside the site resolves to a file', () => {
+  for (const { id, path } of PAGES) {
+    for (const ref of localRefs(path, pageHtml(id))) assert.ok(existsSync(join(ROOT, ref)), `${id}: ${ref} exists`);
+  }
+});
+
+test('links are https:, mailto: or inside the site', () => {
+  for (const { id } of PAGES) {
+    for (const [, , value] of pageHtml(id).matchAll(/\s(href|src)="([^"]*)"/g)) {
+      assert.doesNotThrow(() => safeUrl(value), `${id}: unsafe link`);
+    }
+  }
+});
+
+test('no inline script, inline style or event handler, and the CSP is set', () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    for (const [tag] of page.matchAll(/<script\b[^>]*>/g)) assert.ok(/\ssrc="/.test(tag), `${id}: script without src`);
+    assert.ok(!/<style\b/.test(page), `${id}: no style tag`);
+    assert.ok(!/\sstyle="/.test(page), `${id}: no style attribute`);
+    assert.ok(!/\son[a-z]+=/i.test(page), `${id}: no event handler`);
+    assert.equal(metaContent(page, 'http-equiv', 'Content-Security-Policy'), CSP, `${id}: CSP`);
+  }
+});
+
+test('no page reads as AI-made: none of the banned words, em dashes or arrows', () => {
+  const banned = /\b(seamless|elevat|crafted|passionate|delv|cutting-edge|innovat|robust|leverag|pixel-perfect|world-class|unlock|empower|journey|bespoke|meticulous|stunning)/i;
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    assert.ok(!banned.test(page), `${id}: banned word ${page.match(banned)?.[0]}`);
+    assert.ok(!page.includes('\u2014'), `${id}: em dash`);
+    assert.ok(!page.includes('\u2192'), `${id}: arrow`);
+  }
+});
+
+test('LinkedIn opens linkedin.com/in/benringia on every page', () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    assert.ok(page.includes('href="https://www.linkedin.com/in/benringia/"'), `${id}: LinkedIn`);
+    assert.ok(!page.includes('linkedin.com/in/ben-clauser-ringia'), `${id}: old LinkedIn address`);
+  }
+});
+
+test('Email me and Copy email use the address from site/contact.json; Copy email is hidden until the script shows it', () => {
+  const email = JSON.parse(read('site/contact.json')).email;
+  assert.ok(typeof email === 'string' && email.includes('@'), 'contact.json holds an address');
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const mail = page.match(/<a\b[^>]*href="mailto:[^"]*"[^>]*>Email me<\/a>/);
+    assert.ok(mail, `${id}: Email me link`);
+    assert.ok(attr(mail[0], 'href') === `mailto:${email}`, `${id}: Email me uses the address`);
+    const copy = page.match(/<button\b[^>]*id="copy-email"[^>]*>/)?.[0];
+    assert.ok(copy, `${id}: Copy email button`);
+    assert.ok(/\shidden(\s|>)/.test(copy), `${id}: Copy email starts hidden`);
+    assert.ok(attr(copy, 'data-email') === email, `${id}: Copy email uses the address`);
+    assert.ok(/<p\b[^>]*id="copy-status"[^>]*aria-live="polite"/.test(page), `${id}: status line`);
+  }
+});
+
+test('no page links where the projects used to be', () => {
+  for (const { id, path } of PAGES) {
+    const page = pageHtml(id);
+    for (const ref of localRefs(path, page)) assert.ok(!/^(one-more-pack|emails)\//.test(ref), `${id}: ${ref}`);
+    assert.ok(!/github\.com\/benringia\/projects\/(tree|blob)\/master\/(one-more-pack|emails)/.test(page), `${id}: old repo link`);
+  }
+  assert.ok(!existsSync(join(ROOT, 'one-more-pack')), 'no one-more-pack/ folder');
 });
