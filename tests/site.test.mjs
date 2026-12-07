@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
 import { pagePath, pageUrl, hrefTo, rootHref, othersFor } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
+import { parseContact } from '../site/contact.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
 import * as data from '../site/data.mjs';
 
@@ -113,13 +114,62 @@ test('every link in the data is https:, mailto: or inside the site', () => {
   }
   for (const url of urls) assert.equal(safeUrl(url), url);
 });
-test('More work keeps its 16 rows and Experience its 6', () => {
-  assert.equal(MORE_WORK.length, 16);
-  assert.equal(EXPERIENCE.length, 6);
+const filled = (value) => typeof value === 'string' && value.trim() !== '';
+const linkOk = (url) => {
+  try { return safeUrl(url) === url; } catch { return false; }
+};
+
+test('every More work row has the text the table needs and a safe link', () => {
+  assert.ok(MORE_WORK.length > 0, 'More work has rows');
+  MORE_WORK.forEach((row, i) => {
+    for (const key of ['name', 'kind', 'builtWith', 'label', 'href']) assert.ok(filled(row[key]), `More work row ${i + 1}: ${key}`);
+    assert.ok(linkOk(row.href), `More work row ${i + 1}: href is safe`);
+  });
 });
+
+test('every Experience entry has a time, a role and a line', () => {
+  assert.ok(EXPERIENCE.length > 0, 'Experience has entries');
+  EXPERIENCE.forEach((entry, i) => {
+    for (const key of ['when', 'role', 'text']) assert.ok(filled(entry[key]), `Experience entry ${i + 1}: ${key}`);
+  });
+});
+
+const todayLocal = (now) => {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+const isRealPastDay = (updated, now) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(updated)) return false;
+  const day = new Date(`${updated}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || !day.toISOString().startsWith(updated)) return false;
+  return updated <= todayLocal(now);
+};
+
+test('the updated date check accepts the local day at 07:00 in UTC+8', () => {
+  const seven = new Date(2026, 11, 7, 7, 0, 0);
+  assert.ok(isRealPastDay('2026-12-07', seven), 'today, local');
+  assert.ok(!isRealPastDay('2026-12-08', seven), 'tomorrow is refused');
+  assert.ok(!isRealPastDay('2026-02-30', seven), 'not a real day');
+});
+
 test('the updated date is a real day, not in the future', () => {
-  assert.match(SITE.updated, /^\d{4}-\d{2}-\d{2}$/);
-  const day = new Date(`${SITE.updated}T00:00:00Z`);
-  assert.ok(!Number.isNaN(day.getTime()) && day.toISOString().startsWith(SITE.updated));
-  assert.ok(day.getTime() <= Date.now());
+  assert.ok(isRealPastDay(SITE.updated, new Date()), 'SITE.updated is a real day that is not after today');
+});
+
+test('safeUrl never echoes a mailto address in its error', () => {
+  for (const url of ['mailto:some one@example.com', 'MAILTO:some one@example.com']) {
+    assert.throws(() => safeUrl(url), (error) => error.message === 'Unsafe URL: "mailto:(hidden)"');
+  }
+  assert.throws(() => safeUrl('javascript:alert(1)'), (error) => error.message === 'Unsafe URL: "javascript:alert(1)"');
+});
+
+test('parseContact takes the address, a byte-order mark and all, and refuses bad files without echoing them', () => {
+  assert.equal(parseContact('\uFEFF{"email":"someone@example.com"}').email, 'someone@example.com');
+  const refusal = (text, message) =>
+    assert.throws(() => parseContact(text), (error) => error.message === message && !('cause' in error) && !/example|someone/.test(error.message));
+  refusal("{'email': 'someone@example.com'}", 'site/contact.json is not valid JSON (text not shown)');
+  const needs = 'site/contact.json needs a plain email address in "email" (value not shown)';
+  refusal('{}', needs);
+  refusal('{"email":"some one@example.com"}', needs);
+  refusal('{"email":42}', needs);
 });

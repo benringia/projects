@@ -132,7 +132,7 @@ test('every page has How I work, the whole More work table, Experience and Conta
     const page = pageHtml(id);
     for (const section of ['how', 'more', 'experience', 'contact']) assert.ok(page.includes(`<section id="${section}"`), `${id}: #${section}`);
     const body = page.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
-    assert.equal(body.match(/<tr\b/g).length, 16, `${id}: table rows`);
+    assert.equal(body.match(/<tr\b/g).length, data.MORE_WORK.length, `${id}: table rows`);
     assert.equal(page.match(/<ol class="timeline"[^>]*>([\s\S]*?)<\/ol>/)[1].match(/<li\b/g).length, 6, `${id}: timeline`);
     assert.equal(page.match(/<dl class="hire-facts">([\s\S]*?)<\/dl>/)[1].match(/<dt\b/g).length, 5, `${id}: facts`);
   }
@@ -330,14 +330,40 @@ test('no Markdown file can break the GitHub Pages build', () => {
   for (const path of walk('')) assert.ok(!/\{\{|\{%/.test(read(path)), `${path} holds a Liquid marker`);
 });
 
-test('the wordmark and the More than links are at least 48 px tall to tap', () => {
+const cssBlock = (css, selector) => {
+  const start = css.indexOf(`
+${selector} {`);
+  assert.ok(start >= 0, `${selector} has a rule`);
+  return css.slice(start, css.indexOf('}', start));
+};
+
+test('the wordmark, the nav, the More than, More work and footer links are at least 48 px to tap', () => {
   const css = read('css/site.css');
-  for (const selector of ['.wordmark', '.other a']) {
-    const start = css.indexOf(`\n${selector} {`);
-    assert.ok(start >= 0, `${selector} has a rule`);
-    const block = css.slice(start, css.indexOf('}', start));
+  for (const selector of ['.wordmark', '.other a', '.index a', '.site-footer a', '.site-nav a']) {
+    const block = cssBlock(css, selector);
     assert.ok(/min-height\s*:\s*48px/.test(block), `${selector} has min-height: 48px`);
+    if (['.index a', '.site-footer a', '.site-nav a'].includes(selector)) assert.ok(/min-width\s*:\s*48px/.test(block), `${selector} has min-width: 48px`);
   }
+});
+
+test('the More than pictures marked contain show whole', () => {
+  assert.ok(/\.other figure img\.contain\b[^{]*\{[^}]*object-fit\s*:\s*contain/.test(read('css/site.css')), '.other img.contain has object-fit: contain');
+});
+
+test('the sticky header has a plain background before its color-mix one', () => {
+  const block = cssBlock(read('css/site.css'), '.site-header');
+  const plain = block.search(/background\s*:\s*var\(--paper\)/);
+  assert.ok(plain >= 0 && plain < block.indexOf('color-mix'), 'plain background comes first');
+});
+
+test('.button never wraps its words', () => {
+  assert.ok(/white-space\s*:\s*nowrap/.test(cssBlock(read('css/site.css'), '.button')), '.button has nowrap');
+});
+
+test('the More work column headers are hidden visually, never with display: none', () => {
+  const css = read('css/site.css');
+  assert.ok(!/\.index thead\s*\{[^}]*display\s*:\s*none/.test(css), 'thead is not display: none');
+  assert.ok(/\.index thead\s*\{[^}]*clip-path/.test(css), 'thead is visually hidden');
 });
 
 test('only the start page has the line under the picker', () => {

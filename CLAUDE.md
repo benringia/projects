@@ -19,6 +19,7 @@ Every page works with JavaScript off. The scripts only add small things: `js/sit
 |---|---|
 | `site/data.mjs` | every word, link and picture of the site |
 | `site/contact.json` | Ben's email address, written by Ben |
+| `site/contact.mjs` | checks the text of `contact.json`; its errors never show the address |
 | `site/html.mjs` | the `html` tag (escapes text), `raw`, `escapeHtml`, `safeUrl` |
 | `site/rules.mjs` | page paths, canonical addresses, relative links, the More than picks |
 | `site/render.mjs` | pages, sitemap and share cards as strings; `buildSite` |
@@ -54,9 +55,12 @@ Never edit a built page by hand: the next build overwrites it.
 
 ## The email address
 
-It lives only in `site/contact.json` (`{ "email": "..." }`), and Ben edits that file himself. Never type the address
-into a script, a test, a doc or a commit message. Tests that need a sample use `someone@example.com`. Never print a
-built page whole, since it holds the address.
+Its source is `site/contact.json` (`{ "email": "..." }`), and Ben edits that file himself. `site/contact.mjs` checks the
+file and refuses a bad one with a fixed message. The build copies the address into all five built pages (the `mailto:` link
+and `data-email`), so it is in the repo's public files too. Never open `site/contact.json`. Never type the address into a
+script, a test, a doc or a commit message. Tests that need a sample use `someone@example.com`. Never print a built page
+raw, and never print a `git diff` or `git show` of one: pipe it through
+`sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/<address>/g'`.
 
 ## Adding a project
 

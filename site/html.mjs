@@ -28,7 +28,8 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const ALLOWED_SCHEMES = ['https:', 'mailto:'];
 
 export const safeUrl = (url) => {
-  const unsafe = () => new Error(`Unsafe URL: ${JSON.stringify(url)}`);
+  const shown = typeof url === 'string' && /^mailto:/i.test(url) ? 'mailto:(hidden)' : url;
+  const unsafe = () => new Error(`Unsafe URL: ${JSON.stringify(shown)}`);
   if (typeof url !== 'string' || url === '' || url.startsWith('//')) throw unsafe();
   if (/[\u0000- \\]/.test(url)) throw unsafe();
   const scheme = url.match(SCHEME)?.[0].toLowerCase();

@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { parseContact } from './contact.mjs';
 
 export const SITE = {
   name: 'Ben Clauser Ringia',
   base: 'https://benringia.github.io/projects/',
-  email: JSON.parse(readFileSync(new URL('./contact.json', import.meta.url), 'utf8')).email,
+  email: parseContact(readFileSync(new URL('./contact.json', import.meta.url), 'utf8')).email,
   linkedin: 'https://www.linkedin.com/in/benringia/',
   github: 'https://github.com/benringia',
   code: 'https://github.com/benringia/projects',
