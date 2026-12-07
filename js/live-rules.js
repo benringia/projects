@@ -11,6 +11,11 @@ export const PHONE_LAG = 150;
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
+// How much longer a resting pointer waits before its picture plays: 150 ms on the picture and 150 ms since the page
+// last scrolled, so pictures sliding under a still pointer while the page scrolls stay still.
+export const intentWait = (sinceEnter, sinceScroll) =>
+  Math.max(0, INTENT_DELAY - sinceEnter, INTENT_DELAY - sinceScroll);
+
 // A tour scrolls 0.75 s a screen, never quicker than 4 s or slower than 6 s; a page that fits doesn't move.
 export const tourDuration = (travel, screen) => {
   if (travel <= 1 || screen <= 0) return 0;

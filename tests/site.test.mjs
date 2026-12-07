@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
 import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
-import { autoPlays, tiltFor, tourDuration, visibleAction } from '../js/live-rules.js';
+import { autoPlays, intentWait, tiltFor, tourDuration, visibleAction } from '../js/live-rules.js';
 import { parseContact } from '../site/contact.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
 import * as data from '../site/data.mjs';
@@ -64,6 +64,14 @@ test('a tour runs 0.75 s a screen, between 4 and 6 s, and not at all for a page 
   assert.equal(tourDuration(3000, 500), 4500);
   assert.equal(tourDuration(20000, 500), 6000);
   assert.equal(tourDuration(3000, 0), 0);
+});
+
+test('a picture plays once the pointer has rested on it 150 ms and the page has not scrolled for 150 ms', () => {
+  assert.equal(intentWait(0, Infinity), 150);
+  assert.equal(intentWait(150, Infinity), 0);
+  assert.equal(intentWait(400, 1000), 0);
+  assert.equal(intentWait(200, 40), 110);
+  assert.equal(intentWait(60, 100), 90);
 });
 
 test('on a phone a big picture plays at 75% on screen and rests under 35%', () => {

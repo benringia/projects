@@ -3,11 +3,20 @@
 // leans toward the pointer ("tilt"). Keyboard focus inside a project plays it too, and on a touch screen a big
 // picture plays once it is nearly all on screen, never with Data Saver. With reduced motion nothing moves, and
 // without this script the still screens show.
-import { FADE_MS, INTENT_DELAY, PHONE_LAG, REWIND_MS, autoPlays, tiltFor, tourDuration, visibleAction } from './live-rules.js';
+import { FADE_MS, PHONE_LAG, REWIND_MS, autoPlays, intentWait, tiltFor, tourDuration, visibleAction } from './live-rules.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const touchOnly = matchMedia('(hover: none)');
 const saveData = navigator.connection?.saveData === true;
+
+// Only keyboard focus plays a project: browsers also focus a link that is clicked or tapped.
+const FOCUS_VISIBLE = globalThis.CSS?.supports?.('selector(:focus-visible)') ?? false;
+const keyboardFocusIn = (card) =>
+  (FOCUS_VISIBLE ? card.querySelector(':focus-visible') !== null : card.contains(document.activeElement));
+
+// When the page last scrolled: a picture sliding under a still pointer isn't being pointed at.
+let lastScroll = -Infinity;
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
 
 const TOUR_EASING = 'cubic-bezier(.45, .05, .35, 1)';
 const REWIND_EASING = 'cubic-bezier(.2, .8, .2, 1)';
@@ -59,20 +68,12 @@ const clipIn = (holder, loop) => {
   return video;
 };
 
-const canPlay = (video) => new Promise((resolve, reject) => {
-  if (video.error) return reject(video.error);
-  if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return resolve(video);
-  const waiting = new AbortController();
-  video.addEventListener('canplay', () => { waiting.abort(); resolve(video); }, { signal: waiting.signal });
-  video.addEventListener('error', () => { waiting.abort(); reject(video.error); }, { signal: waiting.signal });
-});
-
-// Waits for the extras; one that fails is taken out, so its still stays and the next play tries again.
-const keepLoaded = async (elements, ready) => {
-  const results = await Promise.allSettled(elements.map(ready));
-  return elements.filter((element, i) => {
+// Waits for the pictures; one that fails is taken out, so its still stays and the next play tries again.
+const keepDecoded = async (images) => {
+  const results = await Promise.allSettled(images.map((image) => image.decode()));
+  return images.filter((image, i) => {
     if (results[i].status === 'fulfilled') return true;
-    element.remove();
+    image.remove();
     return false;
   });
 };
@@ -107,7 +108,7 @@ const wire = (picture) => {
 
   const plays = {
     tour: async (token) => {
-      const tours = await keepLoaded(screens.map((screen) => extraPicture(screen, 'scene-tour')), (image) => image.decode());
+      const tours = await keepDecoded(screens.map((screen) => extraPicture(screen, 'scene-tour')));
       if (!stillOn(token) || !tours.length) return;
       // The first screen that loaded sets the pace, so the computer and the phone finish together.
       const lead = tours[0].parentElement;
@@ -119,14 +120,13 @@ const wire = (picture) => {
       }
     },
     views: async (token) => {
-      const views = await keepLoaded(screens.map((screen) => extraPicture(screen, 'scene-view')), (image) => image.decode());
+      const views = await keepDecoded(screens.map((screen) => extraPicture(screen, 'scene-view')));
       if (!stillOn(token)) return;
       for (const view of views) fade(view, 1, { duration: FADE_MS, delay: lagFor(view), fill: 'both' });
     },
-    clip: async (token) => {
-      const clips = await keepLoaded(clipHolders.map((holder) => clipIn(holder, flat)), canPlay);
-      if (!stillOn(token)) return;
-      for (const clip of clips) {
+    // play() at once: it waits for the data itself, and iPhones load nothing before it is called.
+    clip: (token) => {
+      for (const clip of clipHolders.map((holder) => clipIn(holder, flat))) {
         // A clip still fading out carries on from where it is; one at rest starts again.
         if (clip.paused) clip.currentTime = 0;
         clip.play().then(
@@ -187,10 +187,20 @@ const wire = (picture) => {
     rests[picture.dataset.live]?.((ms) => (instant || reducedMotion.matches ? 0 : ms));
   };
 
+  // The pointer has to rest on the picture, and the page has to stop scrolling, before it plays.
+  let enteredAt = 0;
+  const intend = () => {
+    const now = performance.now();
+    const wait = intentWait(now - enteredAt, now - lastScroll);
+    if (wait > 0) timer = setTimeout(intend, wait);
+    else play('pointer');
+  };
+
   target.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'touch') return;
     clearTimeout(timer);
-    timer = setTimeout(() => play('pointer'), INTENT_DELAY);
+    enteredAt = performance.now();
+    intend();
   });
   target.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch' || picture.dataset.live !== 'tilt') return;
@@ -201,9 +211,11 @@ const wire = (picture) => {
     if (event.pointerType === 'touch') return;
     clearTimeout(timer);
     pointer = null;
-    if (!card.contains(document.activeElement)) rest();
+    if (!keyboardFocusIn(card)) rest();
   });
-  card.addEventListener('focusin', () => play('focus'));
+  card.addEventListener('focusin', () => {
+    if (keyboardFocusIn(card)) play('focus');
+  });
   card.addEventListener('focusout', (event) => {
     if (!card.contains(event.relatedTarget)) rest();
   });
