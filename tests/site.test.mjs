@@ -102,8 +102,8 @@ test("Ben's first rule: each role's also-line and description name the other thr
   }
 });
 test('the contact address comes from site/contact.json and is a plain email address', () => {
-  assert.match(SITE.email, /^[^\s@<>"'&]+@[^\s@<>"'&]+\.[a-z]{2,}$/i);
-  assert.equal(safeUrl('mailto:' + SITE.email), 'mailto:' + SITE.email);
+  assert.ok(/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[a-z]{2,}$/i.test(SITE.email), 'contact.json holds a plain email address');
+  assert.ok(safeUrl('mailto:' + SITE.email) === 'mailto:' + SITE.email, 'safeUrl lets the contact address through');
 });
 test('every link in the data is https:, mailto: or inside the site', () => {
   const urls = [SITE.linkedin, SITE.github, SITE.code, SITE.behance, 'mailto:' + SITE.email, ...MORE_WORK.map((row) => row.href)];

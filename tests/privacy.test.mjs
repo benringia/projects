@@ -1,4 +1,4 @@
-// This repo is public, and nothing private may go into it: a phone number, an employer's name, a job site, a tailored
+// This repo is public, and nothing private may go into it: a phone number, the private employer's name (the employers on the public resume may appear), a job site, a tailored
 // resume. The words to look for are private themselves, so they live outside every repo, one per line, in
 // ~/.private-terms ('#' starts a comment). On a computer without that file those checks are skipped, and say so.
 // Run from the repo's root: node --test "tests/*.test.mjs"

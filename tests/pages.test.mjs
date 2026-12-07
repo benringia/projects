@@ -5,7 +5,7 @@ import * as data from '../site/data.mjs';
 import { buildSite } from '../site/render.mjs';
 import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
 import { safeUrl } from '../site/html.mjs';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pngSize, read, textOf } from './helpers.mjs';
 
@@ -20,7 +20,7 @@ test('the pages, the sitemap and the share cards are exactly what build.mjs make
     assert.ok(built.has(`tools/og/${id}.html`), `tools/og/${id}.html is built`);
   }
   assert.ok(built.has('sitemap.xml'));
-  for (const [path, content] of built) assert.equal(read(path), content, `${path} is out of date: run node build.mjs`);
+  for (const [path, content] of built) assert.ok(read(path) === content, `${path} is out of date: run node build.mjs`);
 });
 
 test('each page has its own title, description, canonical address and preview tags', () => {
@@ -312,4 +312,20 @@ test('the share cards stay out of search, follow the page rules and draw with th
   assert.ok(!/gradient|shadow/i.test(css), 'css/og.css: no gradient or shadow');
   const fonts = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map(([, url]) => url);
   assert.deepEqual(fonts, ['../fonts/anybody-latin.woff2', '../fonts/atkinson-hyperlegible-next-latin.woff2'], 'css/og.css: the two repo fonts');
+});
+
+test("the old site's files are gone", () => {
+  const gone = ['style.css', 'style.css.map', 'style.scss', 'js/app.js', 'js/carousel.js', 'js/jquery-3.4.1.min.js',
+    'fontawesome', 'carousel', 'images', 'preloader.gif', 'hero.jpeg', '.DS_Store', 'app-icon/.DS_Store'];
+  for (const path of gone) assert.ok(!existsSync(join(ROOT, path)), `${path} is still there`);
+});
+
+test('no Markdown file can break the GitHub Pages build', () => {
+  const walk = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
+    if (/^[_.]/.test(entry.name) || entry.name === 'node_modules') return [];
+    const path = dir ? `${dir}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return walk(path);
+    return path.endsWith('.md') ? [path] : [];
+  });
+  for (const path of walk('')) assert.ok(!/\{\{|\{%/.test(read(path)), `${path} holds a Liquid marker`);
 });
