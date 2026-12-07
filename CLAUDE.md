@@ -12,7 +12,8 @@ built-ins only.
 
 Every page works with JavaScript off. The scripts only add small things: `js/site.js` shows Copy email, and
 `js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/live.js` brings the project
-screens to life when pointed at; without it the still screens show.
+screens to life when pointed at or tabbed to, and the big ones for up to 5 s once they are on screen; without it the
+still screens show.
 
 ## The file map
 
@@ -32,7 +33,7 @@ screens to life when pointed at; without it the still screens show.
 | `css/site.css` | `@font-face` and all page styles |
 | `css/og.css` | the share cards' styles |
 | `js/site.js` | Copy email; loads `js/live.js` |
-| `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt), and on a phone when nearly all on screen |
+| `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt); a big one also plays by itself once nearly all on screen with the page still, and is back at rest within 5 s (WCAG 2.2.2), never with Data Saver or reduced motion |
 | `js/live-rules.js` | the live screens' timings and rules, free of the page so the tests can run them |
 | `js/old-links.js` | start page only: old `#tab` links to their new places |
 | `fonts/` | WOFF2 files and their OFL licence texts |

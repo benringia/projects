@@ -5,7 +5,10 @@ import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
 import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
-import { autoPlays, intentWait, tiltFor, tourDuration, visibleAction } from '../js/live-rules.js';
+import {
+  PHONE_LAG, VIEW_DELAY, VIEW_MS, arrivedAt, autoPlays, intentWait, pointingAt, tiltFor, tourDuration, viewRestAt,
+  viewTourDuration, visibleAction,
+} from '../js/live-rules.js';
 import { parseContact } from '../site/contact.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
 import * as data from '../site/data.mjs';
@@ -74,7 +77,49 @@ test('a picture plays once the pointer has rested on it 150 ms and the page has 
   assert.equal(intentWait(60, 100), 90);
 });
 
-test('on a phone a big picture plays at 75% on screen and rests under 35%', () => {
+test('a picture on screen plays by itself once it has been there 400 ms and the page has been still as long', () => {
+  assert.equal(VIEW_DELAY, 400);
+  assert.equal(intentWait(0, Infinity, VIEW_DELAY), 400);
+  assert.equal(intentWait(400, 1000, VIEW_DELAY), 0);
+  assert.equal(intentWait(1000, 100, VIEW_DELAY), 300);
+});
+
+test('a pointer points at a picture only once it has moved since the page last scrolled', () => {
+  // A picture that slid under a still pointer as the page scrolled.
+  assert.equal(pointingAt({ pointed: true, movedAt: 900, lastScroll: 1000 }), false);
+  assert.equal(pointingAt({ pointed: true, movedAt: 1100, lastScroll: 1000 }), true);
+  assert.equal(pointingAt({ pointed: false, movedAt: 1100, lastScroll: 1000 }), false);
+  // Nothing has moved or scrolled yet.
+  assert.equal(pointingAt({ pointed: true, movedAt: -Infinity, lastScroll: -Infinity }), false);
+  assert.equal(pointingAt({ pointed: true, movedAt: 50, lastScroll: -Infinity }), true);
+});
+
+test('the pointer wait counts from the pointer arriving, and on a picture playing by itself from it stopping', () => {
+  // The page still: from when the pointer came onto the picture, moving or not.
+  assert.equal(arrivedAt({ enteredAt: 1000, wokeAt: 100, movedAt: 1100, lastScroll: -Infinity, selfPlaying: false }), 1000);
+  // A picture that slid under a still pointer: nothing until the pointer moves...
+  assert.equal(arrivedAt({ enteredAt: 1000, wokeAt: 100, movedAt: 500, lastScroll: 990, selfPlaying: false }), null);
+  // ...then from its first move.
+  assert.equal(arrivedAt({ enteredAt: 1000, wokeAt: 1300, movedAt: 1350, lastScroll: 990, selfPlaying: false }), 1300);
+  // A pointer passing over a picture playing by itself doesn't take it over: it has to stop on it.
+  assert.equal(arrivedAt({ enteredAt: 1000, wokeAt: 100, movedAt: 1400, lastScroll: -Infinity, selfPlaying: true }), 1400);
+  assert.equal(arrivedAt({ enteredAt: 1000, wokeAt: 100, movedAt: 500, lastScroll: 990, selfPlaying: true }), null);
+});
+
+test('a picture that plays by itself is back at rest by 4.8 s, its phone screen included', () => {
+  // 0.2 s inside the 5 s, for a timer that fires late or a frame that lands late.
+  assert.equal(VIEW_MS, 4800);
+  const kinds = ['tour', 'views', 'clip', 'tilt'];
+  const restAt = Object.fromEntries(kinds.map((kind) => [kind, viewRestAt(kind)]));
+  assert.deepEqual(restAt, { tour: 4150, views: 4420, clip: 4500, tilt: 4550 });
+  // A long page's tour is quicker, so the phone's, a little behind, is down before the way back.
+  assert.equal(viewTourDuration(20000, 500), 4000);
+  assert.ok(viewTourDuration(20000, 500) + PHONE_LAG <= viewRestAt('tour'));
+  assert.equal(viewTourDuration(500, 500), 4000);
+  assert.equal(viewTourDuration(0, 500), 0);
+});
+
+test('a big picture plays at 75% on screen and rests under 35%', () => {
   assert.equal(visibleAction(1), 'play');
   assert.equal(visibleAction(0.75), 'play');
   assert.equal(visibleAction(0.5), null);
@@ -83,11 +128,11 @@ test('on a phone a big picture plays at 75% on screen and rests under 35%', () =
   assert.equal(visibleAction(0), 'rest');
 });
 
-test('only big pictures on a touch screen play by themselves, never with Data Saver or reduced motion', () => {
-  const phone = { touchOnly: true, saveData: false, reducedMotion: false, big: true };
-  assert.equal(autoPlays(phone), true);
-  for (const change of [{ touchOnly: false }, { saveData: true }, { reducedMotion: true }, { big: false }]) {
-    assert.equal(autoPlays({ ...phone, ...change }), false, JSON.stringify(change));
+test('a big picture plays by itself on a computer or a phone, never with Data Saver or reduced motion', () => {
+  const big = { saveData: false, reducedMotion: false, big: true };
+  assert.equal(autoPlays(big), true);
+  for (const change of [{ saveData: true }, { reducedMotion: true }, { big: false }]) {
+    assert.equal(autoPlays({ ...big, ...change }), false, JSON.stringify(change));
   }
 });
 

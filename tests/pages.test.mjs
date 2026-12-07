@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pageUrls, pngSize, read, scriptBytes, textOf } from './helpers.mjs';
+import { REST_MS } from '../js/live-rules.js';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
 const metaContent = (page, key, value) =>
@@ -322,7 +323,7 @@ test('the first screen counts the modules the page scripts import', () => {
   assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js'));
 });
 
-test('live screens stay still with reduced motion, and phones on Data Saver play nothing by themselves', () => {
+test('live screens stay still with reduced motion, and nothing plays by itself on Data Saver', () => {
   const source = read('js/live.js');
   assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(source, /saveData/);
@@ -354,6 +355,14 @@ test('the live pictures turn and fade only for people who allow motion', () => {
     const [, selector, body] = match;
     if (/^\s*\.(scene|flat)/.test(selector) && /rotate[XY]\(|transition\s*:/.test(body)) assert.ok(inside(match.index), selector.trim());
   }
+});
+
+test('the tilt and its light turn back in the time the live screens count on, so a picture playing by itself rests in time', () => {
+  const rules = [...read('css/site.css').matchAll(/\.flat\[data-live="tilt"\][^{]*\{([^}]*)\}/g)].map((match) => match[1]);
+  const seconds = rules.flatMap((rule) => [...rule.matchAll(/transition:\s*[\w-]+\s+([\d.]+)s/g)].map((match) => Number(match[1])));
+  // The lean (the picture's transform) and the light (its ::after's opacity).
+  assert.equal(seconds.length, 2);
+  assert.equal(Math.max(...seconds) * 1000, REST_MS.tilt);
 });
 
 test("each page's preview picture exists: a 1200 x 630 PNG of at most 300 KB", () => {

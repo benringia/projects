@@ -292,7 +292,7 @@ p { text-wrap: pretty; }
   .flat[data-live="tilt"]::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / .45), transparent 60%);
-    mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s;
+    mix-blend-mode: soft-light; opacity: 0; transition: opacity .25s;
   }
   .flat[data-live="tilt"].is-on::after { opacity: 1; }
 }
