@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ben Clauser Ringia, Frontend Developer: Resume</title>
+  <meta name="description" content="Resume of Ben Clauser Ringia, a remote frontend developer with 9+ years: motion pages, Shopify themes, HTML email and AI-assisted development.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f3f1f9;
+      --ink: #1b1530;
+      --ink-2: #4b4565;
+      --line: #dad5ea;
+      --gold: #f2c14e;
+      --display: "Anybody", "Arial Narrow", sans-serif;
+      --body: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--body); }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #2b67d1; outline-offset: 3px; border-radius: 4px; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 860px; margin: 24px auto 0; padding: 0 20px; }
+    .toolbar a { font-weight: 700; }
+    .button {
+      display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 12px;
+      background: var(--gold); text-decoration: none; font-weight: 700;
+    }
+
+    .sheet { max-width: 860px; margin: 16px auto 48px; padding: clamp(24px, 5vw, 56px); background: #fff; border-radius: 16px; box-shadow: 0 1px 0 var(--line), 0 24px 48px -32px rgba(27, 21, 48, .4); }
+
+    header { padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+    h1 { margin: 0; font: 800 2.6rem/1 var(--display); font-stretch: 75%; }
+    .headline { margin: 6px 0 12px; font-size: 1.05rem; font-weight: 700; color: var(--ink-2); }
+    .contact { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: .95rem; }
+    .available { margin: 10px 0 0; font-weight: 700; }
+    .nowrap { white-space: nowrap; }
+
+    section { padding-top: 18px; }
+    h2 { margin: 0 0 8px; font: 800 1.25rem/1.1 var(--display); font-stretch: 85%; }
+    h3 { margin: 0; font-size: 1.05em; }
+    p { margin: 0; }
+
+    .skills { display: grid; gap: 4px; margin: 0; }
+    .skills div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; }
+    .skills dt { font-weight: 700; }
+    .skills dd { margin: 0; }
+
+    .entry { padding: 8px 0; }
+    .entry + .entry { border-top: 1px solid var(--line); }
+    .entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+    .entry-head .when { color: var(--ink-2); font-weight: 700; white-space: nowrap; }
+    .entry .what { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 1px; color: var(--ink-2); font-size: .95em; }
+    .entry ul { margin: 6px 0 0; padding-left: 18px; }
+    .entry li + li { margin-top: 2px; }
+
+    .plain { margin: 0; padding-left: 18px; }
+
+    @media (max-width: 600px) {
+      .skills div { grid-template-columns: 1fr; gap: 0; }
+      .entry-head { flex-direction: column; }
+    }
+
+    @page { size: A4; margin: 13mm 15mm; }
+    @media print {
+      body { background: #fff; font-size: 9.4pt; line-height: 1.34; }
+      .toolbar { display: none; }
+      .sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      h1 { font-size: 24pt; }
+      .headline { font-size: 10.5pt; }
+      .contact { font-size: 9.4pt; }
+      h2 { font-size: 12pt; break-after: avoid; }
+      section { padding-top: 9px; }
+      .entry { padding: 4px 0; break-inside: avoid; }
+      .skills div { grid-template-columns: 8.4rem 1fr; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="toolbar" aria-label="Resume">
+    <a href="../">Back to the portfolio</a>
+    <a class="button" href="Ben-Clauser-Ringia-Resume.pdf" download>Download PDF</a>
+  </nav>
+
+  <main class="sheet">
+    <header>
+      <h1>Ben Clauser Ringia</h1>
+      <p class="headline">Frontend Developer | Motion Pages, Shopify Themes, HTML Email | <span class="nowrap">AI-Assisted Development</span></p>
+      <ul class="contact">
+        <li>Iligan City, Philippines (UTC+8)</li>
+        <li><a href="mailto:benringia@gmail.com">benringia@gmail.com</a></li>
+        <li><a href="https://benringia.github.io/projects/">benringia.github.io/projects</a></li>
+        <li><a href="https://www.linkedin.com/in/benringia/">linkedin.com/in/benringia</a></li>
+        <li><a href="https://github.com/benringia">github.com/benringia</a></li>
+      </ul>
+      <p class="available">Open to full-time remote work. Available to start now.</p>
+    </header>
+
+    <section aria-labelledby="summary">
+      <h2 id="summary">Summary</h2>
+      <p>Frontend developer with 9+ years of experience building responsive websites, Shopify themes, HTML emails and web apps with JavaScript, Vue.js, Tailwind CSS and Liquid. Recent work: a GSAP scroll-story landing page (largest paint 0.38 s, 159 tests), hand-coded Mailchimp and Klaviyo emails with Outlook fallbacks and dark mode, and a Roblox game published solo. Builds with Claude Code daily, tests first, with an AI review on every branch and a personal read of every change.</p>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills">Skills</h2>
+      <dl class="skills">
+        <div><dt>Frontend</dt><dd>HTML, CSS, Sass, JavaScript, Vue.js, React, jQuery, Tailwind CSS, Bootstrap</dd></div>
+        <div><dt>Motion</dt><dd>GSAP (ScrollTrigger, SplitText, Flip), View Transitions, reduced motion</dd></div>
+        <div><dt>Shopify and CMS</dt><dd>Shopify (Liquid, themes), Siteglide, GoHighLevel, WordPress, Webflow, Wix</dd></div>
+        <div><dt>HTML email</dt><dd>Hybrid table layouts, Outlook VML, dark mode, Mailchimp and Klaviyo tags</dd></div>
+        <div><dt>AI and automation</dt><dd>Claude Code (sub-agents, hooks, MCP), Cursor, ChatGPT, Gemini, Bolt.new, Zapier</dd></div>
+        <div><dt>Backend and data</dt><dd>Node.js, Express, Supabase, Firebase, SQL, GraphQL, PHP, C#</dd></div>
+        <div><dt>Tools</dt><dd>Git, GitHub Pages, Bitbucket, Vercel, Railway, Vite, Postman</dd></div>
+        <div><dt>Design and 3D</dt><dd>Figma, Figma AI, Photoshop, Adobe XD, Blender, Meshy</dd></div>
+        <div><dt>Games</dt><dd>Roblox (Luau, Rojo), Godot (GDScript), Matter.js</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 id="experience">Experience</h2>
+
+      <article class="entry">
+        <div class="entry-head"><h3>AI Designer / Developer, Holistic SEO Digital</h3><span class="when">Remote, Sep 2026 to Oct 2026</span></div>
+        <ul>
+          <li>Designed landing pages and responsive layouts in Figma for client sites: a dating platform, a sports content site, a Gold IRA investment site and a construction estimating site.</li>
+          <li>Built the designs as responsive HTML, CSS and JavaScript with Claude Code, tested at desktop, tablet and mobile breakpoints.</li>
+          <li>Built reusable Figma component systems with country-specific variants for multi-market pages.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>Claude Code / GoHighLevel Developer, iLivFit</h3><span class="when">Remote, May 2026 to Aug 2026</span></div>
+        <ul>
+          <li>Built the iLivFit platform hub (trainer and gym listings, search, maps, events) with Claude Code, JavaScript and CSS.</li>
+          <li>Developed and maintained custom GoHighLevel websites and web apps, and debugged frontend, performance and rendering issues on desktop and mobile.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>Web Developer, Website Success</h3><span class="when">Remote, Feb 2023 to Oct 2025</span></div>
+        <ul>
+          <li>Built and maintained client websites and email templates in Siteglide with HTML, Liquid and Tailwind CSS.</li>
+          <li>Built client web apps (logins, quotation engines, e-commerce) with Liquid, JavaScript and Tailwind CSS.</li>
+          <li>Worked from Figma designs and created or edited graphics in Photoshop.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>Frontend Engineer, AlphaFour</h3><span class="when">Remote, Jan 2022 to Oct 2022</span></div>
+        <ul>
+          <li>Built responsive web interfaces from Figma designs with Vue.js and Tailwind CSS.</li>
+          <li>Improved website performance and cross-device responsiveness.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>Software Engineer, Accenture</h3><span class="when">Remote, Jun 2021 to Nov 2021</span></div>
+        <ul>
+          <li>Developed and enhanced web application features with React and C# in an Agile team, and debugged, tested and optimized existing applications.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>Earlier experience</h3><span class="when">2016 to 2021</span></div>
+        <ul>
+          <li>Web Developer, Osaka Sealing Corporation (on-site, Cebu, Sep 2019 to Oct 2021): company websites and internal pages with HTML, CSS, Sass, PHP and JavaScript.</li>
+          <li>WordPress Developer, Geekster Game (remote, Dec 2018 to May 2019) and Web Developer, Dream-Yard (remote, Feb 2016 to Mar 2017): WordPress websites and responsive themes built from client designs.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects">Projects</h2>
+
+      <article class="entry">
+        <div class="entry-head"><h3>One More Pack, a Roblox game</h3><span class="when">2026 to now</span></div>
+        <p class="what">Luau, Rojo, Claude Code, Blender, Meshy <a href="https://www.roblox.com/games/75599593337434">roblox.com/games/75599593337434</a></p>
+        <ul>
+          <li>Designed and built solo, published November 2026: run a card shop, open packs, summon cards as creatures and fight seven bosses. 3D creatures from Meshy and Blender, rigged by script.</li>
+          <li>Built with Claude Code, test first, with an AI review on every branch (2,700+ tests). Balanced with a seeded battle simulator and a Monte Carlo model of pack odds, fixing root causes instead of inflating stats.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>One More Pack landing page</h3><span class="when">2026</span></div>
+        <p class="what">GSAP, ScrollTrigger, SplitText, Flip, View Transitions <a href="https://benringia.github.io/one-more-pack-landing/">benringia.github.io/one-more-pack-landing</a></p>
+        <ul>
+          <li>A scroll story: rip a pack with the game's real odds, then follow the card through the shop, a summon and a boss fight. A second page breaks down every animation.</li>
+          <li>Largest paint 0.38 s on a computer, 241 KB on a slow phone, a calm version for reduced motion, 159 automated tests.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>HTML emails: Kiln &amp; Tide and One More Pack</h3><span class="when">2026</span></div>
+        <p class="what">Klaviyo, Mailchimp <a href="https://benringia.github.io/kiln-and-tide-email/">benringia.github.io/kiln-and-tide-email</a> <a href="https://benringia.github.io/one-more-pack-email/">benringia.github.io/one-more-pack-email</a></p>
+        <ul>
+          <li>Hand-coded 600px table layouts with hybrid columns, VML buttons and a VML hero for Outlook, and dark mode with a dark image swap.</li>
+          <li>Merge tags with fallbacks, UTM tags, alt text, 4.5:1 contrast in both modes, under 30 KB each (Gmail clips at 102 KB).</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>Foofash, a custom Shopify theme</h3></div>
+        <p class="what">Liquid, JavaScript, Tailwind CSS, Vite</p>
+        <ul>
+          <li>Built from scratch with a modular Liquid architecture, aimed at conversion and speed: sticky add-to-cart, a cart drawer and upsells.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>AI Workflow Automation System</h3></div>
+        <p class="what">Node.js, Express, Vercel, Railway</p>
+        <ul>
+          <li>Runs structured AI pipelines (generate, debug, refactor, explain) with orchestration, error isolation and a validation layer on the output.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head"><h3>PetFit, a gamified fitness app</h3></div>
+        <p class="what">Vue.js, Tailwind CSS, Supabase, Vite <a href="https://virtual-pet-fitness.vercel.app/">virtual-pet-fitness.vercel.app</a></p>
+        <ul>
+          <li>Logged workouts and meals evolve a virtual pet through five stages, with Supabase sign-in and data.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="education">
+      <h2 id="education">Education and certifications</h2>
+      <ul class="plain">
+        <li>Bachelor of Science in Computer Science, St. Michael's College, Iligan City</li>
+        <li>Claude Code: The Practical Guide (2026), The Modern JavaScript Bootcamp (2019), Responsive Web Design Certification, Shopify Liquid Theme Development</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

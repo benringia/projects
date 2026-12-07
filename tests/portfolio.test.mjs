@@ -95,6 +95,28 @@ test('emails/ (the resume links to it) says where each email lives now', () => {
   assert.ok(!existsSync(join(ROOT, 'emails/build_preview.py')), 'each repo builds its own preview');
 });
 
+test('Resume, in the nav and the phone menu, opens the resume page', () => {
+  const links = [...page.matchAll(/<li\b([^>]*)><a\b([^>]*)>Resume<\/a><\/li>/g)];
+  assert.equal(links.length, 2, 'the nav and the phone menu');
+  for (const [, item, link] of links) {
+    assert.equal(attr(link, 'href'), 'resume/');
+    assert.doesNotMatch(item + link, /disabled|onclick/, 'it can be clicked');
+  }
+});
+
+test('the resume page offers its PDF and a way back to the portfolio', () => {
+  assert.ok(existsSync(join(ROOT, 'resume/index.html')), 'no resume/index.html');
+  const resume = read('resume/index.html');
+  assert.ok(resume.includes('href="Ben-Clauser-Ringia-Resume.pdf"'), 'the PDF link');
+  assert.ok(existsSync(join(ROOT, 'resume/Ben-Clauser-Ringia-Resume.pdf')), 'the PDF');
+  assert.ok(resume.includes('href="../"'), 'the way back');
+});
+
+test('LinkedIn opens linkedin.com/in/benringia', () => {
+  assert.ok(page.includes('href="https://www.linkedin.com/in/benringia/"'), 'the address Ben uses');
+  assert.doesNotMatch(page, /linkedin\.com\/in\/ben-clauser-ringia/, 'the old address');
+});
+
 test('the sitemap lists the portfolio, with a date', () => {
   const sitemap = read('sitemap.xml');
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc), [PORTFOLIO]);

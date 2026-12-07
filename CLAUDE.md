@@ -88,7 +88,12 @@ there (each card's picture stays in `images/`). Their local copies sit in `C:/Us
 
 ## Public repo
 
-- Nothing private goes in: no resume or CV, no phone number, no employer names, no resume notes.
+- Nothing private goes in: no phone number, no employer names, no resume notes, no tailored resume or CV.
+- The one exception is the public resume in `resume/` (added 2026-12-07 with Ben's OK): general, with no phone number.
+  `index.html` is the source; `Ben-Clauser-Ringia-Resume.pdf` is printed from it by Chrome in print media (Playwright:
+  `page.emulateMedia({ media: null })`, then `page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true,
+  tagged: true, outline: true })`). Change the page, then print the PDF again. Never export a resume from Figma into
+  this repo: those hold the phone number.
 - The history was rewritten on 2026-12-05. A clone made before that date must be cloned again, never pushed or merged
   into this one.
 
@@ -96,10 +101,11 @@ there (each card's picture stays in `images/`). Their local copies sit in `C:/Us
 
 `node --test "tests/*.test.mjs"` from the root (Node's own runner, no packages). Run them before every push.
 - `tests/portfolio.test.mjs`: the moved projects' cards open their own sites and repos, the old email addresses
-  still send visitors on, and the sitemap.
-- `tests/privacy.test.mjs`: no resume or CV document, and no file holding a term listed in `~/.private-terms`
-  (outside every repo, since the terms are private themselves; the check is skipped without it). Never write a
-  private term into a test or any other file here.
+  still send visitors on, the Resume links open `resume/`, LinkedIn's address, and the sitemap.
+- `tests/privacy.test.mjs`: no file holding a term listed in `~/.private-terms` (outside every repo, since the terms
+  are private themselves; those checks are skipped without it), no resume or CV document but the public one, and that
+  one printed from its page (Chrome made it, its title and bookmarks are the page's) with no private term in its
+  bytes. Never write a private term into a test or any other file here.
 
 ## Sitemap
 
