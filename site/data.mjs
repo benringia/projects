@@ -161,8 +161,8 @@ export const PROJECTS = {
   foofash: {
     hue: 'shopify',
     kind: 'Custom Shopify theme',
-    name: "Foofash, a pet clinic's store",
-    summary: "A Shopify theme I wrote from scratch for a pet clinic's shop, with Liquid sections, a cart drawer and upsells.",
+    name: 'Foofash, a pet store and vet clinic',
+    summary: 'A Shopify theme I wrote from scratch for a shop that sells pet accessories and offers vet services, with Liquid sections, a cart drawer and upsells.',
     facts: [
       'Sticky add-to-cart, a cart drawer and upsells',
       'Product and collection pages tuned for phones',
@@ -225,7 +225,7 @@ export const PROJECTS = {
     summary: 'A live Roblox game I designed and built alone. You run a card shop, rip packs, summon your cards as creatures and fight seven bosses.',
     facts: [
       '2,700+ automated tests',
-      '3D creatures from Meshy and Blender, animated by script',
+      'Pack openings, sword moves and creature walks, animated in code and Blender',
       'Bosses balanced with a battle simulator',
     ],
     part: 'Solo, from design to launch. Claude Code writes most of the Luau; I decide and review.',
@@ -301,7 +301,7 @@ export const MORE_WORK = [
 ];
 
 export const EXPERIENCE = [
-  { when: '2026', role: 'AI designer and developer, Holistic SEO Digital', text: 'Figma page systems and Claude Code builds for client websites.' },
+  { when: '2026', role: 'AI designer and developer, Holistic SEO Digital', text: 'Landing pages designed in Figma and built with Claude Code for client sites.' },
   { when: '2026', role: 'Claude Code and GoHighLevel developer, iLivFit', text: 'The iLivFit platform hub: listings, search, maps and events.' },
   { when: '2023 to 2025', role: 'Web developer, Website Success', text: 'Siteglide client sites and web apps with logins, quote engines and stores, plus email templates.' },
   { when: '2022', role: 'Frontend engineer, AlphaFour', text: 'Vue.js and Tailwind interfaces from Figma.' },
@@ -314,6 +314,7 @@ export const FACTS = [
   ['Can start', 'Right away'],
   ['Based in', 'Iligan City, Philippines'],
   ['Time zone', 'UTC+8'],
+  ['Hours', 'Overlap with US, UK and Australian teams'],
   ['Replies', 'Usually within a day'],
 ];
 

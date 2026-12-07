@@ -134,6 +134,12 @@ test('every Experience entry has a time, a role and a line', () => {
   });
 });
 
+test('the facts card says which teams Ben overlaps with', () => {
+  const hours = data.FACTS.find(([label]) => label === 'Hours');
+  assert.ok(hours, 'the facts card has an Hours row');
+  for (const team of ['US', 'UK', 'Australian']) assert.ok(hours[1].includes(team), `Hours names ${team} teams`);
+});
+
 const todayLocal = (now) => {
   const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

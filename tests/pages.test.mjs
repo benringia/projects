@@ -133,8 +133,8 @@ test('every page has How I work, the whole More work table, Experience and Conta
     for (const section of ['how', 'more', 'experience', 'contact']) assert.ok(page.includes(`<section id="${section}"`), `${id}: #${section}`);
     const body = page.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
     assert.equal(body.match(/<tr\b/g).length, data.MORE_WORK.length, `${id}: table rows`);
-    assert.equal(page.match(/<ol class="timeline"[^>]*>([\s\S]*?)<\/ol>/)[1].match(/<li\b/g).length, 6, `${id}: timeline`);
-    assert.equal(page.match(/<dl class="hire-facts">([\s\S]*?)<\/dl>/)[1].match(/<dt\b/g).length, 5, `${id}: facts`);
+    assert.equal(page.match(/<ol class="timeline"[^>]*>([\s\S]*?)<\/ol>/)[1].match(/<li\b/g).length, data.EXPERIENCE.length, `${id}: timeline`);
+    assert.equal(page.match(/<dl class="hire-facts">([\s\S]*?)<\/dl>/)[1].match(/<dt\b/g).length, data.FACTS.length, `${id}: facts`);
   }
 });
 
