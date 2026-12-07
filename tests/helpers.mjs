@@ -25,3 +25,21 @@ export const pngSize = (b) => {
   if (b.length < 24 || !b.subarray(0, 8).equals(signature)) return null;
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
 };
+
+export const PAGES = ['all', 'motion', 'shopify', 'email', 'ai'].map((id) => ({
+  id,
+  path: id === 'all' ? 'index.html' : `${id}/index.html`,
+}));
+
+export const pageHtml = (id) => read(PAGES.find((page) => page.id === id).path);
+
+export const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+
+export const textOf = (markup) =>
+  markup
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity])
+    .replace(/\s+/g, ' ')
+    .trim();
