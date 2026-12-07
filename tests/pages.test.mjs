@@ -329,3 +329,13 @@ test('no Markdown file can break the GitHub Pages build', () => {
   });
   for (const path of walk('')) assert.ok(!/\{\{|\{%/.test(read(path)), `${path} holds a Liquid marker`);
 });
+
+test('the wordmark and the More than links are at least 48 px tall to tap', () => {
+  const css = read('css/site.css');
+  for (const selector of ['.wordmark', '.other a']) {
+    const start = css.indexOf(`\n${selector} {`);
+    assert.ok(start >= 0, `${selector} has a rule`);
+    const block = css.slice(start, css.indexOf('}', start));
+    assert.ok(/min-height\s*:\s*48px/.test(block), `${selector} has min-height: 48px`);
+  }
+});

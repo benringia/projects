@@ -58,6 +58,7 @@ a { color: inherit; }
 .site-header .wrap { display: flex; align-items: center; gap: 24px; min-height: 68px; }
 .wordmark {
   font: 800 1.25rem/1 var(--display); font-stretch: 80%;
+  display: inline-flex; align-items: center; min-height: 48px;
   text-decoration: none; margin-right: auto;
 }
 .site-nav { display: flex; gap: 22px; }
@@ -174,7 +175,7 @@ p { text-wrap: pretty; }
 .other figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface); }
 .other h3 { margin: 0 0 8px; font: 800 1.5rem/1.05 var(--display); font-stretch: 82%; }
 .other p:not(.kind) { margin: 0 0 12px; font-size: 1rem; color: var(--ink-2); }
-.other a { font-weight: 700; }
+.other a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 .other a::after { content: ""; position: absolute; inset: 0; }
 .other:hover figure { background: color-mix(in oklab, var(--hue) 30%, var(--paper)); }
 @media (max-width: 900px) { .how-body { grid-template-columns: minmax(0, 1fr); } }
