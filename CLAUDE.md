@@ -34,7 +34,11 @@ Every page works with JavaScript off. The scripts only add small things: `js/sit
 | `js/old-links.js` | start page only: old `#tab` links to their new places |
 | `fonts/` | WOFF2 files and their OFL licence texts |
 | `img/` | the pictures (`-s.webp`: small copies) |
+| `img/scenes/` | the scenes' pictures: stills `-desk`, `-desk-400`, `-phone`, `-phone-150`; whole pages `-tour`; Fish's second views `-2` (see Scene pictures and clips) |
+| `video/` | the clips that play in a scene or a picture (see Scene pictures and clips) |
 | `tools/make-images.py` | makes `img/` from the mockup's pictures (Pillow, one-off) |
+| `tools/make-scenes.py` | makes `img/scenes/` from the captures (Pillow) |
+| `tools/make-clips.py` | makes `video/` from the recordings (imageio-ffmpeg) |
 | `tests/` | the tests (see Tests) |
 | `resume/` | the public resume page and its PDF |
 | `emails/` | old email addresses, kept so shared links work |
@@ -88,6 +92,65 @@ PNGs in `og/` are shot from them by hand.
 4. Re-save it smaller:
    `python -c "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).save(p, optimize=True)" og/<id>.png`
 5. Look at all five, run the tests (each PNG must be 1200 x 630 and at most 300 KB), then commit.
+
+## Scene pictures and clips
+
+A project with a live site shows it as a scene: a computer and a phone side by side. Their pictures are in
+`img/scenes/`, made by `tools/make-scenes.py`; the clips are in `video/`, made by `tools/make-clips.py`. Both read the
+raw captures, which are kept outside this repo in the `captures/` folder beside the portfolio mockup on Ben's computer
+(PNGs and MP4s, never committed).
+
+What `img/scenes/` holds for each scene (`landing`, `kiln-and-tide`, `one-more-pack-email`, `foofash`, `testemp`, `fish`,
+`ilivfit`):
+
+- stills, the top of the page in the screen's shape: `<scene>-desk.webp` 800 x 505 (40 KB at most), `-desk-400`
+  400 x 253 (14 KB), `-phone` 300 x 649 (20 KB) and `-phone-150` 150 x 325 (8 KB);
+- tours, the whole page for the scroll on hover: `-desk-tour` 800 wide and `-phone-tour` 300 wide, 256 KB at most, cut
+  at 16383 px tall (WebP's limit); every scene but `fish` and `landing`;
+- second views, Fish only: `fish-desk-2` and `fish-phone-2` (its AI Pipeline tab), at the stills' sizes.
+
+The clips are silent H.264 MP4s that can start before they have loaded (`+faststart`), 1 MiB at most:
+`landing-desk.mp4` 800 x 506, `landing-phone.mp4` 300 x 650 and `one-more-pack.mp4` 960 x 540. The game clip loops, so
+it is cut from 4.4 s to 9.4 s of the game's trailer: after the pack opening's letterbox bars, before the trailer cuts to
+the Open 10 grid.
+
+### Capturing
+
+Use Playwright. Computer: a 1440 x 900 viewport and a full-page screenshot (1425 wide without the scrollbar). Phone: a
+new context with a 390 x 844 viewport, `deviceScaleFactor: 1`, `isMobile` and `hasTouch`, full page. Save them in the
+captures folder as `<scene>-desk.png` and `<scene>-phone.png` (`-desk-2.png` and `-phone-2.png` for Fish's second
+view). Each site's quirks:
+
+- Foofash: the store opens on a password page. Enter the store password from Foofash's `note` in `site/data.mjs`.
+- iLivFit: a timed popup and a hero slider. Click `button.popup-close` if it shows, hide `#popupWrap`, make one
+  `.hero-slide` `active` (slide 0 on the computer, slide 1 on the phone), wait about 1.3 s, then shoot.
+- Testemp: hide its cookie banner, `#silktide-wrapper`.
+- The two emails: the computer capture in a 1000 x 632 viewport; the phone context with `colorScheme: 'dark'`, so the
+  phones show the emails' dark mode.
+- Fish: the first view as it opens, the second after picking its AI Pipeline tab.
+- The landing page: its stills are its first screen 2.5 s after load (the intro done), scrollbars hidden. Its pinned
+  section only moves in a recording, so it has clips instead of tours. Record a 1425 x 900 computer context and a
+  390 x 844 phone context (`deviceScaleFactor: 2`, `isMobile`), both with `bypassCSP: true` and scrollbars hidden: wait
+  2.5 s after load, scroll to the bottom with an eased `requestAnimationFrame` loop over 8 s, and hold 0.6 s.
+  Playwright's `recordVideo` needs Playwright's own ffmpeg. Without it, record a CDP screencast (`Page.startScreencast`,
+  JPEG, at most 800 x 506 or 300 x 650, every frame acknowledged), keep each frame with its timestamp, and join the
+  frames at their real times (ffmpeg's concat demuxer with each frame's duration, then `fps=30`, CRF 12) into
+  `landing-desk.mp4` and `landing-phone.mp4`. Start the recording 0.3 s before the scroll: `make-clips.py` cuts 8.9 s
+  from the start.
+- The game: `one-more-pack-trailer.mp4` is a copy of the game's 30 s trailer, the cut without sound.
+
+### Making them
+
+```
+python tools/make-scenes.py <captures dir> .
+python tools/make-clips.py <captures dir> .
+node --test tests/assets.test.mjs
+```
+
+`make-scenes.py` needs Pillow. It lowers each WebP's quality by 5 (from 80, tours from 75) until the file fits its limit,
+and stops below 30. `make-clips.py` needs imageio-ffmpeg. It raises the CRF by 2 from 23 until the clip is 1 MiB or
+less, and stops past 35. Both print what they wrote. Look at the results before committing: every still the top of its
+page with no black bars, every tour whole with no popup or banner, the email phones dark.
 
 ## Fonts
 

@@ -4,11 +4,49 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, read, webpSize } from './helpers.mjs';
 
+// The files (not folders) in a repo folder whose names end with ext.
 const listDir = (dir, ext) => {
   const path = join(ROOT, dir);
-  return existsSync(path) ? readdirSync(path).filter((name) => name.endsWith(ext)) : [];
+  if (!existsSync(path)) return [];
+  return readdirSync(path, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(ext))
+    .map((entry) => entry.name);
 };
 const sizeOf = (path) => statSync(join(ROOT, path)).size;
+
+// Top-level MP4 boxes in order. A size of 1 means a 64-bit size follows the type; 0 runs to the end.
+const mp4Boxes = (bytes) => {
+  const boxes = [];
+  for (let start = 0; start + 8 <= bytes.length;) {
+    let size = bytes.readUInt32BE(start);
+    const type = bytes.toString('latin1', start + 4, start + 8);
+    if (size === 1) size = Number(bytes.readBigUInt64BE(start + 8));
+    else if (size === 0) size = bytes.length - start;
+    if (size < 8) break;
+    boxes.push({ type, start, size });
+    start += size;
+  }
+  return boxes;
+};
+const mp4Moov = (bytes) => {
+  const moov = mp4Boxes(bytes).find((box) => box.type === 'moov');
+  return moov ? bytes.subarray(moov.start, moov.start + moov.size) : Buffer.alloc(0);
+};
+// The handler of each track and metadata box: the 4 bytes starting 12 after the 'hdlr' type.
+const mp4Handlers = (bytes) => {
+  const moov = mp4Moov(bytes);
+  const handlers = [];
+  for (let at = moov.indexOf('hdlr'); at >= 0; at = moov.indexOf('hdlr', at + 4)) handlers.push(moov.toString('latin1', at + 12, at + 16));
+  return handlers;
+};
+// The first track's size, in 16.16 fixed point: 80 and 84 bytes after the 'tkhd' type (92 and 96 in version 1).
+const mp4VideoSize = (bytes) => {
+  const moov = mp4Moov(bytes);
+  const at = moov.indexOf('tkhd');
+  if (at < 0) return null;
+  const offset = moov[at + 4] === 1 ? 92 : 80;
+  return { width: moov.readUInt32BE(at + offset) >>> 16, height: moov.readUInt32BE(at + offset + 4) >>> 16 };
+};
 
 test('every picture is a WebP of at most 110 KB', () => {
   const pictures = listDir('img', '');
@@ -53,5 +91,79 @@ test("the stylesheet's fonts are the repo's own", () => {
   for (const url of urls) {
     assert.match(url, /^\.\.\/fonts\/[\w.-]+\.woff2$/);
     assert.ok(existsSync(join(ROOT, 'css', url)), `${url} exists`);
+  }
+});
+
+// Live screens: each scene's still screens, and what plays when someone points at it.
+const SCENES = {
+  fish: 'views', foofash: 'tour', ilivfit: 'tour', 'kiln-and-tide': 'tour',
+  landing: 'clip', 'one-more-pack-email': 'tour', testemp: 'tour',
+};
+const STILLS = [['desk', 800, 505, 40], ['desk-400', 400, 253, 14], ['phone', 300, 649, 20], ['phone-150', 150, 325, 8]];
+const CLIPS = { 'landing-desk': [800, 506], 'landing-phone': [300, 650], 'one-more-pack': [960, 540] };
+const has = (path) => existsSync(join(ROOT, path));
+const pictureSize = (path) => webpSize(readFileSync(join(ROOT, path)));
+
+test('each scene has four still screens at their real sizes and weights', () => {
+  const names = [...new Set(listDir('img/scenes', '.webp').map((file) => file.replace(/-(desk|phone).*$/, '')))].sort();
+  assert.deepEqual(names, Object.keys(SCENES).sort());
+  for (const name of names) {
+    for (const [part, width, height, kb] of STILLS) {
+      const path = `img/scenes/${name}-${part}.webp`;
+      assert.deepEqual(pictureSize(path), { width, height }, path);
+      assert.ok(sizeOf(path) <= kb * 1024, `${path} is at most ${kb} KB`);
+    }
+  }
+});
+
+test('each scene moves one way: tall screenshots, a second view or clips', () => {
+  for (const [name, live] of Object.entries(SCENES)) {
+    const ways = {
+      tour: [`img/scenes/${name}-desk-tour.webp`, `img/scenes/${name}-phone-tour.webp`],
+      views: [`img/scenes/${name}-desk-2.webp`, `img/scenes/${name}-phone-2.webp`],
+      clip: [`video/${name}-desk.mp4`, `video/${name}-phone.mp4`],
+    };
+    for (const [way, files] of Object.entries(ways)) {
+      for (const file of files) assert.equal(has(file), way === live, `${name}: ${file}`);
+    }
+  }
+});
+
+test('the tall screenshots show the whole page: 800 or 300 wide, taller than a screen, at most 256 KB', () => {
+  for (const [name, live] of Object.entries(SCENES)) {
+    if (live !== 'tour') continue;
+    for (const [screen, width, still] of [['desk', 800, 505], ['phone', 300, 649]]) {
+      const path = `img/scenes/${name}-${screen}-tour.webp`;
+      const size = pictureSize(path);
+      assert.equal(size.width, width, path);
+      assert.ok(size.height > still && size.height <= 16383, `${path} is ${size.height} tall`);
+      assert.ok(sizeOf(path) <= 256 * 1024, `${path} is at most 256 KB`);
+    }
+  }
+});
+
+test("a second view has its still's size and weight", () => {
+  for (const [name, live] of Object.entries(SCENES)) {
+    if (live !== 'views') continue;
+    for (const [screen, width, height, kb] of [['desk', 800, 505, 40], ['phone', 300, 649, 20]]) {
+      const path = `img/scenes/${name}-${screen}-2.webp`;
+      assert.deepEqual(pictureSize(path), { width, height }, path);
+      assert.ok(sizeOf(path) <= kb * 1024, `${path} is at most ${kb} KB`);
+    }
+  }
+});
+
+test('the clips are silent H.264 MP4s at their real sizes, at most 1 MB, that play before they finish loading', () => {
+  assert.deepEqual(listDir('video', '').sort(), Object.keys(CLIPS).map((name) => `${name}.mp4`).sort());
+  for (const [name, [width, height]] of Object.entries(CLIPS)) {
+    const bytes = readFileSync(join(ROOT, 'video', `${name}.mp4`));
+    const boxes = mp4Boxes(bytes).map((box) => box.type);
+    assert.equal(boxes[0], 'ftyp', `${name}: ftyp first`);
+    assert.ok(boxes.includes('moov') && boxes.indexOf('moov') < boxes.indexOf('mdat'), `${name}: moov before mdat`);
+    const handlers = mp4Handlers(bytes);
+    assert.ok(handlers.includes('vide') && !handlers.includes('soun'), `${name}: picture only, no sound`);
+    assert.ok(mp4Moov(bytes).includes('avc1'), `${name}: H.264`);
+    assert.deepEqual(mp4VideoSize(bytes), { width, height }, name);
+    assert.ok(bytes.length <= 1024 * 1024, `${name} is at most 1 MB`);
   }
 });
