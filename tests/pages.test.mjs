@@ -7,7 +7,7 @@ import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
 import { safeUrl } from '../site/html.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, ROOT, attr, localRefs, pageHtml, read, textOf } from './helpers.mjs';
+import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, read, textOf } from './helpers.mjs';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
 const metaContent = (page, key, value) =>
@@ -234,4 +234,39 @@ test('no page links where the projects used to be', () => {
     assert.ok(!/github\.com\/benringia\/projects\/(tree|blob)\/master\/(one-more-pack|emails)/.test(page), `${id}: old repo link`);
   }
   assert.ok(!existsSync(join(ROOT, 'one-more-pack')), 'no one-more-pack/ folder');
+});
+
+test('the page change animates only for people who allow motion', () => {
+  const css = read('css/site.css');
+  const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+  assert.ok(start >= 0, 'a no-preference block');
+  assert.equal(css.split('@view-transition').length - 1, 1, 'one @view-transition');
+  let depth = 0;
+  let end = css.length;
+  for (let i = css.indexOf('{', start); i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    if (css[i] === '}' && --depth === 0) {
+      end = i;
+      break;
+    }
+  }
+  const at = css.indexOf('@view-transition');
+  assert.ok(at > start && at < end, '@view-transition is inside the no-preference block');
+});
+
+test('the stylesheet asks nothing from other sites', () => {
+  const css = read('css/site.css');
+  assert.ok(!/@import/.test(css), 'no @import');
+  assert.ok(!/url\(\s*['"]?https?:/i.test(css), 'no url(http');
+});
+
+test('keyboard focus shows on the picker and everywhere else', () => {
+  assert.ok(/:focus-visible[^{]*\{[^}]*outline\s*:/.test(read('css/site.css')), 'a :focus-visible outline');
+});
+
+test("each page's first screen is at most 150 KB", () => {
+  for (const { id, path } of PAGES) {
+    const bytes = firstScreenBytes(path);
+    assert.ok(bytes <= 150 * 1024, `${id}: first screen is ${(bytes / 1024).toFixed(1)} KB, the limit is 150 KB`);
+  }
 });

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -55,4 +56,30 @@ export const localRefs = (pagePath, markup) => {
     refs.push(path);
   }
   return refs;
+};
+
+// What a visitor downloads before scrolling: the page, its stylesheets (and the files they name), its scripts
+// and its pictures that are not lazy. Every file but the pictures and fonts is counted gzipped.
+export const firstScreenBytes = (pagePath) => {
+  const page = readFileSync(join(ROOT, pagePath));
+  const markup = page.toString('utf8');
+  const folder = posix.dirname(pagePath);
+  const fileAt = (from, ref) => posix.normalize(posix.join(posix.dirname(from), ref.replace(/[#?].*$/, '')));
+  const size = (path) => readFileSync(join(ROOT, path)).length;
+  let total = gzipSync(page).length;
+  for (const [tag] of markup.matchAll(/<link\b[^>]*>/g)) {
+    if (attr(tag, 'rel') !== 'stylesheet') continue;
+    const sheet = fileAt(`${folder}/x`, attr(tag, 'href'));
+    total += gzipSync(readFileSync(join(ROOT, sheet))).length;
+    for (const [, , ref] of read(sheet).matchAll(/url\((['"]?)([^'")]+)\1\)/g)) total += size(fileAt(sheet, ref));
+  }
+  for (const [tag] of markup.matchAll(/<script\b[^>]*>/g)) {
+    const src = attr(tag, 'src');
+    if (src) total += gzipSync(readFileSync(join(ROOT, fileAt(`${folder}/x`, src)))).length;
+  }
+  for (const [tag] of markup.matchAll(/<img\b[^>]*>/g)) {
+    if (attr(tag, 'loading') === 'lazy') continue;
+    total += size(fileAt(`${folder}/x`, attr(tag, 'src')));
+  }
+  return total;
 };
