@@ -69,7 +69,7 @@ const renderHero = (id, data) => {
         <p class="hello">Hi, I'm <strong>${data.SITE.name}</strong>, a frontend developer, available now for <span class="nowrap">full-time</span> remote work.</p>
         <h1 id="headline">${lines(role.headline.map((line) => html`<span>${line}</span>`), '          ')}</h1>${role.also ? html`
         <p class="also">${role.also}</p>` : ''}
-        <p class="lede">${data.LEDE}</p>
+        <p class="lede">${data.LEDE.years}${id === 'all' ? data.LEDE.today : ''}. ${data.LEDE.where}</p>
       </div>
 
       ${renderPicker(id, data)}
@@ -114,8 +114,8 @@ const renderSpread = (id, projectId, first, { PROJECTS }) => {
 const renderWork = (id, data) => {
   const role = data.ROLES.find((entry) => entry.id === id);
   return html`<section id="work" class="work wrap" aria-labelledby="work-title">
-      <h2 class="visually-hidden" id="work-title">Selected work</h2>
-      <p class="work-intro">${role.intro}</p>
+      <h2 class="visually-hidden" id="work-title">Selected work</h2>${role.intro ? html`
+      <p class="work-intro">${role.intro}</p>` : ''}
 
       <div class="spreads">
         ${lines(role.featured.map((projectId, i) => renderSpread(id, projectId, i === 0, data)), '        ')}
@@ -164,7 +164,7 @@ const renderHow = ({ HOW }) => html`<section id="how" class="section" aria-label
       </div>
     </section>`;
 
-const renderRow = (row) => html`<tr><td>${row.name}</td><td><span class="tag"${row.hue ? html` data-hue="${row.hue}"` : ''}>${row.kind}</span></td><td>${row.builtWith}</td><td><a href="${safeUrl(row.href)}">${row.label}</a></td></tr>`;
+const renderRow = (row) => html`<tr><td>${row.name}</td><td><span class="tag">${row.kind}</span></td><td>${row.builtWith}</td><td><a href="${safeUrl(row.href)}">${row.label}</a></td></tr>`;
 
 const renderMoreWork = ({ MORE_WORK, SITE }) => html`<section id="more" class="section" aria-labelledby="more-title">
       <div class="wrap">

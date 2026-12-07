@@ -339,3 +339,46 @@ test('the wordmark and the More than links are at least 48 px tall to tap', () =
     assert.ok(/min-height\s*:\s*48px/.test(block), `${selector} has min-height: 48px`);
   }
 });
+
+test('only the start page has the line under the picker', () => {
+  for (const { id } of PAGES) {
+    const hasIntro = pageHtml(id).includes('class="work-intro"');
+    assert.equal(hasIntro, id === 'all', `${id}: work-intro`);
+  }
+});
+
+test('the hero lede names Claude Code only on the start page, and the nine years once everywhere', () => {
+  for (const { id } of PAGES) {
+    const lede = pageHtml(id).match(/<p class="lede">([^<]*)<\/p>/)[1].replace('&#39;', "'");
+    assert.ok(lede.startsWith("For nine years I've written HTML, CSS and JavaScript for agencies and their clients"), `${id}: lede start`);
+    assert.ok(lede.endsWith('I work remote from Iligan City, Philippines (UTC+8).'), `${id}: lede end`);
+    assert.equal(lede.includes('Claude Code'), id === 'all', `${id}: lede names Claude Code`);
+  }
+});
+
+test('iLivFit is spelled as on the public resume in every page text', () => {
+  for (const { id } of PAGES) assert.ok(!pageHtml(id).includes('iLivfit'), `${id}: iLivfit`);
+});
+
+test("the start page's description does not claim hand testing", () => {
+  assert.ok(!role('all').description.includes('tested by hand'));
+});
+
+test('the More work table has no colour dot on its kinds', () => {
+  const css = read('css/site.css');
+  assert.ok(!css.includes('.index .tag::before'), 'no .index .tag::before');
+  for (const { id } of PAGES) assert.ok(!pageHtml(id).includes(`class="tag" data-hue`), `${id}: tag with a hue`);
+});
+
+test('the facts lists use plain bullets, not coloured squares', () => {
+  const css = read('css/site.css');
+  assert.ok(!css.includes('.facts li::before'), 'no .facts li::before');
+  assert.ok(css.includes('.facts li::marker'), 'a .facts li::marker rule');
+  assert.ok(/\.facts \{[^}]*list-style: disc/.test(css), '.facts uses disc bullets');
+});
+
+test('the More than links balance their lines', () => {
+  const css = read('css/site.css');
+  const start = css.indexOf('\n.other a {');
+  assert.ok(css.slice(start, css.indexOf('}', start)).includes('text-wrap: balance'));
+});
