@@ -1,5 +1,5 @@
 import { html, raw, safeUrl } from './html.mjs';
-import { hrefTo, othersFor, pagePath, pageUrl, rootHref } from './rules.mjs';
+import { hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
 
 const CSP =
   "default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -85,13 +85,44 @@ const renderFooter = ({ SITE }) => html`<footer class="site-footer">
     </div>
   </footer>`;
 
-const renderPicture = (id, picture, attrs) =>
-  html`<img src="${safeUrl(rootHref(id, picture.src))}" width="${picture.width}" height="${picture.height}" alt="${attrs.alt}"${attrs.first ? raw(' fetchpriority="high"') : raw(' loading="lazy"')}>`;
+// What the browser picks a still's width from: a featured project's picture, or a More than card's.
+const SIZES = {
+  spread: { desk: '(max-width: 900px) 58vw, min(410px, 31vw)', phone: '(max-width: 900px) 17vw, min(120px, 9.2vw)' },
+  other: { desk: '(max-width: 700px) 94px, min(235px, 18vw)', phone: '(max-width: 700px) 28px, min(70px, 5.4vw)' },
+};
+// The first project's pictures load with the page, its first one first; every other picture waits until it is near.
+const LOADING = { high: raw(' fetchpriority="high"'), eager: '', lazy: raw(' loading="lazy"') };
+
+const fileUrl = (id, path) => safeUrl(rootHref(id, path));
+
+const renderStill = (id, screen, sizes, load) =>
+  html`<img src="${fileUrl(id, screen.src)}" srcset="${fileUrl(id, screen.small)} ${screen.smallWidth}w, ${fileUrl(id, screen.src)} ${screen.width}w" sizes="${sizes}" width="${screen.width}" height="${screen.height}" alt=""${LOADING[load]}>`;
+
+// A computer and a phone drawn in HTML, so their screens can move; the scene is one picture to a screen reader.
+const renderScene = (id, projectId, picture, { first, small }) => {
+  const { desk, phone } = sceneFiles(picture.scene, picture.live);
+  const sizes = SIZES[small ? 'other' : 'spread'];
+  return html`<div class="scene" data-project="${projectId}" data-live="${picture.live}" role="img" aria-label="${picture.alt}">
+            <div class="scene-window"><div class="scene-bar"></div><div class="scene-screen" data-live-src="${fileUrl(id, desk.live)}">${renderStill(id, desk, sizes.desk, first ? 'high' : 'lazy')}</div></div>
+            <div class="scene-phone"><div class="scene-screen" data-live-src="${fileUrl(id, phone.live)}">${renderStill(id, phone, sizes.phone, first ? 'eager' : 'lazy')}</div></div>
+          </div>`;
+};
+
+const renderFlat = (id, projectId, picture, { first, small }) => {
+  const shown = small ? picture.small : picture;
+  if (!shown) throw new Error(`${projectId} has no small picture for a More than card`);
+  const clip = picture.live === 'clip' ? html` data-live-src="${fileUrl(id, picture.clip)}"` : '';
+  return html`<div class="flat" data-live="${picture.live}"${clip}><img src="${fileUrl(id, shown.src)}" width="${shown.width}" height="${shown.height}" alt="${picture.alt}"${LOADING[first ? 'high' : 'lazy']}></div>`;
+};
+
+const renderPicture = (id, projectId, project, options) => (project.picture.scene
+  ? renderScene(id, projectId, project.picture, options)
+  : renderFlat(id, projectId, project.picture, options));
 
 const renderSpread = (id, projectId, first, { PROJECTS }) => {
   const project = PROJECTS[projectId];
   return html`<article class="spread" data-hue="${project.hue}" data-project="${projectId}">
-          <figure>${renderPicture(id, project.picture, { alt: project.picture.alt, first })}</figure>
+          <figure>${renderPicture(id, projectId, project, { first, small: false })}</figure>
           <div>
             <p class="kind">${project.kind}</p>
             <h3>${project.name}</h3>
@@ -126,9 +157,8 @@ const renderWork = (id, data) => {
 const renderOther = (id, { roleId, projectId }, { ROLES, PROJECTS }) => {
   const role = ROLES.find((entry) => entry.id === roleId);
   const project = PROJECTS[projectId];
-  const { small } = project.picture;
   return html`<li class="other" data-hue="${roleId}" data-project="${projectId}">
-          <figure>${renderPicture(id, small, { alt: project.picture.alt, first: false })}</figure>
+          <figure>${renderPicture(id, projectId, project, { first: false, small: true })}</figure>
           <p class="kind">${role.label}</p>
           <h3>${project.name}</h3>
           <p>${project.line}</p>

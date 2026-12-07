@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
-import { pagePath, pageUrl, hrefTo, rootHref, othersFor } from '../site/rules.mjs';
+import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
 import { parseContact } from '../site/contact.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
@@ -71,6 +71,9 @@ test('the old-links script replaces the address, so Back does not bounce forward
 const { SITE, ROLES, PROJECTS, MORE_WORK, EXPERIENCE } = data;
 const otherRoles = (id) => ROLES.filter((role) => role.id !== 'all' && role.id !== id);
 const sizeOf = (src) => webpSize(readFileSync(join(ROOT, src)));
+const pictureFiles = ({ picture }) => (picture.scene
+  ? Object.values(sceneFiles(picture.scene, picture.live)).flatMap(({ src, small, live }) => [src, small, live])
+  : [picture.src, picture.small?.src, picture.clip].filter(Boolean));
 
 test('the five pages, in picker order', () => {
   assert.deepEqual(ROLES.map((role) => role.id), ['all', 'motion', 'shopify', 'email', 'ai']);
@@ -78,24 +81,50 @@ test('the five pages, in picker order', () => {
 test('each page features the projects the design names, in order', () => {
   assert.deepEqual(ROLES.map(({ id, featured }) => ({ id, featured })), FEATURED);
 });
-test("every project's picture is in img/ with its real size and alt text", () => {
+test("every picture has alt text; a flat one is in img/ with its real size", () => {
   for (const [id, { picture }] of Object.entries(PROJECTS)) {
-    assert.deepEqual(sizeOf(picture.src), { width: picture.width, height: picture.height }, id);
     assert.notEqual(picture.alt.trim(), '', id);
+    if (picture.scene) continue;
+    assert.deepEqual(sizeOf(picture.src), { width: picture.width, height: picture.height }, id);
     if (!picture.small) continue;
     assert.deepEqual(sizeOf(picture.small.src), { width: picture.small.width, height: picture.small.height }, `${id} small`);
   }
 });
-test('every project shows a wide screenshot of the work, never a logo', () => {
+test('every flat picture is a wide screenshot of the work, never a logo (scenes are drawn 1200:675)', () => {
   for (const [id, { picture }] of Object.entries(PROJECTS)) {
+    if (picture.scene) continue;
     assert.ok(picture.width / picture.height >= 1.7, `${id}: ${picture.width} x ${picture.height} is not a wide screenshot`);
     if (picture.small) assert.ok(picture.small.width / picture.small.height >= 1.7, `${id} small: not a wide screenshot`);
   }
 });
-test('every project the More than section can pick has a small picture and a one-line summary', () => {
+test("sceneFiles names each screen's still, small still and moving part", () => {
+  assert.deepEqual(sceneFiles('foofash', 'tour'), {
+    desk: { src: 'img/scenes/foofash-desk.webp', small: 'img/scenes/foofash-desk-400.webp', width: 800, height: 505, smallWidth: 400, live: 'img/scenes/foofash-desk-tour.webp' },
+    phone: { src: 'img/scenes/foofash-phone.webp', small: 'img/scenes/foofash-phone-150.webp', width: 300, height: 649, smallWidth: 150, live: 'img/scenes/foofash-phone-tour.webp' },
+  });
+  assert.equal(sceneFiles('fish', 'views').phone.live, 'img/scenes/fish-phone-2.webp');
+  assert.equal(sceneFiles('landing', 'clip').desk.live, 'video/landing-desk.mp4');
+  assert.throws(() => sceneFiles('fish', 'spin'), /Unknown live kind: "spin"/);
+});
+
+test("each project moves as the spec's table says", () => {
+  const moves = Object.fromEntries(Object.entries(PROJECTS).map(([id, { picture }]) => [id, `${picture.scene ? 'scene' : 'flat'} ${picture.live}`]));
+  assert.deepEqual(moves, {
+    landing: 'scene clip', kiln: 'scene tour', ompEmail: 'scene tour', foofash: 'scene tour', devStore: 'flat tilt',
+    testemp: 'scene tour', game: 'flat clip', fish: 'scene views', ilivfit: 'scene tour',
+  });
+});
+
+test('every still, picture and clip the data names is in the repo', () => {
+  for (const [id, project] of Object.entries(PROJECTS)) {
+    for (const file of pictureFiles(project)) assert.ok(existsSync(join(ROOT, file)), `${id}: ${file}`);
+  }
+});
+
+test('every project the More than section can pick has a scene or a small picture, and a one-line summary', () => {
   for (const role of ROLES) {
     for (const { projectId } of othersFor(role.id, ROLES)) {
-      assert.ok(PROJECTS[projectId].picture.small, projectId);
+      assert.ok(PROJECTS[projectId].picture.scene || PROJECTS[projectId].picture.small, projectId);
       assert.notEqual((PROJECTS[projectId].line || '').trim(), '', projectId);
     }
   }
@@ -114,10 +143,7 @@ test('the contact address comes from site/contact.json and is a plain email addr
 });
 test('every link in the data is https:, mailto: or inside the site', () => {
   const urls = [SITE.linkedin, SITE.github, SITE.code, SITE.behance, 'mailto:' + SITE.email, ...MORE_WORK.map((row) => row.href)];
-  for (const { links, picture } of Object.values(PROJECTS)) {
-    urls.push(...links.map((link) => link.href), picture.src);
-    if (picture.small) urls.push(picture.small.src);
-  }
+  for (const project of Object.values(PROJECTS)) urls.push(...project.links.map((link) => link.href), ...pictureFiles(project));
   for (const url of urls) assert.equal(safeUrl(url), url);
 });
 const filled = (value) => typeof value === 'string' && value.trim() !== '';

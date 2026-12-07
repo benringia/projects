@@ -6,8 +6,8 @@ import { buildSite } from '../site/render.mjs';
 import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
 import { safeUrl } from '../site/html.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pngSize, read, textOf } from './helpers.mjs';
+import { join, relative, sep } from 'node:path';
+import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pageUrls, pngSize, read, textOf } from './helpers.mjs';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
 const metaContent = (page, key, value) =>
@@ -153,21 +153,65 @@ test('the projects that live in their own repos open their own site and code', (
   }
 });
 
-test('every picture has alt text, a width and a height; only the first featured one loads eagerly', () => {
+test('a scene reads as one picture: one label, its screens decorative; a flat picture has alt text', () => {
   for (const { id } of PAGES) {
-    const images = [...pageHtml(id).matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
-    assert.ok(images.length >= role(id).featured.length, `${id}: pictures`);
-    images.forEach((tag, i) => {
-      assert.ok(attr(tag, 'alt'), `${id}: alt ${i}`);
-      assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: size ${i}`);
-      if (i === 0) {
-        assert.equal(attr(tag, 'fetchpriority'), 'high', `${id}: first is high priority`);
-        assert.equal(attr(tag, 'loading'), undefined, `${id}: first is not lazy`);
-      } else {
-        assert.equal(attr(tag, 'loading'), 'lazy', `${id}: picture ${i} is lazy`);
-        assert.equal(attr(tag, 'fetchpriority'), undefined, `${id}: picture ${i} is not high priority`);
-      }
+    const page = pageHtml(id);
+    for (const [tag] of page.matchAll(/<div class="scene"[^>]*>/g)) {
+      assert.equal(attr(tag, 'role'), 'img', `${id}: scene role`);
+      assert.ok(attr(tag, 'aria-label'), `${id}: scene label`);
+    }
+    for (const [tag] of page.matchAll(/<img\b[^>]*>/g)) {
+      assert.equal(attr(tag, 'alt') === '', attr(tag, 'src').includes('img/scenes/'), `${id}: ${attr(tag, 'src')} alt`);
+      assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: ${attr(tag, 'src')} size`);
+    }
+  }
+});
+
+test("only the first project's pictures load eagerly, its first one first", () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const first = [...spreads(page)[0].matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+    const all = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+    assert.deepEqual(all.slice(0, first.length), first, `${id}: the first project's pictures come first`);
+    all.forEach((tag, i) => {
+      assert.equal(attr(tag, 'loading'), i < first.length ? undefined : 'lazy', `${id}: picture ${i} loading`);
+      assert.equal(attr(tag, 'fetchpriority'), i === 0 ? 'high' : undefined, `${id}: picture ${i} priority`);
     });
+  }
+});
+
+test('tall screenshots, second views and clips are never in a src or srcset', () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const loaded = [...page.matchAll(/\s(?:src|srcset)="([^"]*)"/g)].map(([, value]) => value).join(' ');
+    assert.ok(!/-tour\.webp|-2\.webp|\.mp4/.test(loaded), `${id}: a moving part loads with the page`);
+    assert.ok(!/<video\b/.test(page), `${id}: no video tag in the page`);
+  }
+});
+
+test('each live picture names what it plays: two screens for a scene, a clip for a flat picture, nothing to tilt', () => {
+  for (const { id } of PAGES) {
+    for (const [, figure] of pageHtml(id).matchAll(/<figure>([\s\S]*?)<\/figure>/g)) {
+      const live = attr(figure.match(/<div class="(?:scene|flat)"[^>]*>/)[0], 'data-live');
+      const sources = [...figure.matchAll(/\sdata-live-src="([^"]*)"/g)];
+      const expected = figure.includes('class="scene"') ? 2 : { clip: 1, tilt: 0 }[live];
+      assert.equal(sources.length, expected, `${id}: ${live}`);
+    }
+  }
+});
+
+test('every file in img/ and video/ is on a page', () => {
+  const used = new Set(PAGES.flatMap(({ id, path }) => localRefs(path, pageHtml(id))));
+  const files = ['img', 'video'].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)).split(sep).join('/')));
+  for (const file of files) assert.ok(used.has(file), `${file} is on no page`);
+});
+
+test('gradients and drop shadows belong to the scene drawing and the tilt light only', () => {
+  for (const [, selector, body] of read('css/site.css').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const drawn = /gradient\(/.test(body) || /box-shadow\s*:(?!\s*(?:inset|none))/.test(body);
+    if (drawn) assert.match(selector.trim(), /^\.(scene|flat)/, selector.trim());
   }
 });
 
@@ -179,9 +223,7 @@ test('every link inside the site resolves to a file', () => {
 
 test('links are https:, mailto: or inside the site', () => {
   for (const { id } of PAGES) {
-    for (const [, , value] of pageHtml(id).matchAll(/\s(href|src)="([^"]*)"/g)) {
-      assert.doesNotThrow(() => safeUrl(value), `${id}: unsafe link`);
-    }
+    for (const value of pageUrls(pageHtml(id))) assert.doesNotThrow(() => safeUrl(value), `${id}: unsafe link`);
   }
 });
 

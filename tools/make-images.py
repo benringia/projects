@@ -3,6 +3,8 @@
 Usage: python tools/make-images.py <mockup img dir> <repo img dir>
 Needs Pillow. Copies each picture under its site name, re-encodes the game cover
 to 50 KB or less, and writes the small copies (640 px wide, 40 KB or less).
+These are the flat pictures only: the computer and phone scenes' pictures come from
+tools/make-scenes.py.
 """
 import shutil
 import sys
@@ -13,15 +15,8 @@ from PIL import Image
 
 # mockup name, site name, small copy wanted
 PICTURES = [
-    ("one-more-pack-page-m", "landing", True),
-    ("kiln-and-tide-email-m", "kiln-and-tide", True),
-    ("one-more-pack-email-m", "one-more-pack-email", False),
-    ("foofash-shots-m", "foofash", True),
     ("Shopify-m", "ben-dev-store", False),
-    ("Testemp-m", "testemp", False),
     ("one-more-pack-m", "one-more-pack", True),
-    ("fish-shots-m", "fish", True),
-    ("ilivfit-shots-m", "ilivfit", False),
 ]
 COVER_LIMIT = 50 * 1024
 SMALL_LIMIT = 40 * 1024

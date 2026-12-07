@@ -106,9 +106,8 @@ export const PROJECTS = {
     note: null,
     line: "Rip a pack with the game's real odds, then scroll your card through a summon and a boss fight.",
     picture: {
-      src: 'img/landing.webp', width: 1200, height: 675,
-      alt: 'The One More Pack landing page: a pack on a shop counter at night under the headline One more pack.',
-      small: { src: 'img/landing-s.webp', width: 640, height: 360 },
+      scene: 'landing', live: 'clip',
+      alt: 'The One More Pack landing page on a computer and a phone: a pack on a shop counter at night under the headline One more pack.',
     },
   },
   kiln: {
@@ -130,9 +129,8 @@ export const PROJECTS = {
     note: null,
     line: 'A Klaviyo sale email with an Outlook-safe photo hero and its own dark mode.',
     picture: {
-      src: 'img/kiln-and-tide.webp', width: 1200, height: 675,
+      scene: 'kiln-and-tide', live: 'tour',
       alt: 'The Kiln and Tide sale email in light mode on a computer and in dark mode on a phone.',
-      small: { src: 'img/kiln-and-tide-s.webp', width: 640, height: 360 },
     },
   },
   ompEmail: {
@@ -153,9 +151,8 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/one-more-pack-email.webp', width: 1200, height: 675,
+      scene: 'one-more-pack-email', live: 'tour',
       alt: 'The One More Pack update email in light mode on a computer and in dark mode on a phone.',
-      small: null,
     },
   },
   foofash: {
@@ -175,9 +172,8 @@ export const PROJECTS = {
     note: 'Store password: ben123',
     line: 'A Shopify theme written from scratch: Liquid sections, a cart drawer and upsells.',
     picture: {
-      src: 'img/foofash.webp', width: 1200, height: 675,
+      scene: 'foofash', live: 'tour',
       alt: "The Foofash store's home page on a computer and a phone: Happy Paws, Healthy Hearts, with a dog holding a rubber duck.",
-      small: { src: 'img/foofash-s.webp', width: 640, height: 360 },
     },
   },
   devStore: {
@@ -197,6 +193,7 @@ export const PROJECTS = {
       src: 'img/ben-dev-store.webp', width: 1200, height: 622,
       alt: 'Ben Dev Store, a Shopify theme, on a laptop and a phone.',
       small: null,
+      live: 'tilt',
     },
   },
   testemp: {
@@ -213,9 +210,8 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/testemp.webp', width: 1200, height: 622,
-      alt: 'The Testemp store on a laptop and a phone.',
-      small: null,
+      scene: 'testemp', live: 'tour',
+      alt: 'The Testemp store on a computer and a phone: temperature sensors and instrumentation made in the UK, with a coiled sensor cable.',
     },
   },
   game: {
@@ -239,6 +235,7 @@ export const PROJECTS = {
       src: 'img/one-more-pack.webp', width: 1000, height: 562,
       alt: 'One More Pack: two shop dogs peek over a fan of creature cards.',
       small: { src: 'img/one-more-pack-s.webp', width: 640, height: 360 },
+      live: 'clip', clip: 'video/one-more-pack.mp4',
     },
   },
   fish: {
@@ -255,9 +252,8 @@ export const PROJECTS = {
     note: null,
     line: 'Multi-step AI pipelines with live streaming output, on a Node.js and Express backend.',
     picture: {
-      src: 'img/fish.webp', width: 1200, height: 675,
+      scene: 'fish', live: 'views',
       alt: "Fish's workflow builder on a computer and a phone: a box for the task and four steps, Generate Feature, Debug, Refactor and Explain Code.",
-      small: { src: 'img/fish-s.webp', width: 640, height: 360 },
     },
   },
   ilivfit: {
@@ -274,9 +270,8 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/ilivfit.webp', width: 1200, height: 675,
+      scene: 'ilivfit', live: 'tour',
       alt: "The iLivFit Hub on a computer and a phone: a search for gyms, trainers and events over a Find Your Fit banner, and a trainer couple's featured story.",
-      small: null,
     },
   },
 };

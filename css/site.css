@@ -140,7 +140,46 @@ h1 span { display: block; }
   margin: 0; padding: clamp(14px, 2.4vw, 28px); border-radius: 20px;
   background: color-mix(in oklab, var(--hue) 16%, var(--paper));
 }
-.spread figure img { border-radius: 10px; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface); }
+/* Scenes: a computer and a phone drawn in HTML, so their screens can move. Sizes are in cqw of the scene, which is
+   1200 units wide (1cqw = 12 units). Each project has its own backdrop and shadow colours, as r g b. */
+.scene[data-project="landing"] { --from: 234 228 250; --to: 250 236 222; --shade: 40 30 80; }
+.scene[data-project="kiln"] { --from: 240 232 220; --to: 226 234 236; --shade: 70 56 40; }
+.scene[data-project="ompEmail"] { --from: 238 230 252; --to: 252 236 220; --shade: 60 40 90; }
+.scene[data-project="foofash"] { --from: 222 240 232; --to: 250 230 212; --shade: 38 70 56; }
+.scene[data-project="testemp"] { --from: 226 234 246; --to: 246 232 232; --shade: 40 50 80; }
+.scene[data-project="fish"] { --from: 236 231 252; --to: 222 233 250; --shade: 44 36 84; }
+.scene[data-project="ilivfit"] { --from: 250 239 212; --to: 224 236 244; --shade: 40 44 60; }
+.scene {
+  position: relative; aspect-ratio: 1200 / 675; container-type: inline-size; border-radius: 10px;
+  background: linear-gradient(139.8deg, rgb(var(--from)), rgb(var(--to)));
+}
+.scene-window {
+  position: absolute; left: 8.5%; top: 10.055%; width: 66.667%;
+  overflow: hidden; border-radius: 1.1667cqw; background: #fafbfa;
+  box-shadow: 0 1.5cqw 3.667cqw rgb(var(--shade) / .28);
+}
+.scene-bar { position: relative; height: 2.8333cqw; border-bottom: .0833cqw solid #dee4e1; }
+.scene-bar::before {
+  content: ""; position: absolute; left: 1.3333cqw; top: 50%; width: 1cqw; height: 1cqw; margin-top: -.5cqw;
+  border-radius: 50%; background: #ec6a5e; box-shadow: 1.5cqw 0 #f4be4f, 3cqw 0 #61c554;
+}
+.scene-bar::after {
+  content: ""; position: absolute; left: 50%; top: .6667cqw; width: 25cqw; height: 1.5cqw; margin-left: -12.5cqw;
+  border-radius: .75cqw; background: #eaeeec;
+}
+.scene-screen { position: relative; overflow: hidden; }
+.scene-window .scene-screen { aspect-ratio: 1425 / 900; }
+.scene-phone {
+  position: absolute; left: 70.1667%; top: 13.97%; width: 21.3333%;
+  padding: .8333cqw; border-radius: 3.3333cqw; background: #1c201e;
+  box-shadow: 0 1.5cqw 3.3333cqw rgb(var(--shade) / .35);
+}
+.scene-phone .scene-screen { aspect-ratio: 390 / 844; border-radius: 2.5cqw; }
+.scene-screen > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.flat { position: relative; border-radius: 10px; }
+.flat img {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: inherit; background: var(--surface);
+}
 .kind { margin: 0 0 6px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
 .kind::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hue); }
 .spread h3 { margin: 0 0 12px; font: 800 clamp(1.8rem, 3.2vw, 2.6rem)/1 var(--display); font-stretch: 78%; }
@@ -169,7 +208,7 @@ p { text-wrap: pretty; }
 .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
 .other { position: relative; }
 .other figure { margin: 0 0 16px; padding: 12px; border-radius: 16px; background: color-mix(in oklab, var(--hue) 16%, var(--paper)); transition: background-color .2s; }
-.other figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface); }
+.other .scene, .other .flat { border-radius: 8px; }
 .other h3 { margin: 0 0 8px; font: 800 1.5rem/1.05 var(--display); font-stretch: 82%; }
 .other p:not(.kind) { margin: 0 0 12px; font-size: 1rem; color: var(--ink-2); }
 .other a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-wrap: balance; }
@@ -180,7 +219,7 @@ p { text-wrap: pretty; }
   .others { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .other { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .other figure { grid-row: 1 / span 4; margin: 0; padding: 6px; border-radius: 12px; }
-  .other figure img { border-radius: 7px; }
+  .other .scene, .other .flat { border-radius: 7px; }
   .other > :not(figure) { grid-column: 2; }
   .other .kind { margin-bottom: 2px; }
   .other h3 { font-size: 1.25rem; margin-bottom: 4px; }

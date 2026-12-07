@@ -69,11 +69,18 @@ raw, and never print a `git diff` or `git show` of one: pipe it through
 ## Adding a project
 
 1. Add an entry to `PROJECTS` in `site/data.mjs`. Copy a neighbour for the fields: `hue`, `kind`, `name`, `summary`,
-   `facts`, `part`, `builtWith`, `links`, `note`, `line`, and `picture` with its real `width`, `height` and `alt`.
+   `facts`, `part`, `builtWith`, `links`, `note`, `line`, and `picture` (see step 3).
 2. List its id in a role's `featured` (that page shows it in full), and add a row to `MORE_WORK` further down.
-3. Make its picture: add a line to `PICTURES` in `tools/make-images.py`, then
-   `python tools/make-images.py <mockup img dir> img`. It needs Pillow. Pictures are WebP, at most 110 KB; a small copy
-   (640 px wide, at most 40 KB) is made when the line asks for one, and is what the More than section shows.
+3. Give it a picture. A project with a live page gets a scene, a computer and a phone the CSS draws: capture the page
+   (see Scene pictures and clips), run `tools/make-scenes.py`, and set `picture: { scene: '<name>', live, alt }`, where
+   `live` is `'tour'` (on hover the screens scroll the whole page), `'views'` (they show a second view) or `'clip'`
+   (they play recordings made by `tools/make-clips.py`), and the `alt` describes both screens: it is the scene's one
+   label. Then give it a palette in `css/site.css`: `.scene[data-project="<id>"] { --from: r g b; --to: r g b; --shade:
+   r g b; }`. A project without a live page gets a flat picture: add a line to `PICTURES` in `tools/make-images.py`,
+   then `python tools/make-images.py <mockup img dir> img`. It needs Pillow. Pictures are WebP, at most 110 KB; a small
+   copy (640 px wide, at most 40 KB) is made when the line asks for one, and is what the More than section shows. Set
+   `picture: { src, width, height, alt, small, live: 'tilt' }` (it turns toward the pointer), or `live: 'clip'` with
+   `clip: 'video/<name>.mp4'` from `tools/make-clips.py`.
 4. Run `node build.mjs`, then the tests. A project in its own repo links to its live site and to its repo (`Code`),
    never to a folder here.
 5. If the project changes a page's headline, re-shoot that page's share picture.
@@ -200,6 +207,8 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 - Banned words: seamless, elevate, crafted, passionate, delve, cutting-edge, innovative, robust, leverage,
   pixel-perfect, world-class, unlock, empower, journey, bespoke, meticulous, stunning.
 - Look: one bold thing per screen. No identical rounded cards, no drop shadows, no gradients, no decorative pills.
+  The scenes draw a computer and a phone, so their backdrop gradient and device shadows are part of the picture;
+  nothing else on the page has a gradient or a drop shadow.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
   scrolling from 320 px up. The first screen is at most 150 KB.

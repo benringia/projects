@@ -45,9 +45,14 @@ export const textOf = (markup) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+// Every URL in a page's tags: href, src, each srcset candidate and the data-live-src a picture plays on hover.
+export const pageUrls = (markup) =>
+  [...markup.matchAll(/\s(href|src|srcset|data-live-src)="([^"]*)"/g)].flatMap(([, name, value]) =>
+    (name === 'srcset' ? value.split(',').map((candidate) => candidate.trim().split(/\s+/)[0]) : [value]));
+
 export const localRefs = (pagePath, markup) => {
   const refs = [];
-  for (const [, , value] of markup.matchAll(/\s(href|src)="([^"]*)"/g)) {
+  for (const value of pageUrls(markup)) {
     if (value === '' || value.startsWith('#') || /^(https:|mailto:)/i.test(value)) continue;
     const target = value.replace(/[#?].*$/, '');
     let path = posix.normalize(posix.join(posix.dirname(pagePath), target));
