@@ -141,8 +141,6 @@ h1 span { display: block; }
   background: color-mix(in oklab, var(--hue) 16%, var(--paper));
 }
 .spread figure img { border-radius: 10px; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface); }
-.spread figure img.contain { object-fit: contain; padding: 8%; }
-.other figure img.contain { object-fit: contain; }
 .kind { margin: 0 0 6px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
 .kind::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hue); }
 .spread h3 { margin: 0 0 12px; font: 800 clamp(1.8rem, 3.2vw, 2.6rem)/1 var(--display); font-stretch: 78%; }

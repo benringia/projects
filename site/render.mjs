@@ -86,7 +86,7 @@ const renderFooter = ({ SITE }) => html`<footer class="site-footer">
   </footer>`;
 
 const renderPicture = (id, picture, attrs) =>
-  html`<img${picture.contain ? raw(' class="contain"') : ''} src="${safeUrl(rootHref(id, picture.src))}" width="${picture.width}" height="${picture.height}" alt="${attrs.alt}"${attrs.first ? raw(' fetchpriority="high"') : raw(' loading="lazy"')}>`;
+  html`<img src="${safeUrl(rootHref(id, picture.src))}" width="${picture.width}" height="${picture.height}" alt="${attrs.alt}"${attrs.first ? raw(' fetchpriority="high"') : raw(' loading="lazy"')}>`;
 
 const renderSpread = (id, projectId, first, { PROJECTS }) => {
   const project = PROJECTS[projectId];
@@ -128,7 +128,7 @@ const renderOther = (id, { roleId, projectId }, { ROLES, PROJECTS }) => {
   const project = PROJECTS[projectId];
   const { small } = project.picture;
   return html`<li class="other" data-hue="${roleId}" data-project="${projectId}">
-          <figure>${renderPicture(id, { ...small, contain: project.picture.contain }, { alt: project.picture.alt, first: false })}</figure>
+          <figure>${renderPicture(id, small, { alt: project.picture.alt, first: false })}</figure>
           <p class="kind">${role.label}</p>
           <h3>${project.name}</h3>
           <p>${project.line}</p>

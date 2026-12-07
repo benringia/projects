@@ -106,7 +106,7 @@ export const PROJECTS = {
     note: null,
     line: "Rip a pack with the game's real odds, then scroll your card through a summon and a boss fight.",
     picture: {
-      src: 'img/landing.webp', width: 1200, height: 675, contain: false,
+      src: 'img/landing.webp', width: 1200, height: 675,
       alt: 'The One More Pack landing page: a pack on a shop counter at night under the headline One more pack.',
       small: { src: 'img/landing-s.webp', width: 640, height: 360 },
     },
@@ -130,7 +130,7 @@ export const PROJECTS = {
     note: null,
     line: 'A Klaviyo sale email with an Outlook-safe photo hero and its own dark mode.',
     picture: {
-      src: 'img/kiln-and-tide.webp', width: 1200, height: 675, contain: false,
+      src: 'img/kiln-and-tide.webp', width: 1200, height: 675,
       alt: 'The Kiln and Tide sale email in light mode on a computer and in dark mode on a phone.',
       small: { src: 'img/kiln-and-tide-s.webp', width: 640, height: 360 },
     },
@@ -153,7 +153,7 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/one-more-pack-email.webp', width: 1200, height: 675, contain: false,
+      src: 'img/one-more-pack-email.webp', width: 1200, height: 675,
       alt: 'The One More Pack update email in light mode on a computer and in dark mode on a phone.',
       small: null,
     },
@@ -175,7 +175,7 @@ export const PROJECTS = {
     note: 'Store password: ben123',
     line: 'A Shopify theme written from scratch: Liquid sections, a cart drawer and upsells.',
     picture: {
-      src: 'img/foofash.webp', width: 1200, height: 675, contain: false,
+      src: 'img/foofash.webp', width: 1200, height: 675,
       alt: "The Foofash store's home page on a computer and a phone: Happy Paws, Healthy Hearts, with a dog holding a rubber duck.",
       small: { src: 'img/foofash-s.webp', width: 640, height: 360 },
     },
@@ -194,7 +194,7 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/ben-dev-store.webp', width: 1200, height: 622, contain: false,
+      src: 'img/ben-dev-store.webp', width: 1200, height: 622,
       alt: 'Ben Dev Store, a Shopify theme, on a laptop and a phone.',
       small: null,
     },
@@ -213,7 +213,7 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/testemp.webp', width: 1200, height: 622, contain: false,
+      src: 'img/testemp.webp', width: 1200, height: 622,
       alt: 'The Testemp store on a laptop and a phone.',
       small: null,
     },
@@ -236,7 +236,7 @@ export const PROJECTS = {
     note: null,
     line: 'A live Roblox game with seven bosses and 2,700+ tests, built with Claude Code.',
     picture: {
-      src: 'img/one-more-pack.webp', width: 1000, height: 562, contain: false,
+      src: 'img/one-more-pack.webp', width: 1000, height: 562,
       alt: 'One More Pack: two shop dogs peek over a fan of creature cards.',
       small: { src: 'img/one-more-pack-s.webp', width: 640, height: 360 },
     },
@@ -255,9 +255,9 @@ export const PROJECTS = {
     note: null,
     line: 'Multi-step AI pipelines with live streaming output, on a Node.js and Express backend.',
     picture: {
-      src: 'img/fish.webp', width: 1024, height: 1024, contain: true,
-      alt: 'Fish, an AI workflow automation engine.',
-      small: { src: 'img/fish-s.webp', width: 480, height: 480 },
+      src: 'img/fish.webp', width: 1200, height: 675,
+      alt: "Fish's workflow builder on a computer and a phone: a box for the task and four steps, Generate Feature, Debug, Refactor and Explain Code.",
+      small: { src: 'img/fish-s.webp', width: 640, height: 360 },
     },
   },
   ilivfit: {
@@ -274,8 +274,8 @@ export const PROJECTS = {
     note: null,
     line: null,
     picture: {
-      src: 'img/ilivfit.webp', width: 496, height: 504, contain: true,
-      alt: 'The iLivFit logo.',
+      src: 'img/ilivfit.webp', width: 1200, height: 675,
+      alt: "The iLivFit Hub on a computer and a phone: a search for gyms, trainers and events over a Find Your Fit banner, and a trainer couple's featured story.",
       small: null,
     },
   },

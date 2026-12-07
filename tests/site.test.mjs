@@ -86,6 +86,12 @@ test("every project's picture is in img/ with its real size and alt text", () =>
     assert.deepEqual(sizeOf(picture.small.src), { width: picture.small.width, height: picture.small.height }, `${id} small`);
   }
 });
+test('every project shows a wide screenshot of the work, never a logo', () => {
+  for (const [id, { picture }] of Object.entries(PROJECTS)) {
+    assert.ok(picture.width / picture.height >= 1.7, `${id}: ${picture.width} x ${picture.height} is not a wide screenshot`);
+    if (picture.small) assert.ok(picture.small.width / picture.small.height >= 1.7, `${id} small: not a wide screenshot`);
+  }
+});
 test('every project the More than section can pick has a small picture and a one-line summary', () => {
   for (const role of ROLES) {
     for (const { projectId } of othersFor(role.id, ROLES)) {

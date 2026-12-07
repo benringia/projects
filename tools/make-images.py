@@ -2,7 +2,7 @@
 
 Usage: python tools/make-images.py <mockup img dir> <repo img dir>
 Needs Pillow. Copies each picture under its site name, re-encodes the game cover
-to 50 KB or less, and writes the small copies (640 px wide, the fish 480 x 480, 40 KB or less).
+to 50 KB or less, and writes the small copies (640 px wide, 40 KB or less).
 """
 import shutil
 import sys
@@ -20,8 +20,8 @@ PICTURES = [
     ("Shopify-m", "ben-dev-store", False),
     ("Testemp-m", "testemp", False),
     ("one-more-pack-m", "one-more-pack", True),
-    ("ai-logo-m", "fish", True),
-    ("ilvfit-logo-m", "ilivfit", False),
+    ("fish-shots-m", "fish", True),
+    ("ilivfit-shots-m", "ilivfit", False),
 ]
 COVER_LIMIT = 50 * 1024
 SMALL_LIMIT = 40 * 1024
@@ -61,8 +61,7 @@ def main(source_dir, target_dir):
         if not small:
             continue
         image = Image.open(target)
-        width, height = (480, 480) if new == "fish" else (640, round(image.height * 640 / image.width))
-        small_image = image.resize((width, height), Image.LANCZOS)
+        small_image = image.resize((640, round(image.height * 640 / image.width)), Image.LANCZOS)
         quality = 80
         data = encode(small_image, quality)
         while len(data) > SMALL_LIMIT and quality > 5:

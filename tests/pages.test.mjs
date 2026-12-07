@@ -346,10 +346,6 @@ test('the wordmark, the nav, the More than, More work and footer links are at le
   }
 });
 
-test('the More than pictures marked contain show whole', () => {
-  assert.ok(/\.other figure img\.contain\b[^{]*\{[^}]*object-fit\s*:\s*contain/.test(read('css/site.css')), '.other img.contain has object-fit: contain');
-});
-
 test('the sticky header has a plain background before its color-mix one', () => {
   const block = cssBlock(read('css/site.css'), '.site-header');
   const plain = block.search(/background\s*:\s*var\(--paper\)/);
