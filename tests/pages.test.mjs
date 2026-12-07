@@ -5,17 +5,20 @@ import * as data from '../site/data.mjs';
 import { buildSite } from '../site/render.mjs';
 import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
 import { safeUrl } from '../site/html.mjs';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, read, textOf } from './helpers.mjs';
+import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pngSize, read, textOf } from './helpers.mjs';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
 const metaContent = (page, key, value) =>
   attr(page.match(new RegExp(`<meta\\b[^>]*\\b${key}="${value}"[^>]*>`))?.[0] ?? '', 'content');
 
-test('the pages and the sitemap are exactly what build.mjs makes', () => {
+test('the pages, the sitemap and the share cards are exactly what build.mjs makes', () => {
   const built = buildSite(data);
-  for (const { path } of PAGES) assert.ok(built.has(path), `${path} is built`);
+  for (const { id, path } of PAGES) {
+    assert.ok(built.has(path), `${path} is built`);
+    assert.ok(built.has(`tools/og/${id}.html`), `tools/og/${id}.html is built`);
+  }
   assert.ok(built.has('sitemap.xml'));
   for (const [path, content] of built) assert.equal(read(path), content, `${path} is out of date: run node build.mjs`);
 });
@@ -269,4 +272,44 @@ test("each page's first screen is at most 150 KB", () => {
     const bytes = firstScreenBytes(path);
     assert.ok(bytes <= 150 * 1024, `${id}: first screen is ${(bytes / 1024).toFixed(1)} KB, the limit is 150 KB`);
   }
+});
+
+test("each page's preview picture exists: a 1200 x 630 PNG of at most 300 KB", () => {
+  for (const { id } of PAGES) {
+    const file = join(ROOT, 'og', `${id}.png`);
+    assert.ok(existsSync(file), `og/${id}.png exists`);
+    const bytes = readFileSync(file);
+    assert.deepEqual(pngSize(bytes), { width: 1200, height: 630 }, `og/${id}.png is 1200 x 630`);
+    assert.ok(bytes.length <= 300 * 1024, `og/${id}.png is ${(bytes.length / 1024).toFixed(1)} KB, the limit is 300 KB`);
+  }
+});
+
+const cardHtml = (id) => read(`tools/og/${id}.html`);
+
+test("each share card shows the name, the headline line by line, the page's label with its colours and its address", () => {
+  for (const { id } of PAGES) {
+    const body = cardHtml(id).match(/<body>([\s\S]*?)<\/body>/)[1];
+    const headline = [...body.match(/<h1>([\s\S]*?)<\/h1>/)[1].matchAll(/<span>([^<]*)<\/span>/g)].map(([, line]) => textOf(line));
+    assert.deepEqual(headline, role(id).headline, `${id}: one line per headline item`);
+    for (const words of [data.SITE.name, 'frontend developer', role(id).label, pageUrl(id).replace('https://', '')]) {
+      assert.ok(textOf(body).includes(words), `${id}: shows ${words}`);
+    }
+    const dots = [...body.matchAll(/<span class="dot ([a-z]+)"><\/span>/g)].map(([, hue]) => hue);
+    assert.deepEqual(dots, id === 'all' ? ['motion', 'shopify', 'email', 'ai'] : [id], `${id}: its colour dots`);
+  }
+});
+
+test('the share cards stay out of search, follow the page rules and draw with the repo fonts, no gradient or shadow', () => {
+  for (const { id } of PAGES) {
+    const card = cardHtml(id);
+    assert.deepEqual(localRefs(`tools/og/${id}.html`, card), ['css/og.css'], `${id}: links only css/og.css`);
+    assert.equal(metaContent(card, 'name', 'robots'), 'noindex', `${id}: noindex`);
+    assert.equal(metaContent(card, 'http-equiv', 'Content-Security-Policy'), CSP, `${id}: CSP`);
+    assert.ok(!/<script\b|<style\b|\sstyle="|\son[a-z]+=/i.test(card), `${id}: no script, inline style or event handler`);
+    assert.ok(!/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(card), `${id}: no email address`);
+  }
+  const css = read('css/og.css');
+  assert.ok(!/gradient|shadow/i.test(css), 'css/og.css: no gradient or shadow');
+  const fonts = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map(([, url]) => url);
+  assert.deepEqual(fonts, ['../fonts/anybody-latin.woff2', '../fonts/atkinson-hyperlegible-next-latin.woff2'], 'css/og.css: the two repo fonts');
 });

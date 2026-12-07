@@ -247,8 +247,36 @@ ${ROLES.map(
 ).join('')}</urlset>
 `;
 
+// The picture a shared link shows: a 1200 x 630 page shot into og/<id>.png. The start page shows the four colours.
+export const renderOgCard = (id, { SITE, ROLES }) => {
+  const role = ROLES.find((entry) => entry.id === id);
+  const hues = id === 'all' ? ROLES.filter((entry) => entry.id !== 'all').map((entry) => entry.id) : [id];
+  return `<!doctype html>
+<html lang="en">
+${html`<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="${raw(CSP)}">
+  <title>Share picture: ${role.label}</title>
+  <link rel="stylesheet" href="../../css/og.css">
+</head>
+<body>
+  <main class="card">
+    <p class="who"><strong>${SITE.name}</strong>, frontend developer</p>
+    <h1>${lines(role.headline.map((line) => html`<span>${line}</span>`), '      ')}</h1>
+    <footer>
+      <p class="label">${hues.map((hue) => html`<span class="dot ${hue}"></span>`)}${role.label}</p>
+      <p class="address">${pageUrl(id).replace('https://', '')}</p>
+    </footer>
+  </main>
+</body>`}
+</html>
+`;
+};
+
 export const buildSite = (data) => {
   const files = new Map(data.ROLES.map((role) => [pagePath(role.id), renderPage(role.id, data)]));
   files.set('sitemap.xml', renderSitemap(data));
+  for (const role of data.ROLES) files.set(`tools/og/${role.id}.html`, renderOgCard(role.id, data));
   return files;
 };
