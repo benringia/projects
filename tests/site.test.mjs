@@ -34,7 +34,7 @@ test('safeUrl refuses every other scheme, and disguised ones', () => {
   }
 });
 const FEATURED = [
-  { id: 'all', featured: ['landing', 'kiln', 'foofash', 'game'] }, { id: 'motion', featured: ['landing', 'game'] },
+  { id: 'all', featured: ['game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
   { id: 'shopify', featured: ['foofash', 'devStore', 'testemp'] }, { id: 'email', featured: ['kiln', 'ompEmail'] },
   { id: 'ai', featured: ['game', 'fish', 'ilivfit'] },
 ];

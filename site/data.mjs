@@ -22,7 +22,7 @@ export const ROLES = [
     headline: ['I build', 'motion pages,', 'Shopify themes', 'and HTML emails.'],
     also: null,
     intro: 'Four projects to start with. Pick a kind of job above to see more of that work.',
-    featured: ['landing', 'kiln', 'foofash', 'game'],
+    featured: ['game', 'foofash', 'landing', 'kiln'],
     skill: null,
     moreThan: null,
     see: null,
