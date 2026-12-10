@@ -210,9 +210,12 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   taglines, no filler lines, no em dashes or arrows in page text.
 - Banned words: seamless, elevate, crafted, passionate, delve, cutting-edge, innovative, robust, leverage,
   pixel-perfect, world-class, unlock, empower, journey, bespoke, meticulous, stunning.
-- Look: one bold thing per screen. No identical rounded cards, no drop shadows, no gradients, no decorative pills.
-  The scenes draw a computer and a phone, so their backdrop gradient and device shadows are part of the picture;
-  nothing else on the page has a gradient or a drop shadow.
+- Look: the hero is the page's one bold thing (Ben's call, 2026-12-10). Only it may use the availability pill with its
+  green dot, the two soft lights in its dark band (gradients), the cards' shadows and coloured glows, and rounded pill
+  buttons (the picker, the card labels). Below it the page stays quiet: no gradients, no identical rounded cards,
+  drop shadows only on a button that is pointed at, and Read more boxes flat and tinted. The scenes draw a computer and
+  a phone, so their backdrop gradient and device shadows are part of the picture. The test "gradients belong to the
+  hero and the scenes" holds this.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
   scrolling from 320 px up. The first screen is at most 150 KB.

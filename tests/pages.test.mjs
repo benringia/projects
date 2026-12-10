@@ -525,13 +525,41 @@ test('the More work caption is for screen readers only', () => {
   for (const { id } of PAGES) assert.match(pageHtml(id), /<caption class="visually-hidden">/, id);
 });
 
-test('the hero lede names Claude Code only on the start page, and the nine years once everywhere', () => {
+test('the hero says Ben is available, then the headline and one plain lede, the same on every page', () => {
+  const LEDE = "I'm Ben Clauser Ringia, a frontend developer with nine years of HTML, CSS and JavaScript, working remote from the Philippines (UTC+8).";
+  assert.equal(data.LEDE, LEDE);
   for (const { id } of PAGES) {
-    const lede = pageHtml(id).match(/<p class="lede">([^<]*)<\/p>/)[1].replace('&#39;', "'");
-    assert.ok(lede.startsWith("For nine years I've written HTML, CSS and JavaScript for agencies and their clients"), `${id}: lede start`);
-    assert.ok(lede.endsWith('I work remote from Iligan City, Philippines (UTC+8).'), `${id}: lede end`);
-    assert.equal(lede.includes('Claude Code'), id === 'all', `${id}: lede names Claude Code`);
+    const page = pageHtml(id);
+    const hero = page.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero, `${id}: the hero band`);
+    assert.equal(textOf(hero.match(/<p class="available">([\s\S]*?)<\/p>/)[1]), 'Available now for full-time remote work', `${id}: pill`);
+    assert.equal(textOf(hero.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]), LEDE, `${id}: lede`);
+    assert.ok(hero.includes('<h1 id="headline">'), `${id}: the headline is in the hero`);
+    assert.ok(!page.includes('class="hello"'), `${id}: no hello line`);
   }
+});
+
+test('the hero offers See my work and Email me', () => {
+  const email = JSON.parse(read('site/contact.json')).email;
+  for (const { id } of PAGES) {
+    const hero = pageHtml(id).match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+    const buttons = [...hero.matchAll(/<a\b[^>]*class="button[^"]*"[^>]*>[\s\S]*?<\/a>/g)].map(([tag]) => tag);
+    assert.deepEqual(buttons.map((tag) => textOf(tag)), ['See my work', 'Email me'], id);
+    assert.equal(attr(buttons[0], 'href'), '#work', `${id}: See my work`);
+    assert.ok(attr(buttons[0], 'class').includes('button--primary'), `${id}: See my work is gold`);
+    assert.ok(buttons[0].includes('<path d="M12 5v14"/>'), `${id}: See my work points down`);
+    assert.ok(attr(buttons[1], 'href') === `mailto:${email}`, `${id}: Email me writes an email`);
+  }
+});
+
+test('the picker sits in the hero, its labels alone: no hint, no descriptions', () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const hero = page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+    assert.ok(hero.includes('aria-labelledby="lens-title"'), `${id}: the picker is in the hero`);
+    assert.ok(!page.includes('lens-hint') && !page.includes('class="what"'), id);
+  }
+  for (const role of data.ROLES) assert.ok(!('what' in role), `${role.id}: no description`);
 });
 
 test('iLivFit is spelled as on the public resume in every page text', () => {

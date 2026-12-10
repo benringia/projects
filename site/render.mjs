@@ -61,23 +61,31 @@ const renderHeader = (id, { SITE }) => html`<header class="site-header">
   </header>`;
 
 const renderPicker = (id, { ROLES }) => html`<nav class="lens" aria-labelledby="lens-title">
-        <p class="lens-title" id="lens-title">What are you hiring for?<span class="lens-hint">Pick one. The page changes to match.</span></p>
+        <p class="lens-title" id="lens-title">What are you hiring for?</p>
         <ul class="lens-options">
-          ${lines(ROLES.map((role) => html`<li><a href="${safeUrl(hrefTo(id, role.id))}" data-hue="${role.id}"${role.id === id ? raw(' aria-current="page"') : ''}>${role.label}<span class="what">${role.what}</span></a></li>`), '          ')}
+          ${lines(ROLES.map((role) => html`<li><a href="${safeUrl(hrefTo(id, role.id))}" data-hue="${role.id}"${role.id === id ? raw(' aria-current="page"') : ''}>${role.label}</a></li>`), '          ')}
         </ul>
       </nav>`;
 
+// The first screen: a dark band with who Ben is, the page's headline, how to reach him, and the picker under it all.
 const renderHero = (id, data) => {
   const role = data.ROLES.find((entry) => entry.id === id);
-  return html`<section class="hero wrap" aria-labelledby="headline">
-      <div>
-        <p class="hello">Hi, I'm <strong>${data.SITE.name}</strong>, a frontend developer, available now for <span class="nowrap">full-time</span> remote work.</p>
-        <h1 id="headline">${lines(role.headline.map((line) => html`<span>${line}</span>`), '          ')}</h1>${role.also ? html`
-        <p class="also">${role.also}</p>` : ''}
-        <p class="lede">${data.LEDE.years}${id === 'all' ? data.LEDE.today : ''}. ${data.LEDE.where}</p>
+  return html`<section class="hero" aria-labelledby="headline">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="available">Available now for <span class="nowrap">full-time</span> remote work</p>
+          <h1 id="headline">${lines(role.headline.map((line) => html`<span>${line}</span>`), '            ')}</h1>${role.also ? html`
+          <p class="also">${role.also}</p>` : ''}
+          <p class="lede">${data.LEDE}</p>
+          <div class="links hero-links">
+            ${renderButton({ label: 'See my work', href: '#work', icon: 'down' }, { primary: true })}
+            ${renderButton({ label: 'Email me', href: `mailto:${data.SITE.email}`, icon: 'mail' })}
+          </div>
+        </div>
       </div>
-
-      ${renderPicker(id, data)}
+      <div class="wrap">
+        ${renderPicker(id, data)}
+      </div>
     </section>`;
 };
 
