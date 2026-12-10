@@ -131,12 +131,18 @@ const renderSpread = (id, projectId, first, { PROJECTS }) => {
           <div>
             <p class="kind">${project.kind}</p>
             <h3>${project.name}</h3>
-            <p>${project.summary}</p>${project.facts.length ? html`
-            <ul class="facts">
-              ${lines(project.facts.map((fact) => html`<li>${fact}</li>`), '              ')}
-            </ul>` : ''}
+            <p class="line">${project.line}</p>
+            <details class="more">
+              <summary>Read more<span class="visually-hidden"> about ${project.name}</span></summary>
+              <div class="more-body">${project.summary !== project.line ? html`
+                <p>${project.summary}</p>` : ''}${project.facts.length ? html`
+                <ul class="facts">
+                  ${lines(project.facts.map((fact) => html`<li>${fact}</li>`), '                  ')}
+                </ul>` : ''}
+                <dl class="meta"><div><dt>My part</dt><dd>${project.part}</dd></div></dl>
+              </div>
+            </details>
             <dl class="meta">
-              <div><dt>My part</dt><dd>${project.part}</dd></div>
               <div><dt>Built with</dt><dd>${project.builtWith}</dd></div>
             </dl>
             <div class="links">
@@ -150,8 +156,7 @@ const renderSpread = (id, projectId, first, { PROJECTS }) => {
 const renderWork = (id, data) => {
   const role = data.ROLES.find((entry) => entry.id === id);
   return html`<section id="work" class="work wrap" aria-labelledby="work-title">
-      <h2 class="visually-hidden" id="work-title">Selected work</h2>${role.intro ? html`
-      <p class="work-intro">${role.intro}</p>` : ''}
+      <h2 class="visually-hidden" id="work-title">Selected work</h2>
 
       <div class="spreads">
         ${lines(role.featured.map((projectId, i) => renderSpread(id, projectId, i === 0, data)), '        ')}
@@ -191,10 +196,10 @@ const renderHow = ({ HOW }) => html`<section id="how" class="section" aria-label
           <div class="plain">
             ${lines(HOW.sentences.map((sentence) => html`<p>${sentence}</p>`), '            ')}
           </div>
-          <div class="catch" data-hue="ai">
-            <p class="kind">What the review caught</p>
-            <p>${HOW.caught}</p>
-          </div>
+          <details class="more" data-hue="ai">
+            <summary>What the review caught</summary>
+            <div class="more-body"><p>${HOW.caught}</p></div>
+          </details>
         </div>
       </div>
     </section>`;
@@ -205,7 +210,7 @@ const renderMoreWork = ({ MORE_WORK, SITE }) => html`<section id="more" class="s
       <div class="wrap">
         <h2 id="more-title">More work</h2>
         <table class="index">
-          <caption>Client sites, apps and games, newest first.</caption>
+          <caption class="visually-hidden">Client sites, apps and games, newest first.</caption>
           <thead><tr><th scope="col">Project</th><th scope="col">Kind</th><th scope="col">Built with</th><th scope="col">Open</th></tr></thead>
           <tbody>
             ${lines(MORE_WORK.map(renderRow), '            ')}

@@ -195,6 +195,28 @@ h1 span { display: block; }
 .meta div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 12px; }
 .meta dt { font-weight: 700; color: var(--ink-2); }
 .meta dd { margin: 0; }
+/* Read more: the long text, folded away in a flat box tinted with the project's colour */
+.more { margin: 0 0 18px; }
+.more > summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  list-style: none; cursor: pointer; font-weight: 600; color: color-mix(in oklab, var(--hue, var(--ink)) 70%, var(--ink));
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after {
+  content: ""; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.more > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.more-body {
+  margin-top: 6px; padding: 14px 18px; border-radius: 14px;
+  background: color-mix(in oklab, var(--hue, var(--ink)) 6%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--hue, var(--ink)) 18%, transparent);
+}
+.more-body > :first-child { margin-top: 0; }
+.more-body > :last-child { margin-bottom: 0; }
+.more-body .facts { margin-bottom: 14px; }
+.more-body .meta { margin: 0; padding-top: 0; border-top: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
 .note { font-size: .95rem; color: var(--ink-2); margin-top: 10px !important; }
 
@@ -206,7 +228,6 @@ p { text-wrap: pretty; }
 .how-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .how-body .plain p { margin: 0 0 18px; max-width: 58ch; }
 .how-body .plain p:last-child { margin-bottom: 0; }
-.how-body .catch { margin-top: 0; }
 .more-than { padding: 8px 0 clamp(56px, 8vw, 104px); }
 .more-than h2 { margin: 0 0 28px; font: 700 clamp(2.2rem, 4.6vw, 3.6rem)/1 var(--display); letter-spacing: -0.035em; }
 .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
@@ -236,14 +257,8 @@ p { text-wrap: pretty; }
 .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
 .ways h3 { margin: 0 0 8px; font: 700 1.5rem/1.1 var(--display); letter-spacing: -0.035em; }
 .ways p { margin: 0; color: var(--ink-2); }
-.catch {
-  max-width: 62rem; margin-top: clamp(32px, 4vw, 48px); padding: clamp(20px, 3vw, 28px) clamp(20px, 3vw, 32px);
-  border-radius: 20px; background: color-mix(in oklab, var(--hue) 12%, var(--surface));
-}
-.catch p:last-child { margin: 0; }
 
 .index { width: 100%; border-collapse: collapse; }
-.index caption { text-align: left; color: var(--ink-2); margin-bottom: 16px; }
 .index th { text-align: left; font-size: .95rem; color: var(--ink-2); padding: 0 12px 10px 0; border-bottom: 2px solid var(--ink); }
 .index td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .index td:first-child { font-weight: 700; }
@@ -292,8 +307,9 @@ p { text-wrap: pretty; }
   }
   .flat[data-live="tilt"].is-on::after { opacity: 1; }
 }
-/* A button's icon slides toward where it goes */
+/* A button's icon slides toward where it goes; Read more's chevron turns */
 @media (prefers-reduced-motion: no-preference) {
+  .more > summary::after { transition: transform .25s; }
   .button .icon { transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
   .button:active { transition: translate .12s; }
 }

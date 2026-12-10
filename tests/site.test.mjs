@@ -308,3 +308,9 @@ test('every link in the data names a known icon, and an unknown icon is refused'
   assert.throws(() => icon('nope'), /Unknown icon: "nope"/);
   assert.match(String(icon('mail')), /^<svg\b[^>]*aria-hidden="true"[^>]*focusable="false"/);
 });
+
+test('every featured project has its short line', () => {
+  for (const role of ROLES) {
+    for (const id of role.featured) assert.notEqual((PROJECTS[id].line || '').trim(), '', `${role.id}: ${id}`);
+  }
+});

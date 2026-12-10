@@ -484,11 +484,45 @@ test('the More work column headers are hidden visually, never with display: none
   assert.ok(/\.index thead\s*\{[^}]*clip-path/.test(css), 'thead is visually hidden');
 });
 
-test('only the start page has the line under the picker', () => {
+test('no page has the old intro line over Work', () => {
+  for (const { id } of PAGES) assert.ok(!pageHtml(id).includes('class="work-intro"'), id);
+});
+
+test('Read more folds the long text; the line, Built with, the buttons and the note stay in sight', () => {
   for (const { id } of PAGES) {
-    const hasIntro = pageHtml(id).includes('class="work-intro"');
-    assert.equal(hasIntro, id === 'all', `${id}: work-intro`);
+    for (const markup of spreads(pageHtml(id))) {
+      const project = data.PROJECTS[attr(markup.match(/<article[^>]*>/)[0], 'data-project')];
+      const fold = markup.match(/<details class="more">([\s\S]*?)<\/details>/);
+      assert.ok(fold, `${id}: ${project.name} has Read more`);
+      const inside = textOf(fold[1]);
+      const outside = textOf(markup.replace(fold[0], ''));
+      const summary = textOf(fold[1].match(/<summary>([\s\S]*?)<\/summary>/)[1]);
+      assert.ok(summary.startsWith('Read more') && summary.includes(project.name), `${id}: ${project.name} summary names it`);
+      if (project.summary !== project.line) assert.ok(inside.includes(textOf(project.summary)), `${id}: ${project.name} summary inside`);
+      for (const fact of project.facts) assert.ok(inside.includes(textOf(fact)), `${id}: ${fact} inside`);
+      assert.ok(inside.includes('My part') && inside.includes(textOf(project.part)), `${id}: ${project.name} My part inside`);
+      assert.ok(outside.includes(textOf(project.line)), `${id}: ${project.name} line outside`);
+      assert.ok(!inside.includes('Built with') && outside.includes(textOf(project.builtWith)), `${id}: ${project.name} Built with outside`);
+      for (const link of project.links) assert.ok(outside.includes(link.label), `${id}: ${link.label} outside`);
+      if (project.note) assert.ok(outside.includes(project.note), `${id}: note outside`);
+    }
   }
+});
+
+test('How I work folds the review story behind What the review caught', () => {
+  for (const { id } of PAGES) {
+    const how = pageHtml(id).match(/<section id="how"[\s\S]*?<\/section>/)[0];
+    const fold = how.match(/<details class="more"[^>]*>([\s\S]*?)<\/details>/);
+    assert.ok(fold, `${id}: a fold`);
+    assert.equal(textOf(fold[1].match(/<summary>([\s\S]*?)<\/summary>/)[1]), 'What the review caught', id);
+    assert.ok(textOf(fold[1]).includes(textOf(data.HOW.caught)), `${id}: the story inside`);
+    const outside = textOf(how.replace(fold[0], ''));
+    for (const sentence of data.HOW.sentences) assert.ok(outside.includes(textOf(sentence)), `${id}: ${sentence}`);
+  }
+});
+
+test('the More work caption is for screen readers only', () => {
+  for (const { id } of PAGES) assert.match(pageHtml(id), /<caption class="visually-hidden">/, id);
 });
 
 test('the hero lede names Claude Code only on the start page, and the nine years once everywhere', () => {

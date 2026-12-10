@@ -68,14 +68,20 @@
           <div>
             <p class="kind">Roblox game</p>
             <h3>One More Pack</h3>
-            <p>A live Roblox game I designed and built alone. You run a card shop, rip packs, summon your cards as creatures and fight seven bosses.</p>
-            <ul class="facts">
-              <li>2,700+ automated tests</li>
-              <li>Pack openings, sword moves and creature walks, animated in code and Blender</li>
-              <li>Bosses balanced with a battle simulator</li>
-            </ul>
+            <p class="line">A live Roblox game with seven bosses and 2,700+ tests, built with Claude Code.</p>
+            <details class="more">
+              <summary>Read more<span class="visually-hidden"> about One More Pack</span></summary>
+              <div class="more-body">
+                <p>A live Roblox game I designed and built alone. You run a card shop, rip packs, summon your cards as creatures and fight seven bosses.</p>
+                <ul class="facts">
+                  <li>2,700+ automated tests</li>
+                  <li>Pack openings, sword moves and creature walks, animated in code and Blender</li>
+                  <li>Bosses balanced with a battle simulator</li>
+                </ul>
+                <dl class="meta"><div><dt>My part</dt><dd>Solo, from design to launch. Claude Code writes most of the Luau; I decide and review.</dd></div></dl>
+              </div>
+            </details>
             <dl class="meta">
-              <div><dt>My part</dt><dd>Solo, from design to launch. Claude Code writes most of the Luau; I decide and review.</dd></div>
               <div><dt>Built with</dt><dd>Luau, Rojo, Blender, Meshy, Claude Code</dd></div>
             </dl>
             <div class="links">
@@ -91,9 +97,15 @@
           <div>
             <p class="kind">AI tool with its own backend</p>
             <h3>Fish, an AI workflow engine</h3>
-            <p>Fish runs multi-step AI pipelines (generate, debug, refactor, explain), streams the output as it arrives and validates what comes back.</p>
+            <p class="line">Multi-step AI pipelines with live streaming output, on a Node.js and Express backend.</p>
+            <details class="more">
+              <summary>Read more<span class="visually-hidden"> about Fish, an AI workflow engine</span></summary>
+              <div class="more-body">
+                <p>Fish runs multi-step AI pipelines (generate, debug, refactor, explain), streams the output as it arrives and validates what comes back.</p>
+                <dl class="meta"><div><dt>My part</dt><dd>All of it, front end and back end</dd></div></dl>
+              </div>
+            </details>
             <dl class="meta">
-              <div><dt>My part</dt><dd>All of it, front end and back end</dd></div>
               <div><dt>Built with</dt><dd>Node.js, Express, Vercel, Railway</dd></div>
             </dl>
             <div class="links">
@@ -109,9 +121,15 @@
           <div>
             <p class="kind">Client platform</p>
             <h3>iLivFit Hub</h3>
-            <p>A fitness platform on GoHighLevel with custom code: trainer and gym listings, search, maps and events.</p>
+            <p class="line">A fitness platform on GoHighLevel: trainer and gym listings, search, maps and events.</p>
+            <details class="more">
+              <summary>Read more<span class="visually-hidden"> about iLivFit Hub</span></summary>
+              <div class="more-body">
+                <p>A fitness platform on GoHighLevel with custom code: trainer and gym listings, search, maps and events.</p>
+                <dl class="meta"><div><dt>My part</dt><dd>Its developer, May to August 2026</dd></div></dl>
+              </div>
+            </details>
             <dl class="meta">
-              <div><dt>My part</dt><dd>Its developer, May to August 2026</dd></div>
               <div><dt>Built with</dt><dd>GoHighLevel, JavaScript, Claude Code</dd></div>
             </dl>
             <div class="links">
@@ -167,10 +185,10 @@
             <p>I build with Claude Code every day: I write the tests first, a second AI reviews each branch, and I read every change.</p>
             <p>I write down what I measure: load times, layout shifts and email sizes. The landing page has its own speed report.</p>
           </div>
-          <div class="catch" data-hue="ai">
-            <p class="kind">What the review caught</p>
-            <p>On my landing page, the AI review found my contrast check skipped the worst 1% of pixels behind the text, where it fell to 3.14:1. The check now tests every pixel, and I fixed the pictures instead of dimming the page: 4.64:1 at worst.</p>
-          </div>
+          <details class="more" data-hue="ai">
+            <summary>What the review caught</summary>
+            <div class="more-body"><p>On my landing page, the AI review found my contrast check skipped the worst 1% of pixels behind the text, where it fell to 3.14:1. The check now tests every pixel, and I fixed the pictures instead of dimming the page: 4.64:1 at worst.</p></div>
+          </details>
         </div>
       </div>
     </section>
@@ -179,7 +197,7 @@
       <div class="wrap">
         <h2 id="more-title">More work</h2>
         <table class="index">
-          <caption>Client sites, apps and games, newest first.</caption>
+          <caption class="visually-hidden">Client sites, apps and games, newest first.</caption>
           <thead><tr><th scope="col">Project</th><th scope="col">Kind</th><th scope="col">Built with</th><th scope="col">Open</th></tr></thead>
           <tbody>
             <tr><td>One More Pack landing page</td><td><span class="tag">Motion page</span></td><td>GSAP, ScrollTrigger, Flip</td><td><a href="https://benringia.github.io/one-more-pack-landing/">Site</a></td></tr>
