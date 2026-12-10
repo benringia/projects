@@ -11,7 +11,8 @@ files are committed, because Pages serves them as they are. No npm packages: the
 built-ins only.
 
 Every page works with JavaScript off. The scripts only add small things: `js/site.js` shows Copy email, and
-`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/live.js` brings the project
+`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/hero.js` leans the hero cards
+toward a mouse or pen; without it they still lift and glow. `js/live.js` brings the project
 screens to life when pointed at or tabbed to, and the big ones for up to 5 s once they are on screen; without it the
 still screens show.
 
@@ -23,7 +24,8 @@ still screens show.
 | `site/contact.json` | Ben's email address, written by Ben |
 | `site/contact.mjs` | checks the text of `contact.json`; its errors never show the address |
 | `site/html.mjs` | the `html` tag (escapes text), `raw`, `escapeHtml`, `safeUrl` |
-| `site/rules.mjs` | page paths, canonical addresses, relative links, the More than picks |
+| `site/icons.mjs` | the buttons' and hero cards' line icons; `icon(name)` throws on an unknown name |
+| `site/rules.mjs` | page paths, canonical addresses, relative links, the More than picks, each page's three hero cards |
 | `site/render.mjs` | pages, sitemap and share cards as strings; `buildSite` |
 | `build.mjs` | writes `buildSite`'s output to disk |
 | `index.html`, `motion/`, `shopify/`, `email/`, `ai/` | built pages, never edited by hand |
@@ -32,7 +34,8 @@ still screens show.
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and all page styles |
 | `css/og.css` | the share cards' styles |
-| `js/site.js` | Copy email; loads `js/live.js` |
+| `js/site.js` | Copy email; loads `js/live.js` and `js/hero.js` |
+| `js/hero.js` | the hero cards lean toward a mouse or pen, lit where it points; never on touch or with reduced motion |
 | `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt); a big one also plays by itself once nearly all on screen with the page still, and is back at rest within 5 s (WCAG 2.2.2), never with Data Saver or reduced motion |
 | `js/live-rules.js` | the live screens' timings and rules, free of the page so the tests can run them |
 | `js/old-links.js` | start page only: old `#tab` links to their new places |
@@ -226,12 +229,13 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 
 `node --test "tests/*.test.mjs"` from the root (or `npm test`). Run them before every commit.
 - `tests/site.test.mjs`: the pure modules (`html`, `safeUrl`, page paths and links, the More than picks, the old tab
-  links, the live screens' timings and tilt) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
+  links, the hero cards' picks, the live screens' timings and tilt) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
   updated date).
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
   stylesheet loading only the repo's own).
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
-  picker, the also-line, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
+  hero (pill, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
+  also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
   Copy email, motion and focus rules, the first screen's weight, the share pictures and cards, the old site's files
   gone, and no Markdown file that could break the Pages build.
 - `tests/portfolio.test.mjs`: `emails/` sends visitors on to the new sites, and the resume page offers its PDF.
