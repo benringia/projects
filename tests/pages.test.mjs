@@ -408,6 +408,67 @@ test('the hero cards slide, lean and pulse only for people who allow motion', ()
   assert.ok(moving > 0, 'the cards move somewhere');
 });
 
+// Every @media block: its condition and where its braces start and end.
+const mediaBlocks = (css) => [...css.matchAll(/@media([^{]*)\{/g)].map((match) => {
+  let depth = 0;
+  for (let i = match.index + match[0].length - 1; i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    if (css[i] === '}' && --depth === 0) return { header: match[1], start: match.index, end: i };
+  }
+  return { header: match[1], start: match.index, end: css.length };
+});
+const siteCss = () => read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+
+// The widest headline line in ems of the h1's own font (Instrument Sans 700 at -0.035em), measured in Chromium: the
+// AI page's. A headline line with more characters needs measuring again.
+const LONGEST_HEADLINE = { characters: 17, em: 8.39 };
+
+test('every headline line fits its column: the h1 grows with the hero text, never past its longest line', () => {
+  const css = siteCss();
+  assert.match(css, /\.hero-text\s*\{[^}]*container-type:\s*inline-size/, 'the hero text is a size container');
+  for (const role of data.ROLES) {
+    for (const line of role.headline) assert.ok(line.length <= LONGEST_HEADLINE.characters, `measure "${line}" again`);
+  }
+  const sized = [...css.matchAll(/(?:^|[}\s])h1\s*\{([^}]*)\}/g)].map(([, body]) => body).filter((body) => /font(-size)?\s*:/.test(body));
+  assert.ok(sized.length > 0, 'the h1 has a size');
+  for (const body of sized) {
+    const cqi = body.match(/([\d.]+)cqi/);
+    assert.ok(cqi, `the h1 is sized by its column: ${body.trim()}`);
+    assert.ok((Number(cqi[1]) / 100) * LONGEST_HEADLINE.em <= 0.98, 'the longest line fits with room to spare');
+  }
+});
+
+test('a card lifts on hover only where a pointer can hover, so a tapped card does not stay lifted on a phone', () => {
+  const css = siteCss();
+  const hoverBlocks = mediaBlocks(css).filter(({ header }) => header.includes('(hover: hover)'));
+  let hovers = 0;
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/\.hero-card/.test(match[1]) || !/:hover/.test(match[1].replace(/:not\([^)]*\)/g, ''))) continue;
+    hovers++;
+    assert.ok(hoverBlocks.some(({ start, end }) => match.index > start && match.index < end), match[1].trim());
+  }
+  assert.ok(hovers > 0, 'the cards answer a hover somewhere');
+});
+
+test('on touch screens and narrow ones every card shows its label at its top left, inside the card', () => {
+  const css = siteCss();
+  const block = mediaBlocks(css).find(({ header }) => header.includes('(max-width: 900px)') && header.includes('(hover: none)'));
+  assert.ok(block, 'one block for narrow and touch screens');
+  const tag = css.slice(block.start, block.end).match(/\.hero-tag\s*\{([^}]*)\}/);
+  assert.ok(tag, 'the label is placed there');
+  for (const property of [/top:/, /left:/, /opacity:\s*1/, /max-width:/]) assert.match(tag[1], property);
+});
+
+test('"See project" hides wherever the cards are too narrow for it: up to 1140 px and on touch screens', () => {
+  const css = siteCss();
+  const block = mediaBlocks(css).find(({ header, start, end }) => {
+    const width = header.match(/\(max-width: (\d+)px\)/);
+    return width && Number(width[1]) >= 1140 && header.includes('(hover: none)')
+      && /\.hero-tag \.go\s*\{[^}]*clip-path:\s*inset\(50%\)/.test(css.slice(start, end));
+  });
+  assert.ok(block);
+});
+
 test('live screens stay still with reduced motion, and nothing plays by itself on Data Saver', () => {
   const source = read('js/live.js');
   assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
