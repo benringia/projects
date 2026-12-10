@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as data from '../site/data.mjs';
 import { buildSite } from '../site/render.mjs';
-import { hrefTo, pageUrl, rootHref, othersFor } from '../site/rules.mjs';
+import { hrefTo, pageUrl, rootHref, othersFor, heroCards } from '../site/rules.mjs';
+import { oldLinkTarget } from '../js/old-links.js';
 import { safeUrl } from '../site/html.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -162,23 +163,53 @@ test('a scene reads as one picture: one label, its screens decorative; a flat pi
       assert.equal(attr(tag, 'role'), 'img', `${id}: scene role`);
       assert.ok(attr(tag, 'aria-label'), `${id}: scene label`);
     }
-    for (const [tag] of page.matchAll(/<img\b[^>]*>/g)) {
+    // The hero cards' pictures are decorative too: each card's link text names its project (tested below).
+    const body = page.replace(/<div class="hero-cards">[\s\S]*?<\/div>/, '');
+    for (const [tag] of body.matchAll(/<img\b[^>]*>/g)) {
       assert.equal(attr(tag, 'alt') === '', attr(tag, 'src').includes('img/scenes/'), `${id}: ${attr(tag, 'src')} alt`);
       assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: ${attr(tag, 'src')} size`);
     }
   }
 });
 
-test("only the first project's pictures load eagerly, its first one first", () => {
+const heroCardLinks = (page) => [...page.matchAll(/<a class="hero-card"[^>]*>[\s\S]*?<\/a>/g)].map(([markup]) => markup);
+
+test('each page has three hero cards, each a link to its project further down that page', () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
-    const first = [...spreads(page)[0].matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
+    const cards = heroCardLinks(page);
+    const expected = heroCards(id, data.ROLES).map((card) => card.projectId);
+    assert.equal(cards.length, 3, `${id}: three cards`);
+    cards.forEach((markup, i) => {
+      const project = data.PROJECTS[expected[i]];
+      const href = attr(markup.match(/<a\b[^>]*>/)[0], 'href');
+      assert.equal(href, `#project-${expected[i]}`, `${id}: card ${i} links its project`);
+      assert.ok(page.includes(`id="project-${expected[i]}"`), `${id}: ${href} is on the page`);
+      assert.equal(textOf(markup.match(/<strong>([\s\S]*?)<\/strong>/)[1]), project.short, `${id}: card ${i} label`);
+      assert.ok(textOf(markup).includes(project.name), `${id}: card ${i} names ${project.name}`);
+      assert.equal(attr(markup.match(/<img\b[^>]*>/)[0], 'alt'), '', `${id}: card ${i} picture is decorative`);
+      assert.equal(markup.match(/<svg\b[^>]*>/g)?.length, 1, `${id}: card ${i} arrow`);
+    });
+    assert.equal(new Set(cards.map((markup) => textOf(markup))).size, 3, `${id}: three different link names`);
+  }
+});
+
+test("only the hero cards' pictures load with the page, the front one first; every other picture waits", () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const cardImgs = heroCardLinks(page).map((markup) => markup.match(/<img\b[^>]*>/)[0]);
     const all = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
-    assert.deepEqual(all.slice(0, first.length), first, `${id}: the first project's pictures come first`);
+    assert.deepEqual(all.slice(0, 3), cardImgs, `${id}: the cards' pictures come first`);
     all.forEach((tag, i) => {
-      assert.equal(attr(tag, 'loading'), i < first.length ? undefined : 'lazy', `${id}: picture ${i} loading`);
+      assert.equal(attr(tag, 'loading'), i < 3 ? undefined : 'lazy', `${id}: picture ${i} loading`);
       assert.equal(attr(tag, 'fetchpriority'), i === 0 ? 'high' : undefined, `${id}: picture ${i} priority`);
     });
+  }
+});
+
+test('no id on a page is an old tab link, so old links still move on', () => {
+  for (const { id } of PAGES) {
+    for (const [, value] of pageHtml(id).matchAll(/\sid="([^"]*)"/g)) assert.equal(oldLinkTarget(`#${value}`), null, `${id}: #${value}`);
   }
 });
 
@@ -347,7 +378,34 @@ test("each page's first screen is at most 150 KB", () => {
 
 test('the first screen counts the modules the page scripts import', () => {
   const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
-  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js'));
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js') + gz('js/hero.js'));
+});
+
+test('the hero cards lean only for a mouse or pen, never with reduced motion, using the live screens\' tiltFor', () => {
+  const source = read('js/hero.js');
+  assert.match(source, /import \{[^}]*\btiltFor\b[^}]*\} from '\.\/live-rules\.js';/);
+  assert.match(source, /pointerType === 'touch'/);
+  assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(read('js/site.js'), /^import '\.\/hero\.js';$/m);
+});
+
+test('the hero cards slide, lean and pulse only for people who allow motion', () => {
+  const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const blocks = noPreferenceBlocks(css);
+  const inside = (index) => blocks.some(([start, end]) => index > start && index < end);
+  let moving = 0;
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const [, selector, body] = match;
+    if (!/\.hero-card|:target/.test(selector)) continue;
+    // Moving: an animation or a transition, or a hover, focus or target state that lifts, grows, turns or fades a card.
+    // The fan's resting turn is a still picture, and the label showing on hover isn't motion.
+    const state = /:hover|:focus-visible|:target/.test(selector) && !selector.includes('.hero-tag');
+    if (/animation\s*:|transition\s*:/.test(body) || (state && /--lift|--s\s*:|--rot\s*:|opacity|filter/.test(body))) {
+      moving++;
+      assert.ok(inside(match.index), selector.trim());
+    }
+  }
+  assert.ok(moving > 0, 'the cards move somewhere');
 });
 
 test('live screens stay still with reduced motion, and nothing plays by itself on Data Saver', () => {

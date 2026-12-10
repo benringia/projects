@@ -1,5 +1,5 @@
 import { html, raw, safeUrl } from './html.mjs';
-import { hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
+import { heroCards, hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
 import { icon } from './icons.mjs';
 
 const CSP =
@@ -67,6 +67,31 @@ const renderPicker = (id, { ROLES }) => html`<nav class="lens" aria-labelledby="
         </ul>
       </nav>`;
 
+// A hero card's picture: a scene's computer still, or a flat picture's small copy, cut to the card from the top.
+const HERO_SIZES = ['(max-width: 900px) 72vw, min(450px, 33vw)', '(max-width: 900px) 62vw, min(390px, 28vw)'];
+const heroShot = (picture) => {
+  if (picture.scene) {
+    const { src, small, width, height, smallWidth } = sceneFiles(picture.scene, picture.live).desk;
+    return { src, width, height, srcset: [[small, smallWidth], [src, width]] };
+  }
+  const { small } = picture;
+  if (!small) throw new Error(`${picture.src} has no small copy for a hero card`);
+  return { src: small.src, width: small.width, height: small.height, srcset: [[small.src, small.width], [picture.src, picture.width]] };
+};
+const heroPicture = (id, picture, i) => {
+  const shot = heroShot(picture);
+  const srcset = shot.srcset.map(([src, width]) => `${fileUrl(id, src)} ${width}w`).join(', ');
+  return html`<img src="${fileUrl(id, shot.src)}" srcset="${srcset}" sizes="${HERO_SIZES[i === 0 ? 0 : 1]}" width="${shot.width}" height="${shot.height}" alt=""${LOADING[i === 0 ? 'high' : 'eager']}>`;
+};
+
+// Three projects on the right of the hero, each a link to its project further down: the front one is the first.
+const renderHeroCards = (id, { ROLES, PROJECTS }) => html`<div class="hero-cards">
+          ${lines(heroCards(id, ROLES).map(({ projectId }, i) => {
+    const project = PROJECTS[projectId];
+    return html`<a class="hero-card" href="#project-${projectId}" data-hue="${project.hue}">${heroPicture(id, project.picture, i)}<span class="hero-tag"><strong>${project.short}</strong> <span class="go">See project</span><span class="visually-hidden">: ${project.name}</span>${icon('arrow')}</span></a>`;
+  }), '          ')}
+        </div>`;
+
 // The first screen: a dark band with who Ben is, the page's headline, how to reach him, and the picker under it all.
 const renderHero = (id, data) => {
   const role = data.ROLES.find((entry) => entry.id === id);
@@ -82,6 +107,7 @@ const renderHero = (id, data) => {
             ${renderButton({ label: 'Email me', href: `mailto:${data.SITE.email}`, icon: 'mail' })}
           </div>
         </div>
+        ${renderHeroCards(id, data)}
       </div>
       <div class="wrap">
         ${renderPicker(id, data)}
@@ -103,7 +129,7 @@ const SIZES = {
   spread: { desk: '(max-width: 900px) 58vw, min(410px, 31vw)', phone: '(max-width: 900px) 17vw, min(120px, 9.2vw)' },
   other: { desk: '(max-width: 700px) 94px, min(235px, 18vw)', phone: '(max-width: 700px) 28px, min(70px, 5.4vw)' },
 };
-// The first project's pictures load with the page, its first one first; every other picture waits until it is near.
+// The hero cards' pictures load with the page, the front one first; every other picture waits until it is near.
 const LOADING = { high: raw(' fetchpriority="high"'), eager: '', lazy: raw(' loading="lazy"') };
 
 const fileUrl = (id, path) => safeUrl(rootHref(id, path));
@@ -112,30 +138,30 @@ const renderStill = (id, screen, sizes, load) =>
   html`<img src="${fileUrl(id, screen.src)}" srcset="${fileUrl(id, screen.small)} ${screen.smallWidth}w, ${fileUrl(id, screen.src)} ${screen.width}w" sizes="${sizes}" width="${screen.width}" height="${screen.height}" alt=""${LOADING[load]}>`;
 
 // A computer and a phone drawn in HTML, so their screens can move; the scene is one picture to a screen reader.
-const renderScene = (id, projectId, picture, { first, small }) => {
+const renderScene = (id, projectId, picture, { small }) => {
   const { desk, phone } = sceneFiles(picture.scene, picture.live);
   const sizes = SIZES[small ? 'other' : 'spread'];
   return html`<div class="scene" data-project="${projectId}" data-live="${picture.live}" role="img" aria-label="${picture.alt}">
-            <div class="scene-window"><div class="scene-bar"></div><div class="scene-screen" data-live-src="${fileUrl(id, desk.live)}">${renderStill(id, desk, sizes.desk, first ? 'high' : 'lazy')}</div></div>
-            <div class="scene-phone"><div class="scene-screen" data-live-src="${fileUrl(id, phone.live)}">${renderStill(id, phone, sizes.phone, first ? 'eager' : 'lazy')}</div></div>
+            <div class="scene-window"><div class="scene-bar"></div><div class="scene-screen" data-live-src="${fileUrl(id, desk.live)}">${renderStill(id, desk, sizes.desk, 'lazy')}</div></div>
+            <div class="scene-phone"><div class="scene-screen" data-live-src="${fileUrl(id, phone.live)}">${renderStill(id, phone, sizes.phone, 'lazy')}</div></div>
           </div>`;
 };
 
-const renderFlat = (id, projectId, picture, { first, small }) => {
+const renderFlat = (id, projectId, picture, { small }) => {
   const shown = small ? picture.small : picture;
   if (!shown) throw new Error(`${projectId} has no small picture for a More than card`);
   const clip = picture.live === 'clip' ? html` data-live-src="${fileUrl(id, picture.clip)}"` : '';
-  return html`<div class="flat" data-live="${picture.live}"${clip}><img src="${fileUrl(id, shown.src)}" width="${shown.width}" height="${shown.height}" alt="${picture.alt}"${LOADING[first ? 'high' : 'lazy']}></div>`;
+  return html`<div class="flat" data-live="${picture.live}"${clip}><img src="${fileUrl(id, shown.src)}" width="${shown.width}" height="${shown.height}" alt="${picture.alt}"${LOADING.lazy}></div>`;
 };
 
 const renderPicture = (id, projectId, project, options) => (project.picture.scene
   ? renderScene(id, projectId, project.picture, options)
   : renderFlat(id, projectId, project.picture, options));
 
-const renderSpread = (id, projectId, first, { PROJECTS }) => {
+const renderSpread = (id, projectId, { PROJECTS }) => {
   const project = PROJECTS[projectId];
-  return html`<article class="spread" data-hue="${project.hue}" data-project="${projectId}">
-          <figure>${renderPicture(id, projectId, project, { first, small: false })}</figure>
+  return html`<article class="spread" id="project-${projectId}" data-hue="${project.hue}" data-project="${projectId}">
+          <figure>${renderPicture(id, projectId, project, { small: false })}</figure>
           <div>
             <p class="kind">${project.kind}</p>
             <h3>${project.name}</h3>
@@ -167,7 +193,7 @@ const renderWork = (id, data) => {
       <h2 class="visually-hidden" id="work-title">Selected work</h2>
 
       <div class="spreads">
-        ${lines(role.featured.map((projectId, i) => renderSpread(id, projectId, i === 0, data)), '        ')}
+        ${lines(role.featured.map((projectId) => renderSpread(id, projectId, data)), '        ')}
       </div>
     </section>`;
 };
@@ -175,8 +201,8 @@ const renderWork = (id, data) => {
 const renderOther = (id, { roleId, projectId }, { ROLES, PROJECTS }) => {
   const role = ROLES.find((entry) => entry.id === roleId);
   const project = PROJECTS[projectId];
-  return html`<li class="other" data-hue="${roleId}" data-project="${projectId}">
-          <figure>${renderPicture(id, projectId, project, { first: false, small: true })}</figure>
+  return html`<li class="other" id="project-${projectId}" data-hue="${roleId}" data-project="${projectId}">
+          <figure>${renderPicture(id, projectId, project, { small: true })}</figure>
           <p class="kind">${role.label}</p>
           <h3>${project.name}</h3>
           <p>${project.line}</p>

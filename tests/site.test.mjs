@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
-import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles } from '../site/rules.mjs';
+import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles, heroCards } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
 import {
   PHONE_LAG, VIEW_DELAY, VIEW_MS, arrivedAt, autoPlays, intentWait, pointingAt, tiltFor, tourDuration, viewRestAt,
@@ -313,4 +313,25 @@ test('every featured project has its short line', () => {
   for (const role of ROLES) {
     for (const id of role.featured) assert.notEqual((PROJECTS[id].line || '').trim(), '', `${role.id}: ${id}`);
   }
+});
+
+test('the hero cards are the featured projects, topped up with the first More than pick', () => {
+  const cards = Object.fromEntries(data.ROLES.map((role) => [role.id, heroCards(role.id, data.ROLES).map((card) => card.projectId)]));
+  assert.deepEqual(cards, {
+    all: ['game', 'foofash', 'landing'],
+    motion: ['landing', 'game', 'foofash'],
+    shopify: ['foofash', 'devStore', 'testemp'],
+    email: ['kiln', 'ompEmail', 'landing'],
+    ai: ['game', 'fish', 'ilivfit'],
+  });
+  assert.throws(() => heroCards('nope', data.ROLES), /Unknown page: nope/);
+});
+
+test('every project has a short kind of two words at most for its hero card label', () => {
+  const shorts = Object.fromEntries(Object.entries(data.PROJECTS).map(([id, project]) => [id, project.short]));
+  assert.deepEqual(shorts, {
+    landing: 'Motion page', kiln: 'HTML email', ompEmail: 'HTML email', foofash: 'Shopify theme', devStore: 'Shopify theme',
+    testemp: 'Client store', game: 'Roblox game', fish: 'AI tool', ilivfit: 'Client platform',
+  });
+  for (const short of Object.values(shorts)) assert.ok(short.split(' ').length <= 2, short);
 });

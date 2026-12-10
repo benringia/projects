@@ -79,6 +79,7 @@ export const PROJECTS = {
   landing: {
     hue: 'motion',
     kind: 'Motion landing page',
+    short: 'Motion page',
     name: 'One More Pack, the landing page',
     summary: "Drag the strip to rip a pack with the game's real odds, then scroll your card through the shop, a summon and a boss fight. A second page breaks down every animation's timing and ease.",
     facts: [
@@ -103,6 +104,7 @@ export const PROJECTS = {
   kiln: {
     hue: 'email',
     kind: 'HTML email for Klaviyo',
+    short: 'HTML email',
     name: 'Kiln & Tide, Black Friday early access',
     summary: 'An editorial sale email for a made-up ceramics studio, with live text over a photo hero, a product grid that stays two-up on phones and a discount-code box.',
     facts: [
@@ -126,6 +128,7 @@ export const PROJECTS = {
   ompEmail: {
     hue: 'email',
     kind: 'HTML email for Mailchimp',
+    short: 'HTML email',
     name: 'One More Pack, the monthly update',
     summary: "A 600px email for my game's players, with columns that stack on phones, Outlook-safe buttons and merge tags that fall back when a name is missing.",
     facts: [
@@ -148,6 +151,7 @@ export const PROJECTS = {
   foofash: {
     hue: 'shopify',
     kind: 'Custom Shopify theme',
+    short: 'Shopify theme',
     name: 'Foofash, a pet store and vet clinic',
     summary: 'A Shopify theme I wrote from scratch for a shop that sells pet accessories and offers vet services, with Liquid sections, a cart drawer and upsells.',
     facts: [
@@ -169,6 +173,7 @@ export const PROJECTS = {
   devStore: {
     hue: 'shopify',
     kind: 'Shopify theme from scratch',
+    short: 'Shopify theme',
     name: 'Ben Dev Store',
     summary: 'A second Shopify theme from an empty folder. Alpine.js runs its cart and menus.',
     facts: [],
@@ -182,13 +187,14 @@ export const PROJECTS = {
     picture: {
       src: 'img/ben-dev-store.webp', width: 1200, height: 622,
       alt: 'Ben Dev Store, a Shopify theme, on a laptop and a phone.',
-      small: null,
+      small: { src: 'img/ben-dev-store-s.webp', width: 640, height: 332 },
       live: 'tilt',
     },
   },
   testemp: {
     hue: 'shopify',
     kind: 'Client store on Siteglide',
+    short: 'Client store',
     name: 'Testemp',
     summary: "A UK client's store with its own login and registration.",
     facts: [],
@@ -207,6 +213,7 @@ export const PROJECTS = {
   game: {
     hue: 'ai',
     kind: 'Roblox game',
+    short: 'Roblox game',
     name: 'One More Pack',
     summary: 'A live Roblox game I designed and built alone. You run a card shop, rip packs, summon your cards as creatures and fight seven bosses.',
     facts: [
@@ -231,6 +238,7 @@ export const PROJECTS = {
   fish: {
     hue: 'ai',
     kind: 'AI tool with its own backend',
+    short: 'AI tool',
     name: 'Fish, an AI workflow engine',
     summary: 'Fish runs multi-step AI pipelines (generate, debug, refactor, explain), streams the output as it arrives and validates what comes back.',
     facts: [],
@@ -249,6 +257,7 @@ export const PROJECTS = {
   ilivfit: {
     hue: 'ai',
     kind: 'Client platform',
+    short: 'Client platform',
     name: 'iLivFit Hub',
     summary: 'A fitness platform on GoHighLevel with custom code: trainer and gym listings, search, maps and events.',
     facts: [],

@@ -45,3 +45,13 @@ export const othersFor = (id, roles) => {
       return { roleId: role.id, projectId };
     });
 };
+
+// The hero's three cards: the page's featured projects in order (the first in front), topped up with its first More
+// than pick when it features only two.
+export const heroCards = (id, roles) => {
+  const page = roles.find((role) => role.id === id);
+  if (!page) throw new Error(`Unknown page: ${id}`);
+  const picks = [...page.featured];
+  for (const { projectId } of othersFor(id, roles)) if (picks.length < 3 && !picks.includes(projectId)) picks.push(projectId);
+  return picks.slice(0, 3).map((projectId) => ({ projectId }));
+};

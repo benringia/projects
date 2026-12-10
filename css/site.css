@@ -110,6 +110,41 @@ h1 span { display: block; }
 .hero-links { gap: 12px; }
 .hero :focus-visible, .contact :focus-visible { outline-color: #fff; }
 
+/* The hero cards: three projects fanned out, each a link to its project further down (js/hero.js leans them) */
+.hero { overflow-x: clip; }
+.hero-cards { position: relative; height: clamp(400px, 38vw, 520px); }
+.hero-card {
+  --rx: 0deg; --ry: 0deg; --s: 1; --lift: 0px;
+  position: absolute; display: block; overflow: hidden; border-radius: 16px; color: #fff; text-decoration: none;
+  transform: perspective(1100px) translateY(var(--lift)) rotate(var(--rot)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .1);
+}
+.hero-card:nth-child(1) { --rot: 1.5deg; z-index: 3; width: 72%; aspect-ratio: 16 / 9; bottom: 0; right: 4%; }
+.hero-card:nth-child(2) { --rot: 4deg; width: 62%; aspect-ratio: 16 / 10; top: 0; right: 0; }
+.hero-card:nth-child(3) { --rot: -5deg; width: 62%; aspect-ratio: 16 / 10; top: 34%; left: 0; }
+.hero-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.hero-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(55% 55% at var(--lx, 50%) var(--ly, 0%), rgba(255, 255, 255, .3), transparent 65%);
+}
+.hero-card:is(:hover, :focus-visible) {
+  z-index: 5;
+  box-shadow: 0 50px 90px -30px color-mix(in oklab, var(--hue) 90%, transparent), 0 0 0 2px color-mix(in oklab, var(--hue) 65%, #fff);
+}
+.hero-card:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.hero-tag {
+  position: absolute; left: 14px; bottom: 14px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
+  background: rgba(22, 15, 43, .85); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .8); font: 500 .92rem/1 var(--body); white-space: nowrap;
+  opacity: 0; transform: translateY(10px);
+}
+.hero-tag::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklab, var(--hue) 75%, #fff); }
+.hero-tag strong { color: #fff; font-weight: 700; }
+.hero-tag .icon { width: 16px; height: 16px; }
+.hero-card:is(:hover, :focus-visible) .hero-tag { opacity: 1; transform: none; }
+@media (hover: none) { .hero-tag { opacity: 1; transform: none; } }
+
 /* The picker: "What are you hiring for?", the five pages as rounded buttons under the hero */
 .lens {
   display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;
@@ -319,6 +354,27 @@ p { text-wrap: pretty; }
   .button .icon { transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
   .button:active { transition: translate .12s; }
 }
+/* The hero cards deal in, lift toward the pointer and dim the others; a card's project rings when you land on it */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-card {
+    transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s, opacity .35s, filter .35s;
+    animation: hero-deal .9s cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+  .hero-card:nth-child(1) { animation-delay: .4s; }
+  .hero-card:nth-child(2) { animation-delay: .1s; }
+  .hero-card:nth-child(3) { animation-delay: .25s; }
+  .hero-card:is(:hover, :focus-visible) { --rot: 0deg; --s: 1.06; --lift: -8px; }
+  .hero-cards:has(.hero-card:is(:hover, :focus-visible)) .hero-card:not(:hover, :focus-visible) { opacity: .45; filter: saturate(.6); --s: .97; }
+  .hero-card::after { transition: opacity .3s; }
+  .hero-card:hover::after { opacity: 1; }
+  .hero-tag { transition: opacity .3s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .spread:target > figure, .other:target > figure { animation: hero-ping 1.6s ease-out .5s; }
+}
+@keyframes hero-deal { from { opacity: 0; translate: 0 90px; } }
+@keyframes hero-ping {
+  from { outline: 3px solid color-mix(in oklab, var(--hue) 80%, transparent); outline-offset: 0; }
+  to { outline: 3px solid transparent; outline-offset: 18px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
@@ -328,6 +384,10 @@ p { text-wrap: pretty; }
   .site-nav { display: none; }
   .hero-grid, .spread, .ways, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
   .hero-grid { gap: 32px; }
+  .hero-cards { height: auto; aspect-ratio: 10 / 8.2; }
+  .hero-card:nth-child(3) { top: 26%; }
+  .hero-tag { top: 10px; left: 10px; bottom: auto; padding: 7px 11px; font-size: .85rem; opacity: 1; transform: none; }
+  .hero-tag .go { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .work { padding-top: 20px; }
   .lens { gap: 12px; }
   .lens a { padding: 0 14px; font-size: .95rem; }

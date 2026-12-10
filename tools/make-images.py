@@ -15,7 +15,7 @@ from PIL import Image
 
 # mockup name, site name, small copy wanted
 PICTURES = [
-    ("Shopify-m", "ben-dev-store", False),
+    ("Shopify-m", "ben-dev-store", True),
     ("one-more-pack-m", "one-more-pack", True),
 ]
 COVER_LIMIT = 50 * 1024

@@ -1,4 +1,5 @@
 import './live.js';
+import './hero.js';
 
 // "Copy email" only where the Clipboard API exists; "Email me" works everywhere.
 const copyButton = document.getElementById('copy-email');
