@@ -10,6 +10,7 @@ import {
   viewTourDuration, visibleAction,
 } from '../js/live-rules.js';
 import { parseContact } from '../site/contact.mjs';
+import { ICONS, icon } from '../site/icons.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
 import * as data from '../site/data.mjs';
 
@@ -298,4 +299,12 @@ test('parseContact takes the address, a byte-order mark and all, and refuses bad
   refusal('{}', needs);
   refusal('{"email":"some one@example.com"}', needs);
   refusal('{"email":42}', needs);
+});
+
+test('every link in the data names a known icon, and an unknown icon is refused', () => {
+  for (const [id, project] of Object.entries(data.PROJECTS)) {
+    for (const link of project.links) assert.ok(Object.hasOwn(ICONS, link.icon), `${id}: ${link.label} has icon ${link.icon}`);
+  }
+  assert.throws(() => icon('nope'), /Unknown icon: "nope"/);
+  assert.match(String(icon('mail')), /^<svg\b[^>]*aria-hidden="true"[^>]*focusable="false"/);
 });

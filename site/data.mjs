@@ -99,9 +99,9 @@ export const PROJECTS = {
     part: 'Idea, design, motion and code, with Claude Code',
     builtWith: 'GSAP, ScrollTrigger, SplitText, Flip, View Transitions',
     links: [
-      { label: 'Open the page', href: 'https://benringia.github.io/one-more-pack-landing/' },
-      { label: 'How it moves', href: 'https://benringia.github.io/one-more-pack-landing/how-it-moves.html' },
-      { label: 'Code', href: 'https://github.com/benringia/one-more-pack-landing' },
+      { label: 'Open the page', href: 'https://benringia.github.io/one-more-pack-landing/', icon: 'external' },
+      { label: 'How it moves', href: 'https://benringia.github.io/one-more-pack-landing/how-it-moves.html', icon: 'external' },
+      { label: 'Code', href: 'https://github.com/benringia/one-more-pack-landing', icon: 'code' },
     ],
     note: null,
     line: "Rip a pack with the game's real odds, then scroll your card through a summon and a boss fight.",
@@ -123,8 +123,8 @@ export const PROJECTS = {
     part: 'Design and code, for a made-up brand with Unsplash photos',
     builtWith: 'HTML tables, inline CSS, VML, Klaviyo tags',
     links: [
-      { label: 'Open the email', href: 'https://benringia.github.io/kiln-and-tide-email/' },
-      { label: 'Code', href: 'https://github.com/benringia/kiln-and-tide-email' },
+      { label: 'Open the email', href: 'https://benringia.github.io/kiln-and-tide-email/', icon: 'external' },
+      { label: 'Code', href: 'https://github.com/benringia/kiln-and-tide-email', icon: 'code' },
     ],
     note: null,
     line: 'A Klaviyo sale email with an Outlook-safe photo hero and its own dark mode.',
@@ -145,8 +145,8 @@ export const PROJECTS = {
     part: 'Words, design and code, for my own game',
     builtWith: 'HTML tables, inline CSS, Mailchimp merge tags',
     links: [
-      { label: 'Open the email', href: 'https://benringia.github.io/one-more-pack-email/' },
-      { label: 'Code', href: 'https://github.com/benringia/one-more-pack-email' },
+      { label: 'Open the email', href: 'https://benringia.github.io/one-more-pack-email/', icon: 'external' },
+      { label: 'Code', href: 'https://github.com/benringia/one-more-pack-email', icon: 'code' },
     ],
     note: null,
     line: null,
@@ -167,7 +167,7 @@ export const PROJECTS = {
     part: 'The whole theme, from an empty folder',
     builtWith: 'Liquid, JavaScript, Tailwind CSS, Vite, Claude Code',
     links: [
-      { label: 'Open the store', href: 'https://foofash-wtvxabrx.myshopify.com/' },
+      { label: 'Open the store', href: 'https://foofash-wtvxabrx.myshopify.com/', icon: 'bag' },
     ],
     note: 'Store password: ben123',
     line: 'A Shopify theme written from scratch: Liquid sections, a cart drawer and upsells.',
@@ -185,7 +185,7 @@ export const PROJECTS = {
     part: 'All of it, as a practice theme',
     builtWith: 'Liquid, Tailwind CSS, Alpine.js',
     links: [
-      { label: 'Code', href: 'https://github.com/benringia/ben-store-shopify-v2' },
+      { label: 'Code', href: 'https://github.com/benringia/ben-store-shopify-v2', icon: 'code' },
     ],
     note: null,
     line: null,
@@ -205,7 +205,7 @@ export const PROJECTS = {
     part: 'Developer at Website Success, 2023 to 2025',
     builtWith: 'Siteglide, Liquid, Tailwind CSS, JavaScript',
     links: [
-      { label: 'Open the site', href: 'https://www.testemp.co.uk/' },
+      { label: 'Open the site', href: 'https://www.testemp.co.uk/', icon: 'external' },
     ],
     note: null,
     line: null,
@@ -227,7 +227,7 @@ export const PROJECTS = {
     part: 'Solo, from design to launch. Claude Code writes most of the Luau; I decide and review.',
     builtWith: 'Luau, Rojo, Blender, Meshy, Claude Code',
     links: [
-      { label: 'Play on Roblox', href: 'https://www.roblox.com/games/75599593337434' },
+      { label: 'Play on Roblox', href: 'https://www.roblox.com/games/75599593337434', icon: 'play' },
     ],
     note: null,
     line: 'A live Roblox game with seven bosses and 2,700+ tests, built with Claude Code.',
@@ -247,7 +247,7 @@ export const PROJECTS = {
     part: 'All of it, front end and back end',
     builtWith: 'Node.js, Express, Vercel, Railway',
     links: [
-      { label: 'Open the app', href: 'https://workflow-automation-bot.vercel.app/' },
+      { label: 'Open the app', href: 'https://workflow-automation-bot.vercel.app/', icon: 'external' },
     ],
     note: null,
     line: 'Multi-step AI pipelines with live streaming output, on a Node.js and Express backend.',
@@ -265,7 +265,7 @@ export const PROJECTS = {
     part: 'Its developer, May to August 2026',
     builtWith: 'GoHighLevel, JavaScript, Claude Code',
     links: [
-      { label: 'Open the site', href: 'https://ilivfit.com/ilf-platform-hub' },
+      { label: 'Open the site', href: 'https://ilivfit.com/ilf-platform-hub', icon: 'external' },
     ],
     note: null,
     line: null,

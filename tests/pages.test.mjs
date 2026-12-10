@@ -80,7 +80,7 @@ test('every header links Work, How I work, Experience, Resume and Hire me', () =
     const links = [...nav.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map(([, tag, label]) => [label, attr(tag, 'href')]);
     assert.deepEqual(links.map(([label]) => label), ['Work', 'How I work', 'Experience', 'Resume'], `${id}: nav`);
     assert.equal(Object.fromEntries(links).Resume, rootHref(id, 'resume/'), `${id}: Resume`);
-    assert.ok(/<a\b[^>]*>Hire me<\/a>/.test(header), `${id}: Hire me`);
+    assert.ok(/<a\b[^>]*>Hire me<svg\b/.test(header), `${id}: Hire me`);
     assert.equal(attr(header.match(/<a class="wordmark"[^>]*>/)[0], 'href'), hrefTo(id, 'all'), `${id}: wordmark`);
   }
 });
@@ -210,10 +210,17 @@ test('every file in img/ and video/ is on a page', () => {
   for (const file of files) assert.ok(used.has(file), `${file} is on no page`);
 });
 
-test('gradients and drop shadows belong to the scene drawing and the tilt light only', () => {
-  for (const [, selector, body] of read('css/site.css').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const drawn = /gradient\(/.test(body) || /box-shadow\s*:(?!\s*(?:inset|none))/.test(body);
-    if (drawn) assert.match(selector.trim(), /^\.(scene|flat)/, selector.trim());
+test('gradients belong to the hero and the scenes; drop shadows also to a pointed-at button', () => {
+  for (const [, selector, body] of read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const where = selector.trim();
+    const bold = /^\.(scene|flat|hero)/.test(where);
+    if (/gradient\(/.test(body)) assert.ok(bold, `gradient in ${where}`);
+    // A drop shadow: any box-shadow layer that isn't inset (an inset one is an edge drawn inside, like the gold bottom).
+    const layers = [...body.matchAll(/box-shadow\s*:([^;]*)/g)].flatMap(([, value]) => value.replace(/\([^()]*\)/g, '').split(','));
+    if (layers.some((layer) => !/^\s*(inset|none)\b/.test(layer))) {
+      const hoveredButton = where.split(',').every((part) => part.includes('.button') && part.includes(':hover'));
+      assert.ok(bold || hoveredButton, `drop shadow in ${where}`);
+    }
   }
 });
 
@@ -263,15 +270,35 @@ test('Email me and Copy email use the address from site/contact.json; Copy email
   assert.ok(typeof email === 'string' && email.includes('@'), 'contact.json holds an address');
   for (const { id } of PAGES) {
     const page = pageHtml(id);
-    const mail = page.match(/<a\b[^>]*href="mailto:[^"]*"[^>]*>Email me<\/a>/);
-    assert.ok(mail, `${id}: Email me link`);
-    assert.ok(attr(mail[0], 'href') === `mailto:${email}`, `${id}: Email me uses the address`);
-    const copy = page.match(/<button\b[^>]*id="copy-email"[^>]*>/)?.[0];
+    const mails = [...page.matchAll(/<a\b[^>]*href="mailto:[^"]*"[^>]*>[\s\S]*?<\/a>/g)].map(([tag]) => tag);
+    const emailMe = mails.filter((tag) => textOf(tag) === 'Email me');
+    assert.ok(emailMe.length > 0, `${id}: Email me link`);
+    for (const tag of mails) assert.ok(attr(tag, 'href') === `mailto:${email}`, `${id}: every mailto: uses the address`);
+    const copy = page.match(/<button\b[^>]*id="copy-email"[^>]*>([\s\S]*?)<\/button>/);
     assert.ok(copy, `${id}: Copy email button`);
-    assert.ok(/\shidden(\s|>)/.test(copy), `${id}: Copy email starts hidden`);
-    assert.ok(attr(copy, 'data-email') === email, `${id}: Copy email uses the address`);
+    assert.ok(/\shidden(\s|>)/.test(copy[0].match(/<button\b[^>]*>/)[0]), `${id}: Copy email starts hidden`);
+    assert.ok(attr(copy[0], 'data-email') === email, `${id}: Copy email uses the address`);
+    assert.ok(copy[1].includes('<span class="copy-label">Copy email</span>'), `${id}: Copy email's label span`);
     assert.ok(/<p\b[^>]*id="copy-status"[^>]*aria-live="polite"/.test(page), `${id}: status line`);
   }
+});
+
+test('every button has exactly one icon, hidden from screen readers', () => {
+  for (const { id } of PAGES) {
+    const buttons = [...pageHtml(id).matchAll(/<(a|button)\b[^>]*\bclass="button[^"]*"[^>]*>([\s\S]*?)<\/\1>/g)];
+    assert.ok(buttons.length > 0, `${id}: buttons`);
+    for (const [markup, , inner] of buttons) {
+      const svgs = [...inner.matchAll(/<svg\b[^>]*>/g)].map(([tag]) => tag);
+      assert.equal(svgs.length, 1, `${id}: ${textOf(markup)} has one icon`);
+      assert.equal(attr(svgs[0], 'aria-hidden'), 'true', `${id}: ${textOf(markup)} icon hidden`);
+    }
+  }
+});
+
+test('Copy email changes only its label, so its icon stays', () => {
+  const source = read('js/site.js');
+  assert.match(source, /copyLabel\.textContent = 'Copied'/);
+  assert.ok(!source.includes('copyButton.textContent'), 'never rewrites the whole button');
 });
 
 test('no page links where the projects used to be', () => {

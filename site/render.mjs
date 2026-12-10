@@ -1,5 +1,6 @@
 import { html, raw, safeUrl } from './html.mjs';
 import { hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
+import { icon } from './icons.mjs';
 
 const CSP =
   "default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -42,6 +43,10 @@ const renderHead = (id, { SITE, ROLES }) => {
 </head>`;
 };
 
+// A button: its label, then the icon its caller names.
+const renderButton = ({ label, href, icon: name }, { primary = false } = {}) =>
+  html`<a class="button${primary ? ' button--primary' : ''}" href="${safeUrl(href)}">${label}${icon(name)}</a>`;
+
 const renderHeader = (id, { SITE }) => html`<header class="site-header">
     <div class="wrap">
       <a class="wordmark" href="${safeUrl(hrefTo(id, 'all'))}">${SITE.name}</a>
@@ -51,7 +56,7 @@ const renderHeader = (id, { SITE }) => html`<header class="site-header">
         <a href="#experience">Experience</a>
         <a href="${safeUrl(rootHref(id, 'resume/'))}">Resume</a>
       </nav>
-      <a class="button button--primary" href="#contact">Hire me</a>
+      ${renderButton({ label: 'Hire me', href: '#contact', icon: 'mail' }, { primary: true })}
     </div>
   </header>`;
 
@@ -135,7 +140,7 @@ const renderSpread = (id, projectId, first, { PROJECTS }) => {
               <div><dt>Built with</dt><dd>${project.builtWith}</dd></div>
             </dl>
             <div class="links">
-              ${lines(project.links.map((link, i) => html`<a class="button${i === 0 ? ' button--primary' : ''}" href="${safeUrl(link.href)}">${link.label}</a>`), '              ')}
+              ${lines(project.links.map((link, i) => renderButton(link, { primary: i === 0 })), '              ')}
             </div>${project.note ? html`
             <p class="note">${project.note}</p>` : ''}
           </div>
@@ -225,11 +230,11 @@ const renderContact = (id, { SITE, FACTS }) => html`<section id="contact" class=
           <h2 id="contact-title">Send me the job post.</h2>
           <p>Tell me what you're hiring for and I'll answer with the work that fits it.</p>
           <div class="links">
-            <a class="button button--primary" href="${safeUrl(`mailto:${SITE.email}`)}">Email me</a>
-            <button class="button" type="button" id="copy-email" data-email="${SITE.email}" hidden>Copy email</button>
-            <a class="button" href="${safeUrl(SITE.linkedin)}">LinkedIn</a>
-            <a class="button" href="${safeUrl(SITE.github)}">GitHub</a>
-            <a class="button" href="${safeUrl(rootHref(id, 'resume/'))}">Resume</a>
+            ${renderButton({ label: 'Email me', href: `mailto:${SITE.email}`, icon: 'mail' }, { primary: true })}
+            <button class="button" type="button" id="copy-email" data-email="${SITE.email}" hidden><span class="copy-label">Copy email</span>${icon('copy')}</button>
+            ${renderButton({ label: 'LinkedIn', href: SITE.linkedin, icon: 'external' })}
+            ${renderButton({ label: 'GitHub', href: SITE.github, icon: 'external' })}
+            ${renderButton({ label: 'Resume', href: rootHref(id, 'resume/'), icon: 'document' })}
           </div>
           <p class="visually-hidden" id="copy-status" aria-live="polite"></p>
         </div>
