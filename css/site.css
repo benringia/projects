@@ -1,19 +1,9 @@
 @font-face {
-  font-family: 'Anybody';
-  font-style: normal;
-  font-weight: 800;
-  font-stretch: 72% 85%;
-  font-display: swap;
-  src: url('../fonts/anybody-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Instrument Sans';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('../fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+  src: url('../fonts/instrument-sans-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -28,8 +18,8 @@
   --shopify: #17885a;
   --email: #2b67d1;
   --ai: #7647d6;
-  --display: "Anybody", "Arial Narrow", sans-serif;
-  --body: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+  --display: "Instrument Sans", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, sans-serif;
   --page: min(1200px, 100% - 2 * clamp(20px, 4vw, 48px));
 }
 
@@ -58,7 +48,7 @@ a { color: inherit; }
 }
 .site-header .wrap { display: flex; align-items: center; gap: 24px; min-height: 68px; }
 .wordmark {
-  font: 800 1.25rem/1 var(--display); font-stretch: 80%;
+  font: 700 1.25rem/1 var(--display); letter-spacing: -0.035em;
   display: inline-flex; align-items: center; min-height: 48px;
   text-decoration: none; margin-right: auto;
 }
@@ -87,8 +77,7 @@ a { color: inherit; }
 .hello strong { color: var(--ink); }
 h1 {
   margin: 0;
-  font: 800 clamp(2.7rem, 5.6vw, 5.4rem)/.94 var(--display); font-stretch: 72%;
-  letter-spacing: -.01em;
+  font: 700 clamp(2.7rem, 5.6vw, 5.4rem)/.94 var(--display); letter-spacing: -0.035em;
   view-transition-name: headline;
 }
 h1 span { display: block; }
@@ -99,7 +88,7 @@ h1 span { display: block; }
   min-inline-size: 0;
   border: 0; margin: 0; padding: 0;
 }
-.lens-title { float: left; width: 100%; padding: 0; margin-bottom: 14px; font: 800 1.6rem/1.1 var(--display); font-stretch: 85%; }
+.lens-title { float: left; width: 100%; padding: 0; margin-bottom: 14px; font: 700 1.6rem/1.1 var(--display); letter-spacing: -0.035em; }
 .lens-options { clear: both; display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .lens a {
   display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px;
@@ -188,7 +177,7 @@ h1 span { display: block; }
 }
 .kind { margin: 0 0 6px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
 .kind::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hue); }
-.spread h3 { margin: 0 0 12px; font: 800 clamp(1.8rem, 3.2vw, 2.6rem)/1 var(--display); font-stretch: 78%; }
+.spread h3 { margin: 0 0 12px; font: 700 clamp(1.8rem, 3.2vw, 2.6rem)/1 var(--display); letter-spacing: -0.035em; }
 .spread p { margin: 0 0 16px; }
 .facts { margin: 0 0 22px; padding-left: 1.2em; list-style: disc; display: grid; gap: 8px; }
 .facts li { padding-left: 0; }
@@ -210,12 +199,12 @@ p { text-wrap: pretty; }
 .how-body .plain p:last-child { margin-bottom: 0; }
 .how-body .catch { margin-top: 0; }
 .more-than { padding: 8px 0 clamp(56px, 8vw, 104px); }
-.more-than h2 { margin: 0 0 28px; font: 800 clamp(2.2rem, 4.6vw, 3.6rem)/1 var(--display); font-stretch: 75%; }
+.more-than h2 { margin: 0 0 28px; font: 700 clamp(2.2rem, 4.6vw, 3.6rem)/1 var(--display); letter-spacing: -0.035em; }
 .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
 .other { position: relative; }
 .other figure { margin: 0 0 16px; padding: 12px; border-radius: 16px; background: color-mix(in oklab, var(--hue) 16%, var(--paper)); transition: background-color .2s; }
 .other .scene, .other .flat { border-radius: 8px; }
-.other h3 { margin: 0 0 8px; font: 800 1.5rem/1.05 var(--display); font-stretch: 82%; }
+.other h3 { margin: 0 0 8px; font: 700 1.5rem/1.05 var(--display); letter-spacing: -0.035em; }
 .other p:not(.kind) { margin: 0 0 12px; font-size: 1rem; color: var(--ink-2); }
 .other a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-wrap: balance; }
 .other a::after { content: ""; position: absolute; inset: 0; }
@@ -234,9 +223,9 @@ p { text-wrap: pretty; }
 
 /* Sections */
 .section { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
-.section h2 { margin: 0 0 28px; font: 800 clamp(2.2rem, 4.6vw, 3.6rem)/1 var(--display); font-stretch: 75%; }
+.section h2 { margin: 0 0 28px; font: 700 clamp(2.2rem, 4.6vw, 3.6rem)/1 var(--display); letter-spacing: -0.035em; }
 .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
-.ways h3 { margin: 0 0 8px; font: 800 1.5rem/1.1 var(--display); font-stretch: 82%; }
+.ways h3 { margin: 0 0 8px; font: 700 1.5rem/1.1 var(--display); letter-spacing: -0.035em; }
 .ways p { margin: 0; color: var(--ink-2); }
 .catch {
   max-width: 62rem; margin-top: clamp(32px, 4vw, 48px); padding: clamp(20px, 3vw, 28px) clamp(20px, 3vw, 32px);

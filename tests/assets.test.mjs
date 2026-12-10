@@ -71,23 +71,18 @@ test("the game cover fits the AI page's first screen: at most 50 KB", () => {
   assert.ok(sizeOf('img/one-more-pack.webp') <= 50 * 1024);
 });
 
-test('the fonts are WOFF2 files, 80 KB together, under the Open Font License', () => {
-  const fonts = listDir('fonts', '.woff2');
-  assert.ok(fonts.length >= 2, 'at least two font files');
-  let total = 0;
-  for (const name of fonts) {
-    assert.equal(readFileSync(join(ROOT, 'fonts', name)).toString('latin1', 0, 4), 'wOF2', `${name} is WOFF2`);
-    total += sizeOf(`fonts/${name}`);
-  }
-  assert.ok(total <= 80 * 1024, `fonts total ${total} bytes`);
-  for (const file of ['OFL-Anybody.txt', 'OFL-AtkinsonHyperlegibleNext.txt']) {
-    assert.match(read(`fonts/${file}`), /SIL OPEN FONT LICENSE/i);
-  }
+test('the font is one WOFF2 file, Instrument Sans, at most 80 KB, under the Open Font License', () => {
+  assert.deepEqual(listDir('fonts', '.woff2'), ['instrument-sans-latin.woff2']);
+  const name = 'instrument-sans-latin.woff2';
+  assert.equal(readFileSync(join(ROOT, 'fonts', name)).toString('latin1', 0, 4), 'wOF2', `${name} is WOFF2`);
+  assert.ok(sizeOf(`fonts/${name}`) <= 80 * 1024, `the font is ${sizeOf(`fonts/${name}`)} bytes`);
+  assert.deepEqual(listDir('fonts', '.txt'), ['OFL-InstrumentSans.txt']);
+  assert.match(read('fonts/OFL-InstrumentSans.txt'), /SIL OPEN FONT LICENSE/i);
 });
 
 test("the stylesheet's fonts are the repo's own", () => {
   const urls = [...read('css/site.css').matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]);
-  assert.ok(urls.length >= 2, 'at least two url() in the stylesheet');
+  assert.deepEqual(urls, ['../fonts/instrument-sans-latin.woff2'], 'the stylesheet loads only Instrument Sans');
   for (const url of urls) {
     assert.match(url, /^\.\.\/fonts\/[\w.-]+\.woff2$/);
     assert.ok(existsSync(join(ROOT, 'css', url)), `${url} exists`);

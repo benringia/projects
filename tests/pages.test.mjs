@@ -402,7 +402,11 @@ test('the share cards stay out of search, follow the page rules and draw with th
   const css = read('css/og.css');
   assert.ok(!/gradient|shadow/i.test(css), 'css/og.css: no gradient or shadow');
   const fonts = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map(([, url]) => url);
-  assert.deepEqual(fonts, ['../fonts/anybody-latin.woff2', '../fonts/atkinson-hyperlegible-next-latin.woff2'], 'css/og.css: the two repo fonts');
+  assert.deepEqual(fonts, ['../fonts/instrument-sans-latin.woff2'], 'css/og.css: the repo font');
+});
+
+test('nothing is condensed: no font-stretch on the pages, the share cards or the resume', () => {
+  for (const path of ['css/site.css', 'css/og.css', 'resume/index.html']) assert.ok(!read(path).includes('font-stretch'), path);
 });
 
 test("the old site's files are gone", () => {

@@ -45,3 +45,11 @@ test('the resume page offers its PDF and a way back to the portfolio', () => {
   assert.ok(existsSync(join(ROOT, 'resume/Ben-Clauser-Ringia-Resume.pdf')), 'the PDF');
   assert.ok(resume.includes('href="../"'), 'the way back');
 });
+
+test('the resume page serves its own font and asks nothing from Google', () => {
+  const page = read('resume/index.html');
+  assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(page), 'no Google Fonts');
+  const urls = [...page.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map(([, url]) => url);
+  assert.ok(urls.length > 0, 'a font url()');
+  for (const url of urls) assert.equal(url, '../fonts/instrument-sans-latin.woff2');
+});

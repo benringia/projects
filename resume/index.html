@@ -6,18 +6,23 @@
   <title>Ben Clauser Ringia, Frontend Developer: Resume</title>
   <meta name="description" content="Resume of Ben Clauser Ringia, a remote frontend developer with 9+ years: motion pages, Shopify themes, HTML email and AI-assisted development.">
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
   <style>
+    @font-face {
+      font-family: 'Instrument Sans';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('../fonts/instrument-sans-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     :root {
       --paper: #f3f1f9;
       --ink: #1b1530;
       --ink-2: #4b4565;
       --line: #dad5ea;
       --gold: #f2c14e;
-      --display: "Anybody", "Arial Narrow", sans-serif;
-      --body: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+      --display: "Instrument Sans", system-ui, sans-serif;
+      --body: "Instrument Sans", system-ui, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -35,14 +40,14 @@
     .sheet { max-width: 860px; margin: 16px auto 48px; padding: clamp(24px, 5vw, 56px); background: #fff; border-radius: 16px; box-shadow: 0 1px 0 var(--line), 0 24px 48px -32px rgba(27, 21, 48, .4); }
 
     header { padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
-    h1 { margin: 0; font: 800 2.6rem/1 var(--display); font-stretch: 75%; }
+    h1 { margin: 0; font: 700 2.6rem/1 var(--display); letter-spacing: -0.035em; }
     .headline { margin: 6px 0 12px; font-size: 1.05rem; font-weight: 700; color: var(--ink-2); }
     .contact { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: .95rem; }
     .available { margin: 10px 0 0; font-weight: 700; }
     .nowrap { white-space: nowrap; }
 
     section { padding-top: 18px; }
-    h2 { margin: 0 0 8px; font: 800 1.25rem/1.1 var(--display); font-stretch: 85%; }
+    h2 { margin: 0 0 8px; font: 700 1.25rem/1.1 var(--display); letter-spacing: -0.035em; }
     h3 { margin: 0; font-size: 1.05em; }
     p { margin: 0; }
 

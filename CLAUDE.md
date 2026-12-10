@@ -165,12 +165,12 @@ page with no black bars, every tour whole with no popup or banner, the email pho
 
 ## Fonts
 
-Anybody (the headlines, weight 800, width 72 to 85) and Atkinson Hyperlegible Next (the text, weights 400 to 700). Both
-are under the SIL Open Font License; the licence texts are in `fonts/`. They were fetched from Google Fonts' CSS API
-with a desktop Chrome `User-Agent` (`family=Anybody:wdth,wght@72..85,800` and
-`family=Atkinson+Hyperlegible+Next:wght@400..700`). Only the `/* latin */` blocks were kept, so each family is one WOFF2
-file in `fonts/`, 80 KB together at most. The matching `@font-face` rules are at the top of `css/site.css`. The pages
-load no font from another site.
+One family, Instrument Sans, under the SIL Open Font License (the licence text is `fonts/OFL-InstrumentSans.txt`).
+Titles are weight 700 with `letter-spacing: -0.035em`, body text 400, buttons 600; normal width only, so no
+`font-stretch` anywhere. It was fetched from Google Fonts' CSS API with a desktop Chrome `User-Agent`
+(`family=Instrument+Sans:wght@400..700`). Only the `/* latin */` block was kept: one WOFF2 file in `fonts/` (30 KB;
+80 KB at most). The matching `@font-face` is at the top of `css/site.css`, `css/og.css` and the resume page's own
+`<style>`. No page, the resume included, loads a font from another site.
 
 ## Projects in their own repos
 

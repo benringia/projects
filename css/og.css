@@ -1,19 +1,9 @@
 @font-face {
-  font-family: 'Anybody';
-  font-style: normal;
-  font-weight: 800;
-  font-stretch: 72% 85%;
-  font-display: swap;
-  src: url('../fonts/anybody-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Instrument Sans';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('../fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+  src: url('../fonts/instrument-sans-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -26,8 +16,8 @@
   --shopify: #17885a;
   --email: #2b67d1;
   --ai: #7647d6;
-  --display: "Anybody", "Arial Narrow", sans-serif;
-  --body: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+  --display: "Instrument Sans", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -43,8 +33,7 @@ body {
 /* 98px is what the start page's four lines leave room for; every card keeps it, one line per headline item */
 h1 {
   margin: auto 0;
-  font: 800 98px/.94 var(--display); font-stretch: 72%;
-  letter-spacing: -.01em;
+  font: 700 98px/.94 var(--display); letter-spacing: -0.035em;
 }
 h1 span { display: block; white-space: nowrap; }
 footer {
