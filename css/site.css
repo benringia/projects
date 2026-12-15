@@ -209,7 +209,7 @@ h1 span { display: block; }
 .lens-pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: #fff; }
 
 /* The deck bar: which project is in front, across the bar, then the dots at the left and Pause at the right. The script
-   shows the dots and Pause. Only the name gives way on a short line; the kind and the lead drop on a narrow stage */
+   shows the dots and Pause. Only the name gives way on a short line; the lead, then the kind, drop on a narrow stage */
 .hero-deck {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
   margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12);
@@ -236,10 +236,10 @@ h1 span { display: block; }
   border: 1px solid rgba(255, 255, 255, .22); background: rgba(19, 19, 22, .5); color: #fff;
   font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
 }
-/* The kind drops where the stage can't hold the lead, a whole name, the kind and See project on one line; the lead
-   where it can't hold them without the kind */
-@container (max-width: 27rem) { .hero-now-kind { display: none; } }
-@container (max-width: 20.5rem) { .hero-now-lead { display: none; } }
+/* Short of room the lead drops and the kind stays, so two cards of one project still differ; the kind drops only where
+   the name, kind and See project can't share a line (311 px at most; a 390 px phone's stage is 320) */
+@container (max-width: 27rem) { .hero-now-lead { display: none; } }
+@container (max-width: 19.75rem) { .hero-now-kind { display: none; } }
 /* Where the deck can run, the bar keeps Pause's row from the start, so nothing moves when the script shows it, and the
    stage pays for that row (a closer bar, a lower card area), so the fact row stays where the still deck has it */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -481,6 +481,8 @@ p { text-wrap: pretty; }
   .hero-card[data-slot="0"] { animation-delay: .4s; }
   .hero-card[data-slot="1"] { animation-delay: .1s; }
   .hero-card[data-slot="2"] { animation-delay: .25s; }
+  /* A page that arrives by a slide skips the deal-in, which would empty its cards (js/arrive.js) */
+  .is-arriving .hero-card { animation: none; }
   .hero-card:focus-visible { --rot: 0deg; --s: 1.06; --lift: -8px; }
   .hero-cards:has(.hero-card:focus-visible) .hero-card:not(:hover, :focus-visible) { opacity: .45; filter: saturate(.6); --s: .97; }
   .hero-card::after { transition: opacity .3s; }
@@ -529,6 +531,13 @@ p { text-wrap: pretty; }
   .index td { border: 0; padding: 2px 0; }
   .index td:nth-child(3) { grid-column: 1 / -1; color: var(--ink-2); }
   .timeline li { grid-template-columns: 1fr; gap: 4px; }
+}
+/* A stage as wide as the screen: bigger back cards leave no empty corner, a flatter area keeps the whole stage on a
+   900 x 900 screen. Phones keep the first sizes and the taller area, so the left card's label stays clear */
+@media (min-width: 601px) and (max-width: 900px) {
+  .hero-cards { aspect-ratio: 10 / 7; }
+  .hero-card[data-slot="1"], .hero-card[data-slot="2"] { width: 66%; }
+  .hero-card[data-slot="2"] { top: 26%; }
 }
 @media (max-width: 480px) {
   .hire-facts { padding: 20px; }

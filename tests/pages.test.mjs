@@ -400,6 +400,17 @@ test('the hero follows a mouse or pen only, never touch or reduced motion', () =
   assert.doesNotMatch(source, /scrollIntoView/);
 });
 
+// A box read after a write makes the browser work the style out again in the middle of the frame.
+test('the drift reads both boxes before it writes, so a pointer frame works the style out once', () => {
+  const body = /const follow = \(\) => \{([\s\S]*?)\n  \};/.exec(read('js/hero.js'))?.[1];
+  assert.ok(body, 'follow() in js/hero.js');
+  const reads = [...body.matchAll(/getBoundingClientRect\(\)/g)].map((match) => match.index);
+  const writes = [...body.matchAll(/\.setProperty\(|\.classList\.(add|remove|toggle)\(/g)].map((match) => match.index);
+  assert.equal(reads.length, 2, "the cards' box and the hero's");
+  assert.ok(writes.length > 0, 'it writes');
+  assert.ok(Math.max(...reads) < Math.min(...writes), 'every read comes before the first write');
+});
+
 test("the cards drift and fan by their slot's depth, and the light moves, only for people who allow motion", () => {
   const css = siteCss();
   const depth = (slot) => Number(css.match(new RegExp(`\\[data-slot="${slot}"\\][^{]*\\{[^}]*--depth:\\s*(\\d+)`))?.[1]);
@@ -495,6 +506,33 @@ test('on touch screens and narrow ones every card shows its label at its top lef
   const tag = css.slice(block.start, block.end).match(/\.hero-tag\s*\{([^}]*)\}/);
   assert.ok(tag, 'the label is placed there');
   for (const property of [/top:/, /left:/, /opacity:\s*1/, /max-width:/]) assert.match(tag[1], property);
+});
+
+// From 601 to 900 px the stage is one column as wide as the screen. Master's back cards (66 % wide, the left one 26 %
+// down) leave no corner of the card area empty, and a card area at most 7.25 tall to 10 wide keeps the whole stage,
+// picker and deck bar included, under the header on a 900 x 900 screen. A phone's stage fits its screen anyway, and
+// there the wider back cards would cover the left card's label: phones keep the cards and the taller area they had.
+test('from 601 to 900 px the back cards fill the card area and the stage fits the screen; phones keep every label clear', () => {
+  const css = siteCss();
+  const blocks = mediaBlocks(css);
+  const rulesIn = ({ start, end }) => [...css.slice(css.indexOf('{', start) + 1, end).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map(([, selector, body]) => ({ selectors: selector.split(',').map((s) => s.trim()), body }));
+  const bodyOf = (block, selector) => rulesIn(block).filter((rule) => rule.selectors.includes(selector)).map((rule) => rule.body).join(';');
+  const ratioOf = (body) => {
+    const match = /aspect-ratio:\s*([\d.]+)\s*\/\s*([\d.]+)/.exec(body);
+    return match ? Number(match[2]) / Number(match[1]) : NaN;
+  };
+  const wide = blocks.find(({ header }) => header.trim() === '(min-width: 601px) and (max-width: 900px)');
+  assert.ok(wide, 'a block for 601 to 900 px');
+  for (const slot of [1, 2]) assert.match(bodyOf(wide, `.hero-card[data-slot="${slot}"]`), /(^|[;\s])width:\s*66%/, `slot ${slot} is 66% wide`);
+  assert.match(bodyOf(wide, '.hero-card[data-slot="2"]'), /(^|[;\s])top:\s*26%/, 'the left card sits 26% down');
+  assert.ok(ratioOf(bodyOf(wide, '.hero-cards')) <= 0.725, 'the card area is at most 7.25 tall to 10 wide');
+  const narrow = blocks.find(({ header, start, end }) => header.trim() === '(max-width: 900px)' && /\.hero-cards\s*\{/.test(css.slice(start, end)));
+  assert.ok(narrow && wide.start > narrow.start, 'after the narrow block, so it wins there');
+  assert.ok(ratioOf(bodyOf(narrow, '.hero-cards')) >= 0.8, 'phones keep a card area at least 8 tall to 10 wide');
+  for (const block of blocks.filter((entry) => entry !== wide)) {
+    assert.doesNotMatch(css.slice(block.start, block.end), /\.hero-card\[data-slot="[12]"\][^{]*\{[^}]*(width|top):/, `no other block moves the back cards (${block.header.trim()})`);
+  }
 });
 
 test('"See project" hides wherever the cards are too narrow for it: up to 1140 px and on touch screens', () => {
@@ -885,6 +923,31 @@ test('the pill slides and new cards deal in only for people who allow motion', (
   assert.match(css, /::view-transition-old\(\*\.hero-card\):only-child\s*\{[^}]*animation:/);
 });
 
+// The cards' first-load deal-in would run under the slide a tab starts and leave each card's live picture empty. A
+// classic script in the head (it blocks the first frame, so it is listening before pagereveal; a module can be late)
+// marks a page that arrives by a slide, and there the deal-in is off.
+test('a page that arrives by a slide skips the first-load deal-in, so its cards slide whole', () => {
+  for (const { id } of PAGES) {
+    const head = pageHtml(id).match(/<head>([\s\S]*?)<\/head>/)[1];
+    const tag = head.match(/<script\b[^>]*\ssrc="[^"]*js\/arrive\.js"[^>]*><\/script>/)?.[0];
+    assert.ok(tag, `${id}: js/arrive.js in the head`);
+    assert.equal(attr(tag, 'src'), rootHref(id, 'js/arrive.js'), `${id}: its path`);
+    assert.ok(!/\s(type|defer|async)\b/.test(tag), `${id}: a classic script that blocks the first frame`);
+    const sheet = head.search(/<link rel="stylesheet"/);
+    assert.ok(sheet >= 0 && head.indexOf(tag) > sheet, `${id}: after the stylesheet`);
+  }
+  const source = read('js/arrive.js');
+  assert.match(source, /addEventListener\('pagereveal', \(event\) => \{\s*if \(event\.viewTransition\) document\.documentElement\.classList\.add\('is-arriving'\);\s*\}\);/);
+  assert.doesNotMatch(source, /^\s*(import|export)\b/m, 'no module syntax');
+  const css = siteCss();
+  const deal = /(?:^|[}\s])\.hero-card\s*\{[^}]*animation:\s*hero-deal\b/.exec(css);
+  const off = /\.is-arriving \.hero-card\s*\{\s*animation:\s*none;?\s*\}/.exec(css);
+  assert.ok(deal && off, 'the deal-in, and the rule that turns it off');
+  assert.ok(off.index > deal.index, 'the rule comes after the deal-in');
+  const blocks = noPreferenceBlocks(css);
+  assert.ok(blocks.some(([start, end]) => off.index > start && off.index < end), 'in a no-preference block');
+});
+
 test('each tab label is its own layer after the pill, and the track hands its names back where it scrolls', () => {
   for (const { id } of PAGES) {
     const picker = pageHtml(id).match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
@@ -984,7 +1047,10 @@ test('the deck bar is two rows: the now-line across, then the dots at the left a
   assert.match(pause, /min-height:\s*48px/);
 });
 
-test('See project is never clipped: only the name ellipsizes, and the lead and kind drop on a narrow stage', () => {
+// On a narrow stage the lead ("Now showing") drops first and the kind stays: two cards of one project in a row (One More
+// Pack on /motion/ and /email/) then still read differently. The kind drops only where the name, the kind and See project
+// can't share the line; a 390 px phone's stage holds 20rem, so it keeps the kind.
+test('See project is never clipped: only the name ellipsizes, the lead drops on a narrow stage and the kind only on a narrower one', () => {
   const css = siteCss();
   const now = topRules(css, '.hero-now').join(';');
   assert.doesNotMatch(now, /overflow\s*:|text-overflow/, 'the now-line clips nothing');
@@ -994,8 +1060,12 @@ test('See project is never clipped: only the name ellipsizes, and the lead and k
   assert.match(topRules(css, '.hero-now strong').join(';'), /min-width:\s*0[^}]*overflow:\s*hidden[^}]*text-overflow:\s*ellipsis|text-overflow:\s*ellipsis/, 'the name ellipsizes');
   const ellipsized = [...css.matchAll(/([^{}]+)\{([^{}]*text-overflow[^{}]*)\}/g)].map(([, sel]) => sel.trim()).filter((sel) => sel.includes('hero-now'));
   assert.deepEqual(ellipsized, ['.hero-now strong'], 'nothing else in the now-line ellipsizes');
-  assert.match(css, /@container \(max-width: [\d.]+rem\)\s*\{[^}]*\.hero-now-kind[^{]*\{\s*display:\s*none/, 'the kind drops on a narrow stage');
-  assert.match(css, /@container \(max-width: [\d.]+rem\)\s*\{[^}]*\.hero-now-lead[^{]*\{\s*display:\s*none/, 'the lead drops on a narrower one');
+  const dropsAt = (piece) => Number(new RegExp(`@container \\(max-width: ([\\d.]+)rem\\)\\s*\\{[^}]*\\.hero-now-${piece}[^{]*\\{\\s*display:\\s*none`).exec(css)?.[1]);
+  const lead = dropsAt('lead');
+  const kind = dropsAt('kind');
+  assert.ok(lead > 0 && kind > 0, 'the lead and the kind each drop on a narrow stage');
+  assert.ok(lead > kind, `the lead drops first (up to ${lead}rem), the kind only on a narrower stage (up to ${kind}rem)`);
+  assert.ok(kind < 20, `a 390 px phone (a 20rem stage) keeps the kind, which drops up to ${kind}rem`);
   for (const { header, start, end } of mediaBlocks(css)) {
     assert.ok(!/hero-now-(lead|kind)/.test(css.slice(start, end)), `the lead and kind follow the stage, not the screen (${header.trim()})`);
   }

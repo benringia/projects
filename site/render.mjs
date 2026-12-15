@@ -38,6 +38,7 @@ const renderHead = (id, { SITE, ROLES }) => {
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="${safeUrl(rootHref(id, 'app-icon/favicon.ico'))}">
   <link rel="stylesheet" href="${safeUrl(rootHref(id, 'css/site.css'))}">
+  <script src="${safeUrl(rootHref(id, 'js/arrive.js'))}"></script>
   <script type="module" src="${safeUrl(rootHref(id, 'js/site.js'))}"></script>${id === 'all' ? html`
   <script type="module" src="${safeUrl('js/old-links.js')}"></script>` : ''}
 </head>`;

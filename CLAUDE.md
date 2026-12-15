@@ -17,7 +17,13 @@ picker; without it they still lift and glow. `js/deck.js` turns the deck every 4
 holds on hover (a fine pointer only), keyboard focus, the hero leaving the screen, a hidden tab or Pause; without it the
 three cards stay as built. `js/live.js` brings the project
 screens to life when pointed at or tabbed to, and the big ones for up to 5 s once they are on screen; without it the
-still screens show.
+still screens show. `js/arrive.js`, a small classic script in each page's head, marks a page that arrives by a slide.
+
+A tab changes the page with a slide, only for people who allow motion (`@view-transition` in `css/site.css`): the
+headline rises in, and the hero cards and the tab labels each have a view transition name, so a card on both pages
+slides to its new place and the white pill moves to the new tab. On a stage too narrow for five tabs the tabs crossfade
+instead. A page that arrives by a slide skips the cards' first-load deal-in, which would run under the slide and empty
+the cards.
 
 ## The file map
 
@@ -37,6 +43,7 @@ still screens show.
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and all page styles |
 | `css/og.css` | the share cards' styles |
+| `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the cards skip their first-load deal-in |
 | `js/site.js` | Copy email; loads `js/live.js`, `js/hero.js` and `js/deck.js` |
 | `js/hero.js` | the hero cards drift toward a mouse or pen, the gold light follows, the cards fan on scroll, and the current tab is centred in the picker track; the drift and the fan never on touch or with reduced motion |
 | `js/hero-rules.js` | the deck's and the drift's pure rules (`TURN_MS`, `nextOrder`, `deckAllowed`, `deckRuns`, `PAUSE_KEY`, `readPaused`, `pauseLabel`, `frontTourMs`, `parallaxFor`, `fanFor`), free of the page so the tests can run them |
@@ -247,7 +254,9 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
   Copy email, motion and focus rules, the stage (picker, cards and deck bar in order, the fact row, the deck bar's two
   rows with room kept for Pause, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
-  view transition names (one per card, the tab labels their own layers, the slide only with motion allowed), the deck
+  view transition names (one per card, the tab labels their own layers, the slide only with motion allowed), the
+  deal-in skipped on a page that arrives by a slide (`js/arrive.js` in every head), the back cards from 601 to 900 px and
+  the phones' card area, the deck bar dropping the lead before the kind, the drift reading its boxes before it writes, the deck
   (allowed only with motion and no Data Saver, `:hover` trusted only for a pointer that hovers, a real Pause button,
   the markup never reordered), no purple left and the text colours at 4.5:1, the first screen's weight, the share pictures and cards, the old site's files
   gone, and no Markdown file that could break the Pages build.

@@ -56,12 +56,14 @@ if (hero && stage) {
   const follow = () => {
     pointerFrame = 0;
     if (!pointer || !motionAllowed()) return;
-    const { px, py } = parallaxFor(pointer.x, pointer.y, stage.getBoundingClientRect());
+    // Both boxes are read before anything is written, so the frame works the style out once.
+    const cardsBox = stage.getBoundingClientRect();
+    const heroBox = hero.getBoundingClientRect();
+    const { px, py } = parallaxFor(pointer.x, pointer.y, cardsBox);
     stage.style.setProperty('--px', px);
     stage.style.setProperty('--py', py);
-    const box = hero.getBoundingClientRect();
-    hero.style.setProperty('--gx', `${Math.round(pointer.x - box.left)}px`);
-    hero.style.setProperty('--gy', `${Math.round(pointer.y - box.top)}px`);
+    hero.style.setProperty('--gx', `${Math.round(pointer.x - heroBox.left)}px`);
+    hero.style.setProperty('--gy', `${Math.round(pointer.y - heroBox.top)}px`);
     glow?.classList.add('is-lit');
   };
   hero.addEventListener('pointermove', (event) => {
