@@ -267,3 +267,10 @@ test('the How I work cards are three across above 900 px and one column below', 
   assert.doesNotMatch(css, /\.how-body/);
   assert.match(cssBlock(css, '.rframe img'), /opacity:\s*0/);
 });
+
+test("a step's picture stage grows with its content instead of clipping it", () => {
+  const stage = cssBlock(read('css/site.css'), '.step-pic');
+  assert.match(stage, /min-height:\s*300px/);
+  assert.doesNotMatch(stage, /[^-]height:\s*300px/);
+  assert.doesNotMatch(stage, /overflow:\s*hidden/);
+});

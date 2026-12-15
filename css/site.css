@@ -393,7 +393,7 @@ p { text-wrap: pretty; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
 }
 .step-pic {
-  height: 300px; margin-bottom: 20px; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06);
+  display: grid; min-height: 300px; margin-bottom: 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06);
   background: radial-gradient(80% 90% at 30% 0%, color-mix(in oklab, var(--gold) 16%, transparent), transparent 70%), var(--deep);
 }
 .step h3 { display: flex; align-items: center; gap: 14px; margin: 0 12px 8px; font: 700 1.8rem/1.05 var(--display); letter-spacing: -.035em; }
@@ -402,7 +402,7 @@ p { text-wrap: pretty; }
   border: 1px solid rgba(255, 255, 255, .22); font-size: 1rem; letter-spacing: 0;
 }
 .step p { margin: 0 12px; font-size: 1rem; color: var(--ink-2); }
-.vis { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.vis { position: relative; width: 100%; display: grid; place-items: center; }
 .rframe {
   position: relative; width: 88%; height: 200px; overflow: hidden; border-radius: 10px; border: 4px solid #2a2a30; background: #fff;
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .08);
