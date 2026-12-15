@@ -5,7 +5,7 @@
 // picture shows its last frame, and without this script the cards stay as built.
 import { autoPlays } from './live-rules.js';
 import {
-  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, REVIEW_RISE_MS, countAt, frameAt, passEnds,
+  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, REVIEW_RISE_MS, afterSwitch, countAt, frameAt, passEnds,
 } from './night-rules.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -176,7 +176,36 @@ const comeAlive = (how) => {
     light(-1);
     steps.forEach((step) => cardWatch.observe(step));
   };
-  const choose = () => (wide.matches ? toStory() : toCards());
+  // A switch changes How I work's height and moves everything below it. Before it, note the link the page is at and
+  // where the reader is; on the next frame, take them to the link or keep them where they were (zero when the
+  // browser's scroll anchoring already kept them).
+  const navType = performance.getEntriesByType('navigation')[0]?.type;
+  const linked = () => {
+    try {
+      return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch {
+      return null;
+    }
+  };
+  let first = true;
+  const choose = () => {
+    const target = linked();
+    const action = afterSwitch({
+      first,
+      navType,
+      targetFollowsHow: Boolean(target && how.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING),
+      readerBelowHow: how.getBoundingClientRect().bottom <= 0,
+    });
+    const next = how.nextElementSibling;
+    const before = next?.getBoundingClientRect().top;
+    first = false;
+    if (wide.matches) toStory();
+    else toCards();
+    requestAnimationFrame(() => {
+      if (action === 'target') target.scrollIntoView();
+      else if (action === 'keep' && next) window.scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
+    });
+  };
   wide.addEventListener('change', choose);
   choose();
 

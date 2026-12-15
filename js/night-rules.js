@@ -29,6 +29,15 @@ export const countAt = (value, digits, ms) => {
 // When a pass is over: its last frame, plus the time that frame takes to settle.
 export const passEnds = (frames, settleMs) => frames.at(-1).at + settleMs;
 
+// How I work changes height when it switches between cards and story (the story is about a screen taller), which moves
+// everything below it. What to do just after: 'target' takes the reader to the link the page opened at or was sent to,
+// when it lies below How I work (the first switch only, and never on a reload or back/forward, where the browser puts
+// the reader back itself); 'keep' holds a reader who is below How I work where they are; 'none' leaves the page be.
+export const afterSwitch = ({ first, navType, targetFollowsHow, readerBelowHow }) => {
+  if (first && targetFollowsHow && navType !== 'reload' && navType !== 'back_forward') return 'target';
+  return readerBelowHow ? 'keep' : 'none';
+};
+
 // More work's follow picture (js/list.js): each frame it closes 16% of the way to the pointer, sits up and to the right
 // of it, and leans with how far behind it is.
 export const FOLLOW = 0.16;

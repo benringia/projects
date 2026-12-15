@@ -9,7 +9,7 @@ import { buildSite } from '../site/render.mjs';
 import * as data from '../site/data.mjs';
 import { belowNow, isPill } from '../js/page-rules.js';
 import {
-  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, FOLLOW, PEEK_OFFSET, PLAY_MS, REVIEW_RISE_MS, countAt, frameAt, followStep, passEnds, peekTilt, leanFor,
+  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, FOLLOW, PEEK_OFFSET, PLAY_MS, REVIEW_RISE_MS, afterSwitch, countAt, frameAt, followStep, passEnds, peekTilt, leanFor,
 } from '../js/night-rules.js';
 
 const HUES = ['gold', 'motion', 'shopify', 'email', 'ai'];
@@ -437,6 +437,42 @@ test('the story turns on above 900 px and off again, with one stage hidden from 
   assert.match(source, /cloneNode\(true\)/);
   assert.match(source, /rootMargin: '-45% 0px -45% 0px'/);
   assert.match(source, /threshold: 0?\.45\b/, 'the cards play once nearly half on screen');
+});
+
+test('when How I work changes height, a link below it is still reached and a reader below it stays put', () => {
+  const opened = { first: true, navType: 'navigate', targetFollowsHow: false, readerBelowHow: false };
+  assert.equal(afterSwitch(opened), 'none');
+  assert.equal(afterSwitch({ ...opened, targetFollowsHow: true }), 'target');
+  assert.equal(afterSwitch({ ...opened, targetFollowsHow: true, readerBelowHow: true }), 'target');
+  assert.equal(afterSwitch({ ...opened, targetFollowsHow: true, navType: 'prerender' }), 'target');
+  assert.equal(afterSwitch({ ...opened, targetFollowsHow: true, navType: undefined }), 'target', 'no navigation timing');
+  assert.equal(afterSwitch({ ...opened, readerBelowHow: true }), 'keep');
+  for (const navType of ['reload', 'back_forward']) {
+    assert.equal(afterSwitch({ ...opened, navType, targetFollowsHow: true }), 'none', `${navType}: the browser puts the reader back`);
+    assert.equal(afterSwitch({ ...opened, navType, targetFollowsHow: true, readerBelowHow: true }), 'keep', navType);
+  }
+  const later = { ...opened, first: false, targetFollowsHow: true };
+  assert.equal(afterSwitch(later), 'none', 'only the first switch goes to the link');
+  assert.equal(afterSwitch({ ...later, readerBelowHow: true }), 'keep');
+});
+
+test('how.js notes the link and the reader before the switch and acts on the next frame', () => {
+  const source = read('js/how.js');
+  assert.match(source, /import \{[^}]*\bafterSwitch\b[^}]*\} from '\.\/night-rules\.js';/);
+  assert.match(source, /performance\.getEntriesByType\('navigation'\)\[0\]\?\.type/);
+  assert.match(source, /decodeURIComponent\(location\.hash\.slice\(1\)\)/);
+  assert.match(source, /compareDocumentPosition\([^)]*\) & Node\.DOCUMENT_POSITION_FOLLOWING/);
+  assert.match(source, /getBoundingClientRect\(\)\.bottom <= 0/);
+  const choose = source.match(/const choose = \(\) => \{([\s\S]*?)\n  \};/)?.[1];
+  assert.ok(choose, 'choose() in js/how.js');
+  const switches = choose.search(/toStory\(\)/);
+  for (const before of ['afterSwitch(', 'getBoundingClientRect().top']) {
+    assert.ok(choose.indexOf(before) >= 0 && choose.indexOf(before) < switches, `${before} comes before the switch`);
+  }
+  const frame = choose.slice(choose.indexOf('requestAnimationFrame('));
+  assert.ok(choose.indexOf('requestAnimationFrame(') > switches, 'it acts on the next frame');
+  assert.match(frame, /\.scrollIntoView\(\)/);
+  assert.match(frame, /scrollBy\(\{ top: [^}]*, behavior: 'instant' \}\)/);
 });
 
 test('the story dims by colour only, to the contrast tokens', () => {
