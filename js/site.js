@@ -1,5 +1,6 @@
 import './hero.js';
 import './deck.js';
+import './header.js';
 import { belowNow } from './page-rules.js';
 
 // Everything below the hero waits for the first scroll, unless the page opens scrolled or at a link.

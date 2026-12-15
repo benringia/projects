@@ -64,3 +64,59 @@ test('each page tells the browser it is dark', () => {
   for (const { id } of PAGES) assert.match(pageHtml(id), /<meta name="color-scheme" content="dark">/, id);
   assert.match(CSS.slice(CSS.indexOf(':root {'), CSS.indexOf('}', CSS.indexOf(':root {'))), /color-scheme:\s*dark;/);
 });
+
+const cssBlock = (css, selector) => {
+  const start = css.indexOf(`\n${selector} {`);
+  assert.ok(start >= 0, `${selector} has a rule`);
+  return css.slice(start, css.indexOf('}', start));
+};
+// Everything inside an at-rule that starts with `head`, braces balanced.
+const atRule = (css, head) => {
+  const start = css.indexOf(head);
+  assert.ok(start >= 0, `${head} exists`);
+  let depth = 0;
+  for (let i = css.indexOf('{', start); i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    if (css[i] === '}' && --depth === 0) return css.slice(start, i);
+  }
+  return assert.fail(`${head} never closes`);
+};
+
+test('the header lies over the hero with no bar, and the hero takes its height back', () => {
+  const css = read('css/site.css');
+  const header = cssBlock(css, '.site-header');
+  assert.match(header, /margin-bottom:\s*-68px/);
+  assert.match(header, /pointer-events:\s*none/);
+  assert.match(header, /height:\s*68px/);
+  assert.doesNotMatch(header, /background|border/);
+  assert.match(cssBlock(css, '.hero'), /padding:[^;]*\+ 68px/);
+  assert.match(atRule(css, '@media (min-width: 901px)'), /\.hero \{ min-height: 100svh; \}/);
+});
+
+test('past 16 px the header is a glass pill at most 860 px wide', () => {
+  const css = read('css/site.css');
+  const pill = cssBlock(css, '.site-header.is-pill .wrap');
+  for (const part of ['min(var(--page), 860px)', '56px', 'margin-top: 6px', 'rgba(19, 19, 22, .55)', 'blur(18px) saturate(1.8)', 'rgba(255, 255, 255, .14)', '999px']) {
+    assert.ok(pill.includes(part), `the pill has ${part}`);
+  }
+  assert.ok(pill.includes('-webkit-backdrop-filter'), 'prefixed blur too');
+  assert.ok(atRule(css, '@supports not').includes('rgba(19, 19, 22, .94)'), 'a plainer glass without blur');
+});
+
+test('without JavaScript the header scrolls away with the hero', () => {
+  assert.match(atRule(read('css/site.css'), '@media (scripting: none)'), /\.site-header \{ position: relative; \}/);
+});
+
+test('header.js only toggles is-pill from isPill', () => {
+  const source = read('js/header.js');
+  assert.match(source, /import \{ isPill \} from '\.\/page-rules\.js';/);
+  assert.match(source, /addEventListener\('scroll'[\s\S]*passive: true/);
+  assert.match(source, /requestAnimationFrame/);
+  assert.match(source, /classList\.toggle\('is-pill'/);
+  assert.match(read('js/site.js'), /^import '\.\/header\.js';$/m);
+});
+
+test('the header eases only for people who allow motion', () => {
+  const block = atRule(read('css/site.css'), '@media (prefers-reduced-motion: reduce)');
+  assert.match(block, /\.site-header \.wrap[^}]*transition:\s*none/);
+});

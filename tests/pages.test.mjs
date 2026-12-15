@@ -399,7 +399,7 @@ test("each page's first screen is at most 150 KB", () => {
 
 test('the first screen counts the modules the page scripts import', () => {
   const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
-  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/hero.js') + gz('js/hero-rules.js') + gz('js/deck.js') + gz('js/live-rules.js') + gz('js/page-rules.js'));
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/hero.js') + gz('js/hero-rules.js') + gz('js/deck.js') + gz('js/live-rules.js') + gz('js/page-rules.js') + gz('js/header.js'));
 });
 
 test('the hero cards lean only for a mouse or pen, never with reduced motion, using the live screens\' tiltFor', () => {
@@ -682,12 +682,6 @@ test('the wordmark, the nav, the More than, More work and footer links are at le
     assert.ok(/min-height\s*:\s*48px/.test(block), `${selector} has min-height: 48px`);
     if (['.index a', '.site-footer a', '.site-nav a'].includes(selector)) assert.ok(/min-width\s*:\s*48px/.test(block), `${selector} has min-width: 48px`);
   }
-});
-
-test('the sticky header has a plain background before its color-mix one', () => {
-  const block = cssBlock(read('css/site.css'), '.site-header');
-  const plain = block.search(/background\s*:\s*var\(--paper\)/);
-  assert.ok(plain >= 0 && plain < block.indexOf('color-mix'), 'plain background comes first');
 });
 
 test('.button never wraps its words', () => {

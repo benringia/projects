@@ -46,21 +46,38 @@ a { color: inherit; }
 
 /* Header */
 .site-header {
-  position: sticky; top: 0; z-index: 10;
-  background: var(--paper);
-  background: color-mix(in oklab, var(--paper) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 50;
+  height: 68px; margin-bottom: -68px;
+  pointer-events: none;
 }
-.site-header .wrap { display: flex; align-items: center; gap: 24px; min-height: 68px; }
+/* Without scripts nothing turns it into the pill, so it scrolls away with the hero */
+@media (scripting: none) { .site-header { position: relative; } }
+.site-header .wrap {
+  pointer-events: auto; display: flex; align-items: center; gap: 24px; min-height: 68px;
+  border: 1px solid transparent; border-radius: 0;
+  transition: width .55s var(--ease), min-height .55s var(--ease), margin-top .55s var(--ease), padding .55s var(--ease),
+    border-radius .55s var(--ease), background-color .55s var(--ease), border-color .55s var(--ease), box-shadow .55s var(--ease);
+}
+.site-header .wordmark { color: #fff; white-space: nowrap; }
 .wordmark {
   font: 700 1.25rem/1 var(--display); letter-spacing: -0.035em;
   display: inline-flex; align-items: center; min-height: 48px;
   text-decoration: none; margin-right: auto;
 }
-.site-nav { display: flex; gap: 22px; }
-.site-nav a { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; text-decoration: none; color: var(--ink-2); font-weight: 700; font-size: 1rem; }
-.site-nav a:hover { color: var(--ink); }
+.site-nav { display: flex; gap: 2px; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; padding: 0 14px; border-radius: 999px; text-decoration: none; color: rgba(255, 255, 255, .72); font-weight: 700; font-size: 1rem; transition: color .2s, background-color .2s; }
+.site-nav a:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.site-header.is-pill .wrap {
+  width: min(var(--page), 860px); min-height: 56px; margin-top: 6px; padding: 0 5px 0 22px; border-radius: 999px;
+  background: rgba(19, 19, 22, .55);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.site-header.is-pill .button { border-radius: 999px; min-height: 48px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header.is-pill .wrap { background: rgba(19, 19, 22, .94); }
+}
 .button {
   display: inline-flex; align-items: center; gap: 10px;
   min-height: 52px; padding: 0 22px; border-radius: 14px;
@@ -86,7 +103,7 @@ a { color: inherit; }
 /* Hero: the page's one bold thing. A dark band with two soft lights, from edge to edge */
 .hero {
   display: flex; flex-direction: column;
-  padding: clamp(32px, 4vw, 52px) 0 clamp(20px, 2.5vw, 28px);
+  padding: calc(clamp(32px, 4vw, 52px) + 68px) 0 clamp(20px, 2.5vw, 28px);
   background:
     radial-gradient(60% 70% at 85% 30%, rgba(242, 193, 78, .15), transparent 70%),
     radial-gradient(45% 50% at 70% 95%, rgba(226, 87, 43, .2), transparent 70%),
@@ -516,11 +533,13 @@ p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .site-header .wrap, .site-nav a { transition: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 @media (max-width: 900px) {
   .site-nav { display: none; }
+  .site-header.is-pill .wrap { padding-left: 16px; gap: 12px; }
   .hero-grid, .spread, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
   .hero-grid { gap: 32px; }
   .hero-cards { height: auto; aspect-ratio: 10 / 8.2; }
@@ -545,7 +564,7 @@ p { text-wrap: pretty; }
   .hire-facts div { grid-template-columns: 1fr; gap: 0; }
 }
 @media (min-width: 901px) {
-  .hero { min-height: calc(100svh - 68px); }
+  .hero { min-height: 100svh; }
 }
 @media (max-width: 600px) {
   .hero-stage { padding: 14px 14px 12px; }
