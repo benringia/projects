@@ -1,4 +1,4 @@
-"""Make the How I work pictures in img/how/ from captures of the live pages.
+"""Make the How I work pictures in img/how/ and the More work pictures in img/more/ from captures of the live pages.
 
 Usage: python tools/make-shots.py <captures dir> <repo root>
 Needs Pillow. Each SHOTS entry crops its capture from the top to the output's shape, resizes it and saves a WebP.
@@ -12,6 +12,20 @@ from PIL import Image
 # capture png name, output path, width, height, most KB
 SHOTS = [
     ("foofash-tablet.png", "img/how/foofash-tablet.webp", 540, 420, 30),
+    ("petfit.png", "img/more/petfit.webp", 800, 500, 40),
+    ("petfit.png", "img/more/petfit-400.webp", 400, 250, 14),
+    ("barlow-blinds.png", "img/more/barlow-blinds.webp", 800, 500, 40),
+    ("barlow-blinds.png", "img/more/barlow-blinds-400.webp", 400, 250, 14),
+    ("byrom-audiology.png", "img/more/byrom-audiology.webp", 800, 500, 40),
+    ("byrom-audiology.png", "img/more/byrom-audiology-400.webp", 400, 250, 14),
+    ("ldp-transport.png", "img/more/ldp-transport.webp", 800, 500, 40),
+    ("ldp-transport.png", "img/more/ldp-transport-400.webp", 400, 250, 14),
+    ("hortons-steam-fair.png", "img/more/hortons-steam-fair.webp", 800, 500, 40),
+    ("hortons-steam-fair.png", "img/more/hortons-steam-fair-400.webp", 400, 250, 14),
+    ("bezza-wear.png", "img/more/bezza-wear.webp", 800, 500, 40),
+    ("bezza-wear.png", "img/more/bezza-wear-400.webp", 400, 250, 14),
+    ("flappy-plane.png", "img/more/flappy-plane.webp", 800, 500, 40),
+    ("flappy-plane.png", "img/more/flappy-plane-400.webp", 400, 250, 14),
 ]
 KB = 1024
 

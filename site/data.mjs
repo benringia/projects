@@ -286,22 +286,86 @@ export const PROJECTS = {
 };
 
 export const MORE_WORK = [
-  { name: 'One More Pack landing page', kind: 'Motion page', builtWith: 'GSAP, ScrollTrigger, Flip', label: 'Site', href: 'https://benringia.github.io/one-more-pack-landing/' },
-  { name: 'One More Pack', kind: 'Roblox game', builtWith: 'Luau, Rojo, Claude Code, Blender', label: 'Play', href: 'https://www.roblox.com/games/75599593337434' },
-  { name: 'Kiln & Tide email', kind: 'HTML email', builtWith: 'Klaviyo, VML, dark mode', label: 'Email', href: 'https://benringia.github.io/kiln-and-tide-email/' },
-  { name: 'One More Pack email', kind: 'HTML email', builtWith: 'Mailchimp, inline CSS', label: 'Email', href: 'https://benringia.github.io/one-more-pack-email/' },
-  { name: 'iLivFit Hub', kind: 'Client platform', builtWith: 'GoHighLevel, JavaScript, Claude Code', label: 'Site', href: 'https://ilivfit.com/ilf-platform-hub' },
-  { name: 'Fish', kind: 'AI tool', builtWith: 'Node.js, Express, Railway', label: 'App', href: 'https://workflow-automation-bot.vercel.app/' },
-  { name: 'Petfit', kind: 'Web app', builtWith: 'Vue 3, Supabase, Tailwind', label: 'App', href: 'https://virtual-pet-fitness.vercel.app/' },
-  { name: 'Foofash', kind: 'Shopify theme', builtWith: 'Liquid, Tailwind, Vite', label: 'Store', href: 'https://foofash-wtvxabrx.myshopify.com/' },
-  { name: 'Ben Dev Store', kind: 'Shopify theme', builtWith: 'Liquid, Tailwind, Alpine', label: 'Code', href: 'https://github.com/benringia/ben-store-shopify-v2' },
-  { name: 'Testemp', kind: 'Client store', builtWith: 'Siteglide, Liquid, Tailwind', label: 'Site', href: 'https://www.testemp.co.uk/' },
-  { name: 'Barlow Blinds', kind: 'Client site, quote engine', builtWith: 'Siteglide, Liquid, Tailwind', label: 'Site', href: 'https://www.barlowblinds.com/' },
-  { name: 'Byrom Audiology', kind: 'Client site, shop', builtWith: 'Siteglide, Liquid, Tailwind', label: 'Site', href: 'https://byrom-new-site.uk-siteglide.com/' },
-  { name: 'LDP Transport', kind: 'Client site', builtWith: 'Siteglide, Liquid, Tailwind', label: 'Site', href: 'https://www.transportldp.co.uk/' },
-  { name: 'Hortons Steam Fair', kind: 'Client site', builtWith: 'Siteglide, Liquid, Tailwind', label: 'Site', href: 'https://www.hortonssteamfair.co.uk/' },
-  { name: 'Bezza Wear', kind: 'Store', builtWith: 'Wix', label: 'Site', href: 'https://bezzawear.com/' },
-  { name: 'Flappy Plane', kind: 'Browser game', builtWith: 'Godot, GDScript, no AI', label: 'Play', href: 'https://benringia.github.io/FlappyPlane/' },
+  {
+    name: 'One More Pack landing page', kind: 'Motion page', builtWith: 'GSAP, ScrollTrigger, Flip',
+    label: 'Site', href: 'https://benringia.github.io/one-more-pack-landing/', hue: 'motion',
+    picture: { src: 'img/scenes/landing-desk.webp', width: 800, height: 505, small: 'img/scenes/landing-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'One More Pack', kind: 'Roblox game', builtWith: 'Luau, Rojo, Claude Code, Blender',
+    label: 'Play', href: 'https://www.roblox.com/games/75599593337434', hue: 'ai',
+    picture: { src: 'img/one-more-pack.webp', width: 1000, height: 562, small: 'img/one-more-pack-s.webp', smallWidth: 640 },
+  },
+  {
+    name: 'Kiln & Tide email', kind: 'HTML email', builtWith: 'Klaviyo, VML, dark mode',
+    label: 'Email', href: 'https://benringia.github.io/kiln-and-tide-email/', hue: 'email',
+    picture: { src: 'img/scenes/kiln-and-tide-desk.webp', width: 800, height: 505, small: 'img/scenes/kiln-and-tide-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'One More Pack email', kind: 'HTML email', builtWith: 'Mailchimp, inline CSS',
+    label: 'Email', href: 'https://benringia.github.io/one-more-pack-email/', hue: 'email',
+    picture: { src: 'img/scenes/one-more-pack-email-desk.webp', width: 800, height: 505, small: 'img/scenes/one-more-pack-email-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'iLivFit Hub', kind: 'Client platform', builtWith: 'GoHighLevel, JavaScript, Claude Code',
+    label: 'Site', href: 'https://ilivfit.com/ilf-platform-hub', hue: 'ai',
+    picture: { src: 'img/scenes/ilivfit-desk.webp', width: 800, height: 505, small: 'img/scenes/ilivfit-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Fish', kind: 'AI tool', builtWith: 'Node.js, Express, Railway',
+    label: 'App', href: 'https://workflow-automation-bot.vercel.app/', hue: 'ai',
+    picture: { src: 'img/scenes/fish-desk.webp', width: 800, height: 505, small: 'img/scenes/fish-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Petfit', kind: 'Web app', builtWith: 'Vue 3, Supabase, Tailwind',
+    label: 'App', href: 'https://virtual-pet-fitness.vercel.app/', hue: 'ai',
+    picture: { src: 'img/more/petfit.webp', width: 800, height: 500, small: 'img/more/petfit-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Foofash', kind: 'Shopify theme', builtWith: 'Liquid, Tailwind, Vite',
+    label: 'Store', href: 'https://foofash-wtvxabrx.myshopify.com/', hue: 'shopify',
+    picture: { src: 'img/scenes/foofash-desk.webp', width: 800, height: 505, small: 'img/scenes/foofash-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Ben Dev Store', kind: 'Shopify theme', builtWith: 'Liquid, Tailwind, Alpine',
+    label: 'Code', href: 'https://github.com/benringia/ben-store-shopify-v2', hue: 'shopify',
+    picture: { src: 'img/ben-dev-store.webp', width: 1200, height: 622, small: 'img/ben-dev-store-s.webp', smallWidth: 640 },
+  },
+  {
+    name: 'Testemp', kind: 'Client store', builtWith: 'Siteglide, Liquid, Tailwind',
+    label: 'Site', href: 'https://www.testemp.co.uk/', hue: 'shopify',
+    picture: { src: 'img/scenes/testemp-desk.webp', width: 800, height: 505, small: 'img/scenes/testemp-desk-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Barlow Blinds', kind: 'Client site, quote engine', builtWith: 'Siteglide, Liquid, Tailwind',
+    label: 'Site', href: 'https://www.barlowblinds.com/', hue: 'client',
+    picture: { src: 'img/more/barlow-blinds.webp', width: 800, height: 500, small: 'img/more/barlow-blinds-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Byrom Audiology', kind: 'Client site, shop', builtWith: 'Siteglide, Liquid, Tailwind',
+    label: 'Site', href: 'https://byrom-new-site.uk-siteglide.com/', hue: 'client',
+    picture: { src: 'img/more/byrom-audiology.webp', width: 800, height: 500, small: 'img/more/byrom-audiology-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'LDP Transport', kind: 'Client site', builtWith: 'Siteglide, Liquid, Tailwind',
+    label: 'Site', href: 'https://www.transportldp.co.uk/', hue: 'client',
+    picture: { src: 'img/more/ldp-transport.webp', width: 800, height: 500, small: 'img/more/ldp-transport-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Hortons Steam Fair', kind: 'Client site', builtWith: 'Siteglide, Liquid, Tailwind',
+    label: 'Site', href: 'https://www.hortonssteamfair.co.uk/', hue: 'client',
+    picture: { src: 'img/more/hortons-steam-fair.webp', width: 800, height: 500, small: 'img/more/hortons-steam-fair-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Bezza Wear', kind: 'Store', builtWith: 'Wix',
+    label: 'Site', href: 'https://bezzawear.com/', hue: 'client',
+    picture: { src: 'img/more/bezza-wear.webp', width: 800, height: 500, small: 'img/more/bezza-wear-400.webp', smallWidth: 400 },
+  },
+  {
+    name: 'Flappy Plane', kind: 'Browser game', builtWith: 'Godot, GDScript, no AI',
+    label: 'Play', href: 'https://benringia.github.io/FlappyPlane/', hue: 'ai',
+    picture: { src: 'img/more/flappy-plane.webp', width: 800, height: 500, small: 'img/more/flappy-plane-400.webp', smallWidth: 400 },
+  },
 ];
 
 export const EXPERIENCE = [

@@ -130,12 +130,11 @@ test("Ben's first rule, part 2: role pages show the other three areas and link t
   }
 });
 
-test('every page has How I work, the whole More work table, Experience and Contact', () => {
+test('every page has How I work, the whole More work list, Experience and Contact', () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
     for (const section of ['how', 'more', 'experience', 'contact']) assert.ok(page.includes(`<section id="${section}"`), `${id}: #${section}`);
-    const body = page.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
-    assert.equal(body.match(/<tr\b/g).length, data.MORE_WORK.length, `${id}: table rows`);
+    assert.equal(page.match(/<li class="work-row"/g).length, data.MORE_WORK.length, `${id}: list rows`);
     assert.equal(page.match(/<ol class="timeline"[^>]*>([\s\S]*?)<\/ol>/)[1].match(/<li\b/g).length, data.EXPERIENCE.length, `${id}: timeline`);
     assert.equal(page.match(/<dl class="hire-facts">([\s\S]*?)<\/dl>/)[1].match(/<dt\b/g).length, data.FACTS.length, `${id}: facts`);
   }
@@ -164,7 +163,8 @@ test('a scene reads as one picture: one label, its screens decorative; a flat pi
       assert.ok(attr(tag, 'aria-label'), `${id}: scene label`);
     }
     // The hero cards' pictures are decorative too: each card's link text names its project (tested below).
-    const body = page.replace(/<div class="hero-cards">[\s\S]*?<\/div>/, '');
+    // So are the More work rows' (tested in night.test.mjs).
+    const body = page.replace(/<div class="hero-cards">[\s\S]*?<\/div>/, '').replace(/<ul class="work-list">[\s\S]*?<\/ul>/, '');
     for (const [tag] of body.matchAll(/<img\b[^>]*>/g)) {
       assert.equal(attr(tag, 'alt') === '', /img\/(scenes|how)\//.test(attr(tag, 'src')), `${id}: ${attr(tag, 'src')} alt`);
       assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: ${attr(tag, 'src')} size`);
@@ -677,21 +677,15 @@ ${selector} {`);
 
 test('the wordmark, the nav, the More than, More work and footer links are at least 48 px to tap', () => {
   const css = read('css/site.css');
-  for (const selector of ['.wordmark', '.other a', '.index a', '.site-footer a', '.site-nav a']) {
+  for (const selector of ['.wordmark', '.other a', '.row-name', '.site-footer a', '.site-nav a']) {
     const block = cssBlock(css, selector);
     assert.ok(/min-height\s*:\s*48px/.test(block), `${selector} has min-height: 48px`);
-    if (['.index a', '.site-footer a', '.site-nav a'].includes(selector)) assert.ok(/min-width\s*:\s*48px/.test(block), `${selector} has min-width: 48px`);
+    if (['.row-name', '.site-footer a', '.site-nav a'].includes(selector)) assert.ok(/min-width\s*:\s*48px/.test(block), `${selector} has min-width: 48px`);
   }
 });
 
 test('.button never wraps its words', () => {
   assert.ok(/white-space\s*:\s*nowrap/.test(cssBlock(read('css/site.css'), '.button')), '.button has nowrap');
-});
-
-test('the More work column headers are hidden visually, never with display: none', () => {
-  const css = read('css/site.css');
-  assert.ok(!/\.index thead\s*\{[^}]*display\s*:\s*none/.test(css), 'thead is not display: none');
-  assert.ok(/\.index thead\s*\{[^}]*clip-path/.test(css), 'thead is visually hidden');
 });
 
 test('no page has the old intro line over Work', () => {
@@ -731,8 +725,8 @@ test('How I work folds the review story behind What the review caught', () => {
   }
 });
 
-test('the More work caption is for screen readers only', () => {
-  for (const { id } of PAGES) assert.match(pageHtml(id), /<caption class="visually-hidden">/, id);
+test('the More work note is for screen readers only', () => {
+  for (const { id } of PAGES) assert.match(pageHtml(id), /<h2 id="more-title">More work<\/h2>\s*<p class="visually-hidden">/, id);
 });
 
 test('the hero says Ben is available, then the headline and one plain lede, the same on every page', () => {
@@ -780,10 +774,10 @@ test("the start page's description does not claim hand testing", () => {
   assert.ok(!role('all').description.includes('tested by hand'));
 });
 
-test('the More work table has no colour dot on its kinds', () => {
+test('each More work kind has its colour dot', () => {
   const css = read('css/site.css');
-  assert.ok(!css.includes('.index .tag::before'), 'no .index .tag::before');
-  for (const { id } of PAGES) assert.ok(!pageHtml(id).includes(`class="tag" data-hue`), `${id}: tag with a hue`);
+  assert.match(css, /\.row-kind::before \{[^}]*background: var\(--hue\)/);
+  assert.ok(!css.includes('.index'), 'no .index rules left');
 });
 
 test('the facts lists use plain bullets, not coloured squares', () => {

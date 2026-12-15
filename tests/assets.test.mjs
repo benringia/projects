@@ -167,3 +167,15 @@ test('the tablet picture is 540 x 420 and at most 30 KB', () => {
   assert.deepEqual(pictureSize('img/how/foofash-tablet.webp'), { width: 540, height: 420 });
   assert.ok(sizeOf('img/how/foofash-tablet.webp') <= 30 * 1024);
 });
+
+test('img/more holds an 800 x 500 and a 400 x 250 WebP for each of the seven, at most 40 KB and 14 KB', () => {
+  const slugs = ['petfit', 'barlow-blinds', 'byrom-audiology', 'ldp-transport', 'hortons-steam-fair', 'bezza-wear', 'flappy-plane'];
+  assert.deepEqual(listDir('img/more', '.webp').sort(), slugs.flatMap((slug) => [`${slug}-400.webp`, `${slug}.webp`]).sort());
+  for (const slug of slugs) {
+    for (const [file, width, height, kb] of [[`${slug}.webp`, 800, 500, 40], [`${slug}-400.webp`, 400, 250, 14]]) {
+      const path = `img/more/${file}`;
+      assert.deepEqual(webpSize(readFileSync(join(ROOT, path))), { width, height }, path);
+      assert.ok(sizeOf(path) <= kb * 1024, `${path} is at most ${kb} KB`);
+    }
+  }
+});

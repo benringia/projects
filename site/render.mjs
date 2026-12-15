@@ -292,18 +292,21 @@ const renderHow = (id, { HOW }) => html`<section id="how" class="section how" ar
       </div>
     </section>`;
 
-const renderRow = (row) => html`<tr><td>${row.name}</td><td><span class="tag">${row.kind}</span></td><td>${row.builtWith}</td><td><a href="${safeUrl(row.href)}">${row.label}</a></td></tr>`;
+const renderRow = (id, row) => {
+  const { picture } = row;
+  const pic = picture
+    ? html`<span class="row-pic"><img src="${fileUrl(id, picture.small)}" srcset="${fileUrl(id, picture.small)} ${picture.smallWidth}w, ${fileUrl(id, picture.src)} ${picture.width}w" sizes="(max-width: 900px) 60px, 340px" width="${picture.width}" height="${picture.height}" alt="" loading="lazy"></span>`
+    : html`<span class="row-pic row-tile" aria-hidden="true">${row.name}</span>`;
+  return html`<li class="work-row" data-hue="${row.hue}">${pic}<a class="row-name" href="${safeUrl(row.href)}">${row.name}</a><span class="row-kind">${row.kind}</span><span class="row-stack">${row.builtWith}</span><span class="row-open">${row.label}</span></li>`;
+};
 
-const renderMoreWork = ({ MORE_WORK, SITE }) => html`<section id="more" class="section" aria-labelledby="more-title">
+const renderMoreWork = (id, { MORE_WORK, SITE }) => html`<section id="more" class="section" aria-labelledby="more-title">
       <div class="wrap">
         <h2 id="more-title">More work</h2>
-        <table class="index">
-          <caption class="visually-hidden">Client sites, apps and games, newest first.</caption>
-          <thead><tr><th scope="col">Project</th><th scope="col">Kind</th><th scope="col">Built with</th><th scope="col">Open</th></tr></thead>
-          <tbody>
-            ${lines(MORE_WORK.map(renderRow), '            ')}
-          </tbody>
-        </table>
+        <p class="visually-hidden">Client sites, apps and games, newest first.</p>
+        <ul class="work-list">
+          ${lines(MORE_WORK.map((row) => renderRow(id, row)), '          ')}
+        </ul>
         <p class="older">Older practice projects (JavaScript exercises and small games) are on <a href="${safeUrl(SITE.github)}">GitHub</a>.</p>
       </div>
     </section>`;
@@ -343,7 +346,7 @@ const renderBody = (id, data) => html`${renderHero(id, data)}
 
     ${renderHow(id, data)}
 
-    ${renderMoreWork(data)}
+    ${renderMoreWork(id, data)}
 
     ${renderExperience(data)}
 

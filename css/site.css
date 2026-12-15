@@ -285,6 +285,7 @@ h1 span { display: block; }
 [data-hue="shopify"] { --hue: var(--shopify); }
 [data-hue="email"] { --hue: var(--email); }
 [data-hue="ai"] { --hue: var(--ai); }
+[data-hue="client"] { --hue: var(--gold); }
 
 /* Featured work */
 .work { padding: clamp(48px, 6vw, 80px) 0 40px; }
@@ -468,12 +469,39 @@ p { text-wrap: pretty; }
 .section { position: relative; isolation: isolate; padding: clamp(56px, 8vw, 104px) 0; }
 .section h2 { margin: 0 0 calc(36px - .14em); padding-bottom: .14em; font: 700 clamp(2.6rem, 5.6vw, 4.6rem)/1 var(--display); letter-spacing: -0.035em; }
 
-.index { width: 100%; border-collapse: collapse; }
-.index th { text-align: left; font-size: .95rem; color: var(--ink-2); padding: 0 12px 10px 0; border-bottom: 2px solid var(--ink); }
-.index td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.index td:first-child { font-weight: 700; }
-.index .tag { white-space: nowrap; }
-.index a { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; font-weight: 700; }
+.work-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.work-row {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 16rem) 4.5rem; align-items: center; gap: 24px;
+  min-height: 92px; padding: 10px 12px; border-bottom: 1px solid var(--line);
+}
+/* The row's light, shown when it is pointed at or focused. The name slides by margin, not translate: a transformed link would
+   become the containing block of its ::after, which must cover the whole row */
+.work-row::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--hue) 16%, transparent), transparent 70%);
+}
+.row-pic { display: none; }
+.row-name {
+  display: flex; align-items: center; min-height: 48px; min-width: 48px; color: var(--ink);
+  font: 700 clamp(1.6rem, 3.2vw, 2.6rem)/1.05 var(--display); letter-spacing: -0.035em; text-decoration: none;
+}
+.row-name::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.row-name:focus-visible { outline: 0; }
+.row-name:focus-visible::after { outline: 3px solid #fff; outline-offset: -3px; }
+.row-kind { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink-2); }
+.row-kind::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); }
+.row-stack { font-size: .95rem; color: var(--ink-2); }
+.row-open {
+  justify-self: end; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); font-size: .95rem; font-weight: 700; color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-row:is(:hover, :focus-within)::before { opacity: 1; }
+  .work-row:is(:hover, :focus-within) .row-name { margin-left: 16px; color: color-mix(in oklab, var(--hue) 45%, var(--ink)); }
+  .work-row:is(:hover, :focus-within) .row-open { background: color-mix(in oklab, var(--hue) 75%, #fff); border-color: transparent; color: var(--on-light); }
+  .work-list:has(.work-row:hover) .work-row:not(:hover) .row-name { color: var(--dim-large); }
+  .work-list:has(.work-row:hover) .work-row:not(:hover) :is(.row-kind, .row-stack, .row-open) { color: var(--dim-small); }
+}
 .older { margin: 18px 0 0; color: var(--ink-2); }
 
 /* A lit line down the years, today's dot glowing */
@@ -518,6 +546,11 @@ p { text-wrap: pretty; }
 
 /* The headline rises in when a page change brings a new one */
 @media (prefers-reduced-motion: no-preference) {
+  /* The More work rows ease their light, their name's slide and their colours */
+  .work-row::before { transition: opacity .35s; }
+  .row-name { transition: margin-left .5s var(--ease), color .3s; }
+  .row-kind, .row-stack { transition: color .3s; }
+  .row-open { transition: background-color .3s, border-color .3s, color .3s; }
   @view-transition { navigation: auto; }
   ::view-transition-old(headline) { animation: .22s ease-in both rise-out; }
   ::view-transition-new(headline) { animation: .32s cubic-bezier(.2, .9, .3, 1.2) both rise-in; }
@@ -623,10 +656,15 @@ p { text-wrap: pretty; }
   .hero-facts { grid-template-columns: 1fr 1fr; }
   .hero-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
   .work { padding-top: 20px; }
-    .index thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .index tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .index td { border: 0; padding: 2px 0; }
-  .index td:nth-child(3) { grid-column: 1 / -1; color: var(--ink-2); }
+  .work-row { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 2px 14px; min-height: 84px; padding: 12px 0; }
+  .row-pic { display: block; grid-row: 1 / span 3; align-self: center; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: color-mix(in oklab, var(--hue) 25%, var(--surface)); }
+  .row-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .row-tile { display: grid; place-items: center; padding: 3px; text-align: center; font: 700 .55rem/1.1 var(--display); color: var(--ink); }
+  .row-name, .row-kind, .row-stack { grid-column: 2; }
+  .row-name { font-size: 1.3rem; }
+  .row-kind { font-size: .9rem; }
+  .row-stack { font-size: .85rem; }
+  .row-open { grid-column: 3; grid-row: 1 / span 3; }
   .timeline li { grid-template-columns: 1fr; gap: 4px; }
 }
 /* A stage as wide as the screen: bigger back cards leave no empty corner, a flatter area keeps the whole stage on a

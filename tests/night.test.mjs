@@ -2,7 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, pageHtml, read, textOf } from './helpers.mjs';
+import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, pageHtml, read, textOf, webpSize } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildSite } from '../site/render.mjs';
 import * as data from '../site/data.mjs';
 import { belowNow, isPill } from '../js/page-rules.js';
 import {
@@ -385,4 +388,121 @@ test('the story dims by colour only, to the contrast tokens', () => {
 
 test('below.js loads how.js', () => {
   assert.match(read('js/below.js'), /await Promise\.all\(\[[^\]]*import\('\.\/how\.js'\)[^\]]*\]\);/);
+});
+
+const moreOf = (id) => pageHtml(id).match(/<section id="more"[\s\S]*?<\/section>/)[0];
+const rowsOf = (id) => [...moreOf(id).matchAll(/<li class="work-row"[^>]*>[\s\S]*?<\/li>/g)].map(([row]) => row);
+const KIND_HUES = {
+  'One More Pack landing page': 'motion',
+  'One More Pack': 'ai',
+  'Kiln & Tide email': 'email',
+  'One More Pack email': 'email',
+  'iLivFit Hub': 'ai',
+  Fish: 'ai',
+  Petfit: 'ai',
+  Foofash: 'shopify',
+  'Ben Dev Store': 'shopify',
+  Testemp: 'shopify',
+  'Barlow Blinds': 'client',
+  'Byrom Audiology': 'client',
+  'LDP Transport': 'client',
+  'Hortons Steam Fair': 'client',
+  'Bezza Wear': 'client',
+  'Flappy Plane': 'ai',
+};
+
+test('More work is one list: a row per project in order, each one link to its old target', () => {
+  for (const { id } of PAGES) {
+    const section = moreOf(id);
+    assert.ok(!section.includes('<table'), `${id}: no table left`);
+    assert.match(section, /<ul class="work-list">/, id);
+    assert.match(section, /<p class="visually-hidden">Client sites, apps and games, newest first\.<\/p>/, id);
+    const rows = rowsOf(id);
+    assert.equal(rows.length, data.MORE_WORK.length, `${id}: rows`);
+    rows.forEach((row, i) => {
+      const want = data.MORE_WORK[i];
+      const link = row.match(/<a class="row-name"[^>]*>([\s\S]*?)<\/a>/);
+      assert.ok(link, `${id}: row ${i} has its link`);
+      assert.equal(attr(link[0], 'href'), want.href, `${id}: ${want.name} href`);
+      assert.equal(textOf(link[1]), want.name, `${id}: name ${i}`);
+      assert.equal(textOf(row.match(/<span class="row-open">([\s\S]*?)<\/span>/)[1]), want.label, `${id}: ${want.name} open word`);
+      assert.equal(textOf(row.match(/<span class="row-kind">([\s\S]*?)<\/span>/)[1]), want.kind, `${id}: ${want.name} kind`);
+      assert.equal(textOf(row.match(/<span class="row-stack">([\s\S]*?)<\/span>/)[1]), want.builtWith, `${id}: ${want.name} stack`);
+    });
+    assert.ok(section.includes('<p class="older">'), `${id}: the older line stays`);
+  }
+});
+
+test('each More work row has its kind\'s colour', () => {
+  assert.deepEqual(data.MORE_WORK.map((row) => row.name), Object.keys(KIND_HUES));
+  for (const { id } of PAGES) {
+    rowsOf(id).forEach((row, i) => assert.equal(attr(row.match(/<li\b[^>]*>/)[0], 'data-hue'), KIND_HUES[data.MORE_WORK[i].name], `${id}: ${data.MORE_WORK[i].name}`));
+  }
+  assert.match(read('css/site.css'), /\[data-hue="client"\] \{ --hue: var\(--gold\); \}/);
+});
+
+test('row pictures are lazy, decorative and sized to their files', () => {
+  for (const { id } of PAGES) {
+    rowsOf(id).forEach((row, i) => {
+      const { name, picture } = data.MORE_WORK[i];
+      assert.match(row, /<span class="row-pic"><img\b/, `${id}: ${name} has a picture`);
+      const tag = row.match(/<img\b[^>]*>/)[0];
+      assert.equal(attr(tag, 'alt'), '', `${id}: ${name} alt`);
+      assert.equal(attr(tag, 'loading'), 'lazy', `${id}: ${name} lazy`);
+      assert.equal(attr(tag, 'src').replaceAll('../', ''), picture.small, `${id}: ${name} src is the small copy`);
+      assert.equal(attr(tag, 'srcset').replaceAll('../', ''), `${picture.small} ${picture.smallWidth}w, ${picture.src} ${picture.width}w`, `${id}: ${name} srcset`);
+      assert.equal(attr(tag, 'sizes'), '(max-width: 900px) 60px, 340px', `${id}: ${name} sizes`);
+      assert.equal(attr(tag, 'width'), String(picture.width), `${id}: ${name} width`);
+      assert.equal(attr(tag, 'height'), String(picture.height), `${id}: ${name} height`);
+    });
+  }
+  for (const { name, picture } of data.MORE_WORK) {
+    assert.deepEqual(webpSize(readFileSync(join(ROOT, picture.src))), { width: picture.width, height: picture.height }, `${name}: ${picture.src}`);
+    assert.equal(webpSize(readFileSync(join(ROOT, picture.small))).width, picture.smallWidth, `${name}: ${picture.small}`);
+  }
+});
+
+test('a row without a picture shows its name on a tile hidden from screen readers', () => {
+  const files = buildSite({ ...data, MORE_WORK: [{ ...data.MORE_WORK[0], picture: undefined }] });
+  const page = files.get('index.html');
+  const row = page.match(/<li class="work-row"[\s\S]*?<\/li>/)[0];
+  assert.match(row, /<span class="row-pic row-tile" aria-hidden="true">/);
+  assert.ok(!row.includes('<img'), 'no image');
+  assert.ok(row.match(/row-tile[^>]*>([\s\S]*?)<\/span>/)[1].includes(data.MORE_WORK[0].name));
+});
+
+// The pointed-at name: --hue mixed with --ink at the share the hover rule names; the open pill: --hue at 75% over white.
+const hueHex = (css, hue) => (hue === 'client' ? token(css, 'gold') : token(css, hue));
+test('the pointed-at row and the dimmed rows keep their contrast', () => {
+  const css = read('css/site.css');
+  const ink = token(css, 'ink');
+  const onLight = token(css, 'on-light');
+  const name = css.match(/\.work-row:is\(:hover, :focus-within\) \.row-name \{[^}]*color: color-mix\(in oklab, var\(--hue\) (\d+)%, var\(--ink\)\)/);
+  assert.ok(name, 'the pointed-at name mixes --hue toward --ink');
+  assert.match(css, /\.work-row:is\(:hover, :focus-within\) \.row-open \{[^}]*background: color-mix\(in oklab, var\(--hue\) 75%, #fff\)[^}]*color: var\(--on-light\)/);
+  for (const hue of ['motion', 'shopify', 'email', 'ai', 'client']) {
+    const color = mixOklab(hueHex(css, hue), ink, Number(name[1]) / 100);
+    for (const bg of LIT) assert.ok(contrast(color, hexToRgb(bg)) >= 3, `${hue} name ${toHex(color)} on ${bg}`);
+    const pill = mixOklab(hueHex(css, hue), '#ffffff', 0.75);
+    assert.ok(contrast(hexToRgb(onLight), pill) >= 4.5, `${hue} open pill`);
+  }
+  const dim = css.match(/\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\) \.row-name \{[^}]*color: var\(--dim-large\)/);
+  assert.ok(dim, 'dimmed names use --dim-large');
+  assert.match(css, /\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\) :is\(\.row-kind[^{]*\{[^}]*color: var\(--dim-small\)/);
+});
+
+test('a focused row lights like a pointed-at one, and nothing slides for reduced motion', () => {
+  const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const [start, end] = blocksOf(css, '@media (hover: hover) and (pointer: fine)').find(([from, to]) => css.slice(from, to).includes('.work-row'));
+  let lit = 0;
+  for (const [, selector] of css.slice(css.indexOf('{', start) + 1, end).matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+    if (!/\.work-row/.test(selector) || !/:hover/.test(selector) || /:has\(/.test(selector)) continue;
+    lit++;
+    assert.ok(selector.includes(':focus-within'), selector.trim());
+  }
+  assert.ok(lit >= 3, 'the name, the light and the pill light up');
+  const calm = blocksOf(css, '@media (prefers-reduced-motion: no-preference)');
+  for (const { index } of css.matchAll(/\.(row-name|row-open|row-kind|row-stack|work-row)[^{}]*\{[^{}]*transition\s*:/g)) {
+    assert.ok(calm.some(([from, to]) => index > from && index < to), `the row transition at ${index} waits for motion to be allowed`);
+  }
 });
