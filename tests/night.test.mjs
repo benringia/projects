@@ -613,3 +613,80 @@ test('below.js loads stage.js and ambient.js', () => {
   assert.match(below, /import\('\.\/stage\.js'\)/);
   assert.match(below, /import\('\.\/ambient\.js'\)/);
 });
+
+// Task 11: the scroll motion. Every scroll-driven animation lives in one block at the end of css/site.css.
+const SCROLL_KEYFRAMES = ['settle', 'drift', 'rise', 'wipe', 'fan', 'draw', 'light-up', 'hero-leave', 'fill', 'lights-up'];
+const motionHead = '@media (prefers-reduced-motion: no-preference) {\n  @supports (animation-timeline: view())';
+const scrollBlock = () => atRule(read('css/site.css'), motionHead);
+const outsideScrollBlock = () => {
+  const css = read('css/site.css');
+  const start = css.indexOf(motionHead);
+  return css.slice(0, start) + css.slice(start + scrollBlock().length);
+};
+
+test('every scroll-driven animation is inside the motion block', () => {
+  const block = scrollBlock();
+  for (const file of ['css/site.css', 'css/enhance.css']) {
+    const css = read(file);
+    const total = [...css.matchAll(/animation-timeline:/g)].length;
+    const inside = file === 'css/site.css' ? [...block.matchAll(/animation-timeline:/g)].length : 0;
+    assert.equal(inside, total, `${file}: every animation-timeline sits in the block`);
+  }
+  assert.ok([...block.matchAll(/animation-timeline:/g)].length >= 10);
+});
+
+test('outside the motion block nothing hides content', () => {
+  const rest = outsideScrollBlock();
+  for (const name of SCROLL_KEYFRAMES) {
+    const used = [...rest.matchAll(new RegExp(`animation:[^;{}]*(?<![\\w-])${name}(?![\\w-])`, 'g'))];
+    assert.equal(used.length, 0, `${name} is used only inside the block`);
+  }
+  const hiders = /(^|\n)([^{}\n]*(\.spread|\.other|\.work-row|\.timeline li|\.step|\.section h2|\.more-than h2|\.contact \.wrap|\.older|\.hero-grid)[^{}\n]*)\{([^}]*)\}/g;
+  for (const [, , selector, , body] of rest.matchAll(hiders)) {
+    if (selector.includes('::')) continue; // a light or a dot drawn by the element, not the element
+    assert.doesNotMatch(body, /opacity:\s*0\s*[;}]|clip-path/, `${selector.trim()} stays visible`);
+  }
+});
+
+test("the scroll motion's numbers are the design's", () => {
+  const css = read('css/site.css');
+  const has = (text) => assert.ok(css.includes(text), text);
+  has('@keyframes settle { from { opacity: 0; translate: 0 70px; scale: .93; rotate: x 16deg; } }');
+  has('@keyframes drift { from { translate: 0 26px; } to { translate: 0 -26px; } }');
+  has('@keyframes rise { from { opacity: 0; translate: 0 36px; } }');
+  has('@keyframes wipe { from { clip-path: inset(0 0 100% 0); translate: 0 .5em; } to { clip-path: inset(0); } }');
+  has('@keyframes fan { from { opacity: 0; translate: 0 90px; rotate: var(--fan); scale: .94; } }');
+  has('@keyframes hero-leave { to { opacity: .1; translate: 0 90px; scale: .95; filter: blur(4px); } }');
+  has('@keyframes draw { from { scale: 1 0; } to { scale: 1 1; } }');
+  has('@keyframes lights-up { from { --glow: 0; } to { --glow: 1; } }');
+  const block = scrollBlock();
+  assert.match(block, /\.hero-grid, \.hero-facts \{[^}]*hero-leave[^}]*exit 0% exit 90%/);
+  assert.match(block, /\.spread > figure \{[^}]*settle[^}]*entry 0% cover 38%/);
+  assert.match(block, /\.spread :is\(\.scene, \.flat\) \{[^}]*drift[^}]*cover;/);
+  assert.match(block, /\.section h2, \.more-than h2 \{[^}]*wipe[^}]*cover 32%/);
+  assert.match(block, /--fan: -5deg/);
+  assert.match(block, /--fan: 0deg/);
+  assert.match(block, /--fan: 5deg/);
+  assert.match(block, /\.contact \{[^}]*lights-up/);
+  assert.match(block, /\.timeline::before \{[^}]*draw/);
+  assert.match(block, /\.timeline li::before \{[^}]*light-up/);
+  assert.doesNotMatch(block, /\.hero \{[^}]*animation/, 'the hero itself never animates');
+});
+
+test("the header's reading line fills with the page's scroll, only in the pill", () => {
+  const css = read('css/site.css');
+  const line = cssBlock(css, '.site-header .wrap::after');
+  assert.match(line, /height: 2px/);
+  assert.match(line, /background: var\(--gold\)/);
+  assert.match(line, /scale: 0 1/);
+  assert.match(line, /opacity: 0/);
+  assert.match(cssBlock(css, '.site-header.is-pill .wrap::after'), /opacity: 1/);
+  assert.match(scrollBlock(), /\.site-header \.wrap::after \{[^}]*fill linear both; animation-timeline: scroll\(root\)/);
+});
+
+test('Read more grows over 0.45 s only where the browser can animate to auto and the reader allows motion', () => {
+  const block = atRule(read('css/site.css'), '@media (prefers-reduced-motion: no-preference) {\n  @supports (interpolate-size: allow-keywords) and selector(::details-content)');
+  assert.match(block, /:root \{ interpolate-size: allow-keywords; \}/);
+  assert.match(block, /\.more::details-content \{[^}]*block-size: 0; overflow: clip; transition: block-size \.45s var\(--ease\), content-visibility \.45s allow-discrete;/);
+  assert.match(block, /\.more\[open\]::details-content \{ block-size: auto; \}/);
+});
