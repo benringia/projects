@@ -8,14 +8,14 @@
 }
 
 :root {
-  --paper: #f3f1f9;
-  --ink: #1b1530;
-  --ink-2: #4b4565;
-  --line: #dad5ea;
+  --paper: #f3f3f1;
+  --ink: #19181c;
+  --ink-2: #4c4a52;
+  --line: #dcdad5;
   --motion: #e2572b;
   --shopify: #17885a;
   --email: #2b67d1;
-  --ai: #7647d6;
+  --ai: #d23f7a;
   --display: "Instrument Sans", system-ui, sans-serif;
   --body: "Instrument Sans", system-ui, sans-serif;
 }

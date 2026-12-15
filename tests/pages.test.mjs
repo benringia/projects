@@ -9,7 +9,7 @@ import { safeUrl } from '../site/html.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { PAGES, ROOT, attr, firstScreenBytes, localRefs, pageHtml, pageUrls, pngSize, read, scriptBytes, textOf } from './helpers.mjs';
+import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, firstScreenBytes, localRefs, pageHtml, pageUrls, pngSize, read, scriptBytes, textOf } from './helpers.mjs';
 import { REST_MS } from '../js/live-rules.js';
 
 const role = (id) => data.ROLES.find((entry) => entry.id === id);
@@ -706,4 +706,31 @@ test('the More than links balance their lines', () => {
   const css = read('css/site.css');
   const start = css.indexOf('\n.other a {');
   assert.ok(css.slice(start, css.indexOf('}', start)).includes('text-wrap: balance'));
+});
+
+const OLD_PURPLE = ['#f3f1f9', '#1b1530', '#4b4565', '#dad5ea', '#7647d6', '#160f2b', '#d9d4ea', '#bdb6d6', '#3a3352',
+  'rgba(118, 71, 214', 'rgba(27, 21, 48', 'rgba(22, 15, 43', '234 228 250', '238 230 252', '236 231 252',
+  '40 30 80', '60 40 90', '44 36 84'];
+test('no purple is left: none of the old purple values in the stylesheets or the resume page', () => {
+  for (const path of ['css/site.css', 'css/og.css', 'resume/index.html']) {
+    const text = read(path).toLowerCase();
+    for (const value of OLD_PURPLE) assert.ok(!text.includes(value), `${path}: ${value}`);
+  }
+});
+
+test('every text colour made from a hue reads at 4.5:1 on the paper and on white', () => {
+  const css = read('css/site.css');
+  const token = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+  const [paper, ink, ink2] = ['paper', 'ink', 'ink-2'].map(token);
+  for (const value of [paper, ink, ink2]) assert.ok(value, 'a token is missing from :root');
+  const summary = css.slice(css.indexOf('.more > summary {'), css.indexOf('}', css.indexOf('.more > summary {')));
+  assert.ok(summary.includes('color: color-mix(in oklab, var(--hue, var(--ink)) 70%, var(--ink))'));
+  const ratio = (a, b) => contrast(a, hexToRgb(b));
+  for (const hue of ['motion', 'shopify', 'email', 'ai']) {
+    const text = mixOklab(token(hue), ink, 0.7);
+    assert.ok(ratio(text, paper) >= 4.5, `${hue} on the paper`);
+    assert.ok(ratio(text, '#ffffff') >= 4.5, `${hue} on white`);
+  }
+  assert.ok(ratio(hexToRgb(ink2), paper) >= 4.5, 'ink-2 on the paper');
+  for (const light of ['#d6d4cf', '#b3b0aa']) assert.ok(ratio(hexToRgb(light), ink) >= 4.5, `${light} on the ink`);
 });

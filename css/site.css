@@ -8,16 +8,16 @@
 }
 
 :root {
-  --paper: #f3f1f9;
+  --paper: #f3f3f1;
   --surface: #ffffff;
-  --ink: #1b1530;
-  --ink-2: #4b4565;
-  --line: #dad5ea;
+  --ink: #19181c;
+  --ink-2: #4c4a52;
+  --line: #dcdad5;
   --gold: #f2c14e;
   --motion: #e2572b;
   --shopify: #17885a;
   --email: #2b67d1;
-  --ai: #7647d6;
+  --ai: #d23f7a;
   --display: "Instrument Sans", system-ui, sans-serif;
   --body: "Instrument Sans", system-ui, sans-serif;
   --page: min(1200px, 100% - 2 * clamp(20px, 4vw, 48px));
@@ -65,7 +65,7 @@ a { color: inherit; }
 }
 .button .icon { width: 18px; height: 18px; flex: none; }
 .button:active { translate: 0 1px; }
-.button--primary { background: var(--gold); border-color: transparent; box-shadow: inset 0 -3px 0 rgba(27, 21, 48, .12); }
+.button--primary { background: var(--gold); border-color: transparent; box-shadow: inset 0 -3px 0 rgba(19, 19, 22, .12); }
 /* Pointed at: a light button takes its project's colour, a gold one lights up */
 .button:hover {
   border-color: var(--hue, var(--ink)); background: color-mix(in oklab, var(--hue, var(--ink)) 6%, var(--surface));
@@ -73,7 +73,7 @@ a { color: inherit; }
 }
 .button--primary:hover {
   border-color: transparent; background: #f7cf6d;
-  box-shadow: inset 0 -3px 0 rgba(27, 21, 48, .12), 0 14px 30px -12px rgba(214, 160, 40, .95);
+  box-shadow: inset 0 -3px 0 rgba(19, 19, 22, .12), 0 14px 30px -12px rgba(214, 160, 40, .95);
 }
 .button:hover .icon { translate: 3px 0; }
 
@@ -82,9 +82,9 @@ a { color: inherit; }
   display: flex; flex-direction: column;
   padding: clamp(32px, 4vw, 52px) 0 clamp(20px, 2.5vw, 28px);
   background:
-    radial-gradient(60% 70% at 85% 30%, rgba(118, 71, 214, .45), transparent 70%),
-    radial-gradient(45% 50% at 70% 95%, rgba(226, 87, 43, .28), transparent 70%),
-    #160f2b;
+    radial-gradient(60% 70% at 85% 30%, rgba(242, 193, 78, .15), transparent 70%),
+    radial-gradient(45% 50% at 70% 95%, rgba(226, 87, 43, .2), transparent 70%),
+    #131316;
   color: #fff;
 }
 .hero-grid {
@@ -134,7 +134,7 @@ h1 span { display: block; }
 .hero-tag {
   position: absolute; left: 14px; bottom: 14px; z-index: 1;
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
-  background: rgba(22, 15, 43, .85); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  background: rgba(19, 19, 22, .85); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
   color: rgba(255, 255, 255, .8); font: 500 .92rem/1 var(--body); white-space: nowrap;
   opacity: 0; transform: translateY(10px);
 }
@@ -196,12 +196,12 @@ h1 span { display: block; }
 }
 /* Scenes: a computer and a phone drawn in HTML, so their screens can move. Sizes are in cqw of the scene, which is
    1200 units wide (1cqw = 12 units). Each project has its own backdrop and shadow colours, as r g b. */
-.scene[data-project="landing"] { --from: 234 228 250; --to: 250 236 222; --shade: 40 30 80; }
+.scene[data-project="landing"] { --from: 252 232 222; --to: 250 240 222; --shade: 70 46 40; }
 .scene[data-project="kiln"] { --from: 240 232 220; --to: 226 234 236; --shade: 70 56 40; }
-.scene[data-project="ompEmail"] { --from: 238 230 252; --to: 252 236 220; --shade: 60 40 90; }
+.scene[data-project="ompEmail"] { --from: 228 236 244; --to: 252 236 220; --shade: 40 50 70; }
 .scene[data-project="foofash"] { --from: 222 240 232; --to: 250 230 212; --shade: 38 70 56; }
 .scene[data-project="testemp"] { --from: 226 234 246; --to: 246 232 232; --shade: 40 50 80; }
-.scene[data-project="fish"] { --from: 236 231 252; --to: 222 233 250; --shade: 44 36 84; }
+.scene[data-project="fish"] { --from: 250 228 236; --to: 236 236 240; --shade: 70 40 56; }
 .scene[data-project="ilivfit"] { --from: 250 239 212; --to: 224 236 244; --shade: 40 44 60; }
 .scene {
   position: relative; aspect-ratio: 1200 / 675; container-type: inline-size; border-radius: 10px;
@@ -330,17 +330,17 @@ p { text-wrap: pretty; }
 .contact { background: var(--ink); color: #fff; border-top: 0; }
 .contact .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
 .contact h2 { color: #fff; }
-.contact p { color: #d9d4ea; max-width: 52ch; }
+.contact p { color: #d6d4cf; max-width: 52ch; }
 .hero .button:not(.button--primary), .contact .button:not(.button--primary) { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); color: #fff; }
 .hero .button:not(.button--primary):hover, .contact .button:not(.button--primary):hover { border-color: #fff; background: rgba(255, 255, 255, .12); box-shadow: none; }
-.hire-facts { display: grid; gap: 12px; margin: 0; padding: 24px 28px; border: 1px solid #3a3352; border-radius: 20px; background: rgba(255, 255, 255, .04); }
+.hire-facts { display: grid; gap: 12px; margin: 0; padding: 24px 28px; border: 1px solid #34332f; border-radius: 20px; background: rgba(255, 255, 255, .04); }
 .hire-facts div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 16px; }
-.hire-facts dt { color: #bdb6d6; }
+.hire-facts dt { color: #b3b0aa; }
 .hire-facts dd { margin: 0; color: #fff; font-weight: 700; }
 
-.site-footer { padding: 28px 0 40px; background: var(--ink); color: #bdb6d6; font-size: .95rem; }
+.site-footer { padding: 28px 0 40px; background: var(--ink); color: #b3b0aa; font-size: .95rem; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; }
-.site-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; border-top: 1px solid #3a3352; padding-top: 24px; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; border-top: 1px solid #34332f; padding-top: 24px; }
 
 /* The headline rises in when a page change brings a new one */
 @media (prefers-reduced-motion: no-preference) {
