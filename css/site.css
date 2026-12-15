@@ -177,9 +177,13 @@ h1 span { display: block; }
 .hero .lens-options { overflow-x: auto; scrollbar-width: none; }
 .hero .lens-options::-webkit-scrollbar { display: none; }
 @container (max-width: 490px) {
-  .hero .lens-options { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .hero .lens-options {
+    padding-inline: 18px; scroll-padding-inline: 18px;
+    mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  }
 }
 .lens a:focus-visible, .hero-now a:focus-visible { outline-offset: -3px; }
+.lens a[aria-current="page"]:focus-visible { outline-color: var(--ink); }
 .lens-options li { flex: 1 0 auto; display: flex; }
 .lens a {
   position: relative; isolation: isolate; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;

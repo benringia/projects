@@ -814,3 +814,9 @@ test('the picker track scrolls at every width and fades its ends only where the 
   assert.ok(/@container \(max-width: \d+px\)\s*\{\s*\.hero \.lens-options\s*\{[^}]*mask-image/.test(css), 'the fade is tied to the stage width');
   assert.ok(/\.hero-stage\s*\{[^}]*container-type:\s*inline-size/.test(css), 'the stage is the container');
 });
+
+test('the current tab, white on its white pill, has a dark focus ring; the fade keeps clear of a focused tab', () => {
+  const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/\.lens a\[aria-current="page"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--ink\)/.test(css), 'dark ring on the pill');
+  assert.ok(/\.hero \.lens-options\s*\{[^}]*scroll-padding-inline:\s*18px[^}]*mask-image:[^}]*18px/.test(css), 'the fade is 18px and scroll padding matches');
+});
