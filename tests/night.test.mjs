@@ -784,6 +784,14 @@ test("the scroll motion's numbers are the design's", () => {
   assert.doesNotMatch(block, /\.hero \{[^}]*animation/, 'the hero itself never animates');
 });
 
+test('a piece that rises shows in full once it holds keyboard focus', () => {
+  const block = scrollBlock();
+  const rule = block.match(/:is\(([^)]*(?:\([^)]*\))?[^)]*)\):focus-within \{ animation: none; \}/);
+  assert.ok(rule, 'a :focus-within rule in the motion block stops the animation');
+  const pieces = rule[1].split(',').map((piece) => piece.trim());
+  for (const piece of ['.work-row', '.older', '#how .more', '.contact .wrap > *']) assert.ok(pieces.includes(piece), piece);
+});
+
 test("the header's reading line fills with the page's scroll, only in the pill", () => {
   const css = read('css/site.css');
   const line = cssBlock(css, '.site-header .wrap::after');

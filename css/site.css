@@ -725,6 +725,8 @@ p { text-wrap: pretty; }
     .spread > :not(figure), .other, #how .more, .work-row, .timeline li, .contact .wrap > *, .older {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 24%;
     }
+    /* Holding keyboard focus, a piece shows in full wherever it sits */
+    :is(.work-row, .older, #how .more, .contact .wrap > *):focus-within { animation: none; }
     .section h2, .more-than h2 { animation: wipe linear both; animation-timeline: view(); animation-range: entry 15% cover 32%; }
     /* How I work: three cards side by side rise together; stacked, they fan in one after another */
     @media (min-width: 901px) {
