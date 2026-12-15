@@ -8,6 +8,8 @@ import { PAUSE_KEY, TURN_MS, deckAllowed, deckRuns, frontTourMs, nextOrder, paus
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const saveData = navigator.connection?.saveData === true;
+// A tap leaves :hover stuck, and the deck ignores touch leaving: only a pointer that hovers may say it rests on the stage.
+const hoverPointer = matchMedia('(hover: hover) and (pointer: fine)');
 
 const SLIDE = { duration: 700, easing: 'cubic-bezier(.2, .7, .2, 1)' };
 const TOUR_EASING = 'cubic-bezier(.45, .05, .35, 1)';
@@ -36,7 +38,8 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
   let order = cards.map((card, i) => i);
   const storedPause = () => readPaused((key) => sessionStorage.getItem(key));
   let paused = storedPause();
-  let pointerInside = stage.matches(':hover');
+  const hovered = () => hoverPointer.matches && stage.matches(':hover');
+  let pointerInside = hovered();
   const keyboardFocusIn = () => (FOCUS_VISIBLE ? stage.querySelector(':focus-visible') !== null : stage.contains(document.activeElement));
   let focusInside = keyboardFocusIn();
   let heroRatio = 'IntersectionObserver' in window ? 0 : 1;
@@ -301,7 +304,7 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
     if (!event.persisted) return;
     paused = storedPause();
     pause.textContent = pauseLabel(paused);
-    pointerInside = stage.matches(':hover');
+    pointerInside = hovered();
     focusInside = keyboardFocusIn();
     update();
   });

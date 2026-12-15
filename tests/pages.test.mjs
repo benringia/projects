@@ -905,6 +905,17 @@ test('each tab label is its own layer after the pill, and the track hands its na
 // js/deck.js without its comments, so a word in a comment proves nothing.
 const deckSource = () => read('js/deck.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
 
+// A tap leaves :hover stuck on a phone, and the deck ignores touch leave events: trusted, a tab tapped before Back would
+// hold the deck for the rest of the visit. Only a pointer that really hovers may say it rests on the stage.
+test('the deck trusts :hover only for a pointer that hovers', () => {
+  const source = deckSource();
+  const gate = /const (\w+) = matchMedia\('\(hover: hover\) and \(pointer: fine\)'\);/.exec(source)?.[1];
+  assert.ok(gate, 'a hover-capable fine-pointer media query');
+  const reads = [...source.matchAll(/[^\n;]*\.matches\(':hover'\)/g)].map(([line]) => line);
+  assert.ok(reads.length > 0, 'the deck reads :hover');
+  for (const line of reads) assert.match(line, new RegExp(`\\b${gate}\\.matches && \\w+\\.matches\\(':hover'\\)`), line.trim());
+});
+
 test('the deck runs only for people who allow motion and never on Data Saver', () => {
   const source = deckSource();
   for (const name of ['deckAllowed', 'deckRuns', 'nextOrder', 'readPaused', 'TURN_MS']) {
