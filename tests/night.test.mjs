@@ -620,6 +620,26 @@ test('a focused row lights like a pointed-at one, and nothing slides for reduced
   }
 });
 
+test('with reduced motion every colour change is instant', () => {
+  const colour = (property) => /^(color|background|box-shadow|all)$|-color$/.test(property);
+  for (const file of ['css/site.css', 'css/enhance.css']) {
+    const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    const calm = blocksOf(css, '@media (prefers-reduced-motion: no-preference)');
+    const reduce = blocksOf(css, '@media (prefers-reduced-motion: reduce)');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ index: m.index, selectors: m[1].trim().split(/\s*,\s*/), body: m[2] }));
+    const inside = (blocks, index) => blocks.some(([from, to]) => index > from && index < to);
+    // A transition outside the no-preference blocks is fine only where the reduce block switches it off
+    const off = new Set(rules.filter((rule) => inside(reduce, rule.index) && /transition:\s*none/.test(rule.body)).flatMap((rule) => rule.selectors));
+    for (const { index, selectors, body } of rules) {
+      const value = body.match(/(?:^|[\s;])transition\s*:\s*([^;]+)/)?.[1];
+      if (!value || value.trim() === 'none' || inside(calm, index)) continue;
+      const properties = value.split(/,(?![^(]*\))/).map((part) => part.trim().split(/\s+/)[0]);
+      if (!properties.some(colour)) continue;
+      assert.ok(selectors.every((selector) => off.has(selector)), `${file}: ${selectors.join(', ')} eases a colour (${properties.join(', ')}) outside the no-preference blocks`);
+    }
+  }
+});
+
 test('a focused row is never dimmed while the mouse points at another', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const dims = [...css.matchAll(/([^{}]*\.work-list:has\(\.work-row:hover\)[^{}]*)\{/g)].map(([, selector]) => selector.trim());

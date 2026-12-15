@@ -87,7 +87,6 @@ a { color: inherit; }
   font: 600 1rem/1 var(--body); text-decoration: none;
   border: 1.5px solid color-mix(in oklab, var(--ink) 16%, transparent); background: var(--surface); color: var(--ink);
   white-space: nowrap; cursor: pointer;
-  transition: background-color .2s, border-color .2s, box-shadow .3s, color .2s;
 }
 .button .icon { width: 18px; height: 18px; flex: none; }
 .button:active { translate: 0 1px; }
@@ -224,7 +223,6 @@ h1 span { display: block; }
   position: relative; isolation: isolate; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 0 12px; border-radius: 999px; color: #fff;
   font-size: 1rem; font-weight: 600; text-decoration: none; white-space: nowrap;
-  transition: background-color .2s, color .2s;
 }
 .lens-label { display: inline-flex; align-items: center; gap: 8px; }
 .lens-label::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); }
@@ -511,7 +509,7 @@ p { text-wrap: pretty; }
   content: ""; position: absolute; left: 7px; top: 26px; bottom: 26px; width: 2px; border-radius: 2px;
   background: linear-gradient(var(--gold), color-mix(in oklab, var(--ai) 60%, transparent) 45%, transparent);
 }
-.timeline li { position: relative; display: grid; grid-template-columns: 9rem 1fr; gap: 20px; padding: 18px 22px; border-bottom: 0; border-radius: 18px; transition: background-color .25s; }
+.timeline li { position: relative; display: grid; grid-template-columns: 9rem 1fr; gap: 20px; padding: 18px 22px; border-bottom: 0; border-radius: 18px; }
 .timeline li::before {
   content: ""; position: absolute; left: -32px; top: 25px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--gold); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 25%, transparent), 0 0 18px var(--gold);
@@ -547,11 +545,12 @@ p { text-wrap: pretty; }
 
 /* The headline rises in when a page change brings a new one */
 @media (prefers-reduced-motion: no-preference) {
-  /* The More work rows ease their light, their name's slide and their colours */
+  /* The More work rows ease their light, their name's slide and their colours; a timeline row its hover */
   .work-row::before { transition: opacity .35s; }
   .row-name { transition: margin-left .5s var(--ease), color .3s; }
   .row-kind, .row-stack { transition: color .3s; }
   .row-open { transition: background-color .3s, border-color .3s, color .3s; }
+  .timeline li { transition: background-color .25s; }
   @view-transition { navigation: auto; }
   ::view-transition-old(headline) { animation: .22s ease-in both rise-out; }
   ::view-transition-new(headline) { animation: .32s cubic-bezier(.2, .9, .3, 1.2) both rise-in; }
@@ -595,8 +594,10 @@ p { text-wrap: pretty; }
   }
   .flat[data-live="tilt"].is-on::after { opacity: 1; }
 }
-/* A button's icon slides toward where it goes; Read more's chevron turns */
+/* Buttons and tabs ease their colours; a button's icon slides toward where it goes; Read more's chevron turns */
 @media (prefers-reduced-motion: no-preference) {
+  .button { transition: background-color .2s, border-color .2s, box-shadow .3s, color .2s; }
+  .lens a { transition: background-color .2s, color .2s; }
   .more > summary::after { transition: transform .25s; }
   .button .icon { transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
   .button:active { transition: translate .12s; }
