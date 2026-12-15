@@ -409,7 +409,7 @@ p { text-wrap: pretty; }
   position: relative; width: 88%; height: 200px; overflow: hidden; border-radius: 10px; border: 4px solid #2a2a30; background: #fff;
   box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .08);
 }
-.rframe img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; }
+.rframe img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0; }
 .vis[data-w="phone"] .rframe { width: 104px; height: 220px; border-radius: 20px; border-width: 6px; }
 .vis[data-w="tablet"] .rframe { width: 230px; height: 180px; border-radius: 16px; border-width: 6px; }
 .vis[data-w="phone"] .w-phone, .vis[data-w="tablet"] .w-tablet, .vis[data-w="desk"] .w-desk { opacity: 1; }

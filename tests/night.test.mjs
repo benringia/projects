@@ -359,6 +359,7 @@ test('the How I work cards are three across above 900 px and one column below', 
   assert.match(cssBlock(css, '.tl'), /display:\s*block;\s*white-space:\s*pre/);
   assert.doesNotMatch(css, /\.how-body/);
   assert.match(cssBlock(css, '.rframe img'), /opacity:\s*0/);
+  assert.match(cssBlock(css, '.rframe img'), /object-position:\s*left top;/, "the store's headline starts at its first letter");
 });
 
 test("a step's picture stage grows with its content instead of clipping it", () => {
