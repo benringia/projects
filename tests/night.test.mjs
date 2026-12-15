@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, pageHtml, read, textOf, webpSize } from './helpers.mjs';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSite } from '../site/render.mjs';
 import * as data from '../site/data.mjs';
@@ -133,6 +133,15 @@ test('every text colour reads on the page, the surface and under the lights', ()
   }
   const howHue = pageHtml('all').match(/<section id="how"[\s\S]*?<details class="more" data-hue="(\w+)">/)[1];
   for (const bg of LIT) reads(`How I work's ${howHue} summary`, summaryOf(howHue), bg, 4.5);
+});
+
+test("CLAUDE.md's scripts paragraph names every script the pages run", () => {
+  const notes = read('CLAUDE.md');
+  const start = notes.indexOf('Every page works with JavaScript off.');
+  assert.ok(start >= 0, 'the scripts paragraph');
+  const paragraph = notes.slice(start, notes.indexOf('\n\n', start));
+  const scripts = readdirSync(join(ROOT, 'js')).filter((file) => file.endsWith('.js') && !file.endsWith('-rules.js'));
+  for (const file of scripts) assert.ok(paragraph.includes(`\`js/${file}\``), `js/${file}`);
 });
 
 test('each page tells the browser it is dark', () => {

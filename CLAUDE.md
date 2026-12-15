@@ -16,8 +16,13 @@ toward a mouse or pen, moves the gold light with it, fans the cards as you scrol
 picker; without it they still lift and glow. `js/deck.js` turns the deck every 4 s, plays the front card's project, and
 holds on hover (a fine pointer only), keyboard focus, the hero leaving the screen, a hidden tab or Pause; without it the
 three cards stay as built. `js/live.js` brings the project
-screens to life when pointed at or tabbed to, and the big ones for up to 5 s once they are on screen; without it the
-still screens show. `js/arrive.js`, a small classic script in each page's head, marks a page that arrives by a slide.
+screens to life when pointed at or tabbed to, and the big ones by themselves once they are on screen, each ending within
+4.8 s on its last frame; without it the still screens show. `js/header.js` turns the header into the glass pill once
+the page scrolls. `js/below.js` loads everything below the hero on the first scroll: `js/how.js` plays How I work's
+pictures (a sticky story beside the steps on a computer), `js/list.js` trails a project's picture beside the pointer
+over More work, `js/stage.js` leans the project stages and lights them and the sections under a mouse or pen, and
+`js/ambient.js` tints the page's light with the project in the middle of the screen; without them every section stays
+as built. `js/arrive.js`, a small classic script in each page's head, marks a page that arrives by a slide.
 
 A tab changes the page with a slide, only for people who allow motion (`@view-transition` in `css/site.css`): the
 headline rises in, and the hero cards and the tab labels each have a view transition name, so a card on both pages
@@ -41,18 +46,18 @@ the cards.
 | `sitemap.xml` | built |
 | `tools/og/<id>.html` | built share cards, shot into `og/` |
 | `og/<id>.png` | the share pictures (1200 x 630) |
-| `css/site.css` | `@font-face` and all page styles |
+| `css/site.css` | `@font-face` and the page styles; the below-the-hero styles are in `css/enhance.css` |
 | `css/og.css` | the share cards' styles |
 | `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the cards skip their first-load deal-in |
 | `js/site.js` | Copy email; loads `js/hero.js`, `js/deck.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
 | `js/page-rules.js` | `PILL_AT = 16`, `isPill(scrollY)` (the header turns into the pill past it) and `belowNow` (when the below-the-hero scripts load), free of the page so the tests can run them |
 | `js/header.js` | toggles `is-pill` on `.site-header` from `isPill(scrollY)`: a passive scroll listener, one update per frame |
 | `js/below.js` | everything below the hero, loaded with a dynamic import so none of it counts toward the first screen's 150 KB: it imports `js/live.js`, appends `css/enhance.css`, then loads `js/how.js`, `js/list.js`, `js/stage.js` and `js/ambient.js` |
-| `js/how.js` | How I work: on a computer (901 px and up) a sticky story beside the steps; below that, each card's picture plays once as the card arrives |
+| `js/how.js` | How I work: on a computer (901 px and up) a sticky story beside the steps; below that, each card's picture plays once as the card arrives. The story is about a screen taller than the cards, so after a switch it takes the reader to a link below How I work or keeps a reader below it in place (`afterSwitch`) |
 | `js/list.js` | More work's follow picture, which trails the pointer over the list (mouse and pen only) |
 | `js/stage.js` | the project stages lean toward the pointer and light up under it (mouse and pen only) |
 | `js/ambient.js` | the page light: a faint glow that takes the colour of the project in the middle of the screen |
-| `js/night-rules.js` | the Night sections' numbers and functions (`PLAY_MS`, `DESIGN_FRAMES`, `countAt`, `frameAt`, `followStep`, `leanFor` and the rest), free of the page so the tests can run them in Node |
+| `js/night-rules.js` | the Night sections' numbers and functions (`PLAY_MS`, `DESIGN_FRAMES`, `countAt`, `frameAt`, `afterSwitch`, `followStep`, `leanFor` and the rest), free of the page so the tests can run them in Node |
 | `css/enhance.css` | the below-the-hero styles; `js/below.js` adds it, and no page links it |
 | `tools/count-tests.mjs` | prints how many tests the suite reports, without running them; `tools/count-tests-hooks.mjs` is its resolve hook, which maps `node:test` to a counting stub |
 | `site/test-count.json` | built: the suite's test count, which `node build.mjs` writes; `site/data.mjs` exports it as `TEST_COUNT` |
@@ -61,7 +66,7 @@ the cards.
 | `js/hero.js` | the hero cards drift toward a mouse or pen, the gold light follows, the cards fan on scroll, and the current tab is centred in the picker track; the drift and the fan never on touch or with reduced motion |
 | `js/hero-rules.js` | the deck's and the drift's pure rules (`TURN_MS`, `nextOrder`, `deckAllowed`, `deckRuns`, `PAUSE_KEY`, `readPaused`, `pauseLabel`, `frontTourMs`, `parallaxFor`, `fanFor`), free of the page so the tests can run them |
 | `js/deck.js` | the deck turns every 4 s and the front card plays its project; it holds on hover, focus, the hero off screen, a hidden tab or Pause, which is kept for the visit in `sessionStorage` (the deck still runs if storage throws); never with reduced motion or Data Saver |
-| `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt); a big one also plays by itself once nearly all on screen with the page still, and is back at rest within 5 s (WCAG 2.2.2), never with Data Saver or reduced motion |
+| `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt); a big one also plays by itself once nearly all on screen with the page still, ends within 4.8 s and rests on its last frame, its still (WCAG 2.2.2), never with Data Saver or reduced motion |
 | `js/live-rules.js` | the live screens' timings and rules, free of the page so the tests can run them |
 | `js/old-links.js` | start page only: old `#tab` links to their new places |
 | `fonts/` | WOFF2 files and their OFL licence texts |
@@ -252,8 +257,8 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   use only palette colours (the test "gradients and shadows use only the palette").
   Text that isn't current dims by colour, to `--dim-large` (3:1) or `--dim-small` (4.5:1), never by opacity.
   Every motion tied to the scroll lives in the one motion block at the end of `css/site.css`, and nothing outside it
-  hides content. A picture that plays by itself ends within 4.8 s and rests on its last frame.
-  The deck is the one thing that moves past 5 s, and it has Pause (WCAG 2.2.2). The colours are graphite and pink
+  hides content. A picture that plays by itself ends within 4.8 s and rests on its last frame. The one exception is the
+  deck, which keeps turning, so it has Pause (WCAG 2.2.2). The colours are graphite and pink
   (`--paper #131316`, `--ink #f3f3f1`, `--on-light #19181c`, `--ai #d23f7a`); no purple.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
@@ -281,16 +286,18 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
   deal-in skipped on a page that arrives by a slide (`js/arrive.js` in every head), the back cards from 601 to 900 px and
   the phones' card area, the deck bar dropping the lead before the kind, the drift reading its boxes before it writes, the deck
   (allowed only with motion and no Data Saver, `:hover` trusted only for a pointer that hovers, a real Pause button,
-  the markup never reordered), no purple left and the text colours at 4.5:1, the first screen's weight, the share pictures and cards, the old site's files
+  the markup never reordered), no purple left, the first screen's weight, the share pictures and cards, the old site's files
   gone, and no Markdown file that could break the Pages build.
 - `tests/portfolio.test.mjs`: `emails/` sends visitors on to the new sites, and the resume page offers its PDF.
 - `tests/privacy.test.mjs`: no file holds a term listed in `~/.private-terms` (outside every repo, since the terms are
   private themselves; those checks are skipped without it), no resume or CV document but the public one, and that one
   printed from its page with no private term in its bytes. Never write a private term into a test or any other file.
 - `tests/night.test.mjs`: the Night look: the load order of the below-the-hero scripts (`js/site.js`, `js/below.js`) and
-  the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, the dim colours' contrast, every picture
-  pass ending within 4.8 s, the scroll motion (every `animation-timeline` inside the one block, nothing outside it
-  hiding content), and the test count.
+  the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, every text colour at 4.5:1 (3:1 for the
+  large dim titles) on the page, the surface and under the lights, drawn as browsers draw them (sRGB source-over, layer
+  by layer: the page light, the pointer light, a timeline row's hover, the story stage, contact's glass), colour changes
+  instant with reduced motion, every picture pass ending within 4.8 s, the scroll motion (every `animation-timeline`
+  inside the one block, nothing outside it hiding content), and the test count.
 - `tests/helpers.mjs`: helpers the others share (reading files, page lists, picture sizes, link and size checks, a
   script's weight with the modules it imports).
 
