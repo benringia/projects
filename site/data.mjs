@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { parseContact } from './contact.mjs';
 
+// How many tests the suite runs: build.mjs counts them (tools/count-tests.mjs) and writes site/test-count.json.
+const testCount = JSON.parse(readFileSync(new URL('./test-count.json', import.meta.url), 'utf8')).tests;
+if (!Number.isInteger(testCount) || testCount < 0) throw new Error('site/test-count.json must be { "tests": <whole number> }; run node build.mjs');
+export const TEST_COUNT = testCount;
+
 export const SITE = {
   name: 'Ben Clauser Ringia',
   base: 'https://benringia.github.io/projects/',
