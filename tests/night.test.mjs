@@ -120,3 +120,72 @@ test('the header eases only for people who allow motion', () => {
   const block = atRule(read('css/site.css'), '@media (prefers-reduced-motion: reduce)');
   assert.match(block, /\.site-header \.wrap[^}]*transition:\s*none/);
 });
+
+test('the spreads alternate sides above 900 px', () => {
+  const css = read('css/site.css');
+  assert.match(cssBlock(css, '.spread'), /grid-template-columns:\s*7fr 5fr/);
+  assert.match(cssBlock(css, '.spread'), /align-items:\s*center/);
+  assert.match(cssBlock(css, '.spread'), /perspective:\s*1600px/);
+  const wide = atRule(css, '@media (min-width: 901px)');
+  assert.match(wide, /\.spread:nth-child\(even\) \{ grid-template-columns: 5fr 7fr; \}/);
+  assert.match(wide, /\.spread:nth-child\(even\) > figure \{ order: 2; \}/);
+});
+
+test("each spread's picture sits on a stage lit in its project's colour", () => {
+  const stage = cssBlock(read('css/site.css'), '.spread figure');
+  for (const part of ['28px', 'clamp(18px, 3vw, 36px)', 'color-mix(in oklab, var(--hue) 42%, transparent)', 'color-mix(in oklab, var(--gold) 20%, transparent)',
+    'var(--surface)', 'rgba(255, 255, 255, .1)', 'position: relative', 'isolation: isolate']) {
+    assert.ok(stage.includes(part), `the stage has ${part}`);
+  }
+  assert.match(stage, /box-shadow:[^;]*var\(--hue\)/);
+});
+
+test("the scenes' backdrops use their own colours at 16% and 5%", () => {
+  assert.match(cssBlock(read('css/site.css'), '.scene'), /linear-gradient\(139\.8deg, rgb\(var\(--from\) \/ \.16\), rgb\(var\(--to\) \/ \.05\)\)/);
+});
+
+test('the More than cards sit on small stages with 18 px corners', () => {
+  const css = read('css/site.css');
+  const stage = cssBlock(css, '.other figure');
+  assert.match(stage, /border-radius:\s*18px/);
+  assert.match(stage, /var\(--hue\)/);
+  assert.match(css, /\.other:hover figure \{[^}]*var\(--hue\)/);
+});
+
+test('section headings keep room under their descenders', () => {
+  const css = read('css/site.css');
+  for (const selector of ['.section h2', '.more-than h2']) {
+    const rule = cssBlock(css, selector);
+    assert.ok(rule.includes('clamp(2.6rem, 5.6vw, 4.6rem)'), selector);
+    assert.ok(rule.includes('padding-bottom: .14em'), selector);
+    assert.ok(rule.includes('margin: 0 0 calc(36px - .14em)'), selector);
+  }
+  assert.match(cssBlock(read('css/site.css'), '.work'), /padding:\s*clamp\(48px, 6vw, 80px\) 0 40px/);
+});
+
+test('the experience line runs down the years and the newest dot is gold', () => {
+  const css = read('css/site.css');
+  assert.match(cssBlock(css, '.timeline'), /padding-left:\s*34px/);
+  const line = cssBlock(css, '.timeline::before');
+  assert.match(line, /width:\s*2px/);
+  assert.match(line, /linear-gradient\(var\(--gold\), color-mix\(in oklab, var\(--ai\) 60%, transparent\) 45%, transparent\)/);
+  const item = cssBlock(css, '.timeline li');
+  assert.ok(item.includes('padding: 18px 22px') && item.includes('border-radius: 18px') && item.includes('border-bottom: 0'));
+  assert.match(cssBlock(css, '.timeline li::before'), /width:\s*12px[^}]*background:\s*var\(--gold\)/s);
+  assert.match(css, /\.timeline li:not\(:first-child\)::before \{ background: #75726b;/);
+  assert.match(css, /\.timeline li:hover \{ background: rgba\(255, 255, 255, \.05\); \}/);
+});
+
+test('contact sits on the deep dark with the hero\'s two lights, its facts on glass, and the footer continues the dark', () => {
+  const css = read('css/site.css');
+  assert.match(css, /@property --glow \{ syntax: '<number>'; inherits: false; initial-value: 1; \}/);
+  const contact = cssBlock(css, '.contact');
+  assert.ok(contact.includes('var(--deep)'));
+  assert.ok(contact.includes('rgba(242, 193, 78, calc(.18 * var(--glow)))'));
+  assert.ok(contact.includes('rgba(210, 63, 122, calc(.26 * var(--glow)))'));
+  const facts = cssBlock(css, '.hire-facts');
+  assert.ok(facts.includes('border-radius: 28px') && facts.includes('rgba(255, 255, 255, .05)') && facts.includes('rgba(255, 255, 255, .1)'));
+  assert.ok(facts.includes('backdrop-filter: blur('));
+  assert.match(cssBlock(css, '.site-footer'), /background:\s*var\(--deep\)/);
+  assert.match(cssBlock(css, '.section'), /position:\s*relative;[^}]*isolation:\s*isolate/s);
+});

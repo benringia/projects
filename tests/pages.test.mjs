@@ -250,7 +250,7 @@ test('gradients and shadows use only the palette', () => {
     return hexToRgb(`#${hex}`).map((c) => Math.round(c * 255)).join(',');
   });
   const rules = (css) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
-  const allowed = new Set(['255,255,255', '0,0,0', '19,19,22', '15,15,18']);
+  const allowed = new Set(['255,255,255', '0,0,0', '19,19,22', '15,15,18', '117,114,107']);
   const root = rules(sheets[0]).find(([selector]) => selector === ':root')[1];
   for (const value of root.match(/#[0-9a-f]{6}\b/gi)) allowed.add(literals(value)[0]);
   for (const css of sheets) {
