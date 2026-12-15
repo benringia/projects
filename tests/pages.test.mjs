@@ -166,7 +166,7 @@ test('a scene reads as one picture: one label, its screens decorative; a flat pi
     // The hero cards' pictures are decorative too: each card's link text names its project (tested below).
     const body = page.replace(/<div class="hero-cards">[\s\S]*?<\/div>/, '');
     for (const [tag] of body.matchAll(/<img\b[^>]*>/g)) {
-      assert.equal(attr(tag, 'alt') === '', attr(tag, 'src').includes('img/scenes/'), `${id}: ${attr(tag, 'src')} alt`);
+      assert.equal(attr(tag, 'alt') === '', /img\/(scenes|how)\//.test(attr(tag, 'src')), `${id}: ${attr(tag, 'src')} alt`);
       assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: ${attr(tag, 'src')} size`);
     }
   }
@@ -727,7 +727,7 @@ test('How I work folds the review story behind What the review caught', () => {
     assert.equal(textOf(fold[1].match(/<summary>([\s\S]*?)<\/summary>/)[1]), 'What the review caught', id);
     assert.ok(textOf(fold[1]).includes(textOf(data.HOW.caught)), `${id}: the story inside`);
     const outside = textOf(how.replace(fold[0], ''));
-    for (const sentence of data.HOW.sentences) assert.ok(outside.includes(textOf(sentence)), `${id}: ${sentence}`);
+    for (const { text } of data.HOW.steps) assert.ok(outside.includes(textOf(text)), `${id}: ${text}`);
   }
 });
 

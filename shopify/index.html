@@ -197,15 +197,55 @@
       </ul>
     </section>
 
-    <section id="how" class="section" aria-labelledby="how-title">
+    <section id="how" class="section how" aria-labelledby="how-title">
       <div class="wrap">
         <h2 id="how-title">How I work</h2>
-        <div class="how-body">
-          <div class="plain">
+        <div class="how-main">
+          <ol class="steps">
+            <li class="step" data-step="design">
+            <div class="step-pic">
+              <div class="vis vis-design" data-w="desk">
+              <div class="rframe">
+                <img class="w-phone" src="../img/scenes/foofash-phone.webp" alt="" loading="lazy" width="300" height="649" data-label="390 px phone">
+                <img class="w-tablet" src="../img/how/foofash-tablet.webp" alt="" loading="lazy" width="540" height="420" data-label="900 px tablet">
+                <img class="w-desk" src="../img/scenes/foofash-desk.webp" alt="" loading="lazy" width="800" height="505" data-label="1440 px desktop">
+              </div>
+              <span class="rframe-w">1440 px desktop</span>
+            </div>
+            </div>
+            <h3>Design</h3>
             <p>I start from the design in Figma, build mobile first and check each page at phone, tablet and desktop widths.</p>
+          </li>
+            <li class="step" data-step="build">
+            <div class="step-pic">
+              <div class="vis vis-build">
+              <div class="term">
+                <span class="tl cmd">$ node --test</span>
+                <span class="tl dim">running 185 tests</span>
+                <span class="tl ok">pass 185   fail 0</span>
+              </div>
+              <div class="review">
+                <strong>Second review of my landing page</strong>
+                <p>The contrast check skipped the worst 1% of pixels: 3.14:1.</p>
+                <p class="fixed">Fixed: every pixel checked, 4.64:1 at worst.</p>
+              </div>
+            </div>
+            </div>
+            <h3>Build</h3>
             <p>I build with Claude Code every day: I write the tests first, a second AI reviews each branch, and I read every change.</p>
+          </li>
+            <li class="step" data-step="measure">
+            <div class="step-pic">
+              <div class="vis vis-measure">
+              <div class="stat"><b><span class="num" data-value="150" data-digits="0">150</span> KB</b><span>the most any page of this site loads before you scroll</span></div>
+              <div class="stat"><b><span class="num" data-value="4.64" data-digits="2">4.64</span>:1</b><span>the worst text contrast on my landing page, every pixel checked</span></div>
+              <div class="stat"><b><span class="num" data-value="185" data-digits="0">185</span></b><span>tests on this site, run before every change ships</span></div>
+            </div>
+            </div>
+            <h3>Measure</h3>
             <p>I write down what I measure: load times, layout shifts and email sizes. The landing page has its own speed report.</p>
-          </div>
+          </li>
+          </ol>
           <details class="more" data-hue="ai">
             <summary>What the review caught</summary>
             <div class="more-body"><p>On my landing page, the AI review found my contrast check skipped the worst 1% of pixels behind the text, where it fell to 3.14:1. The check now tests every pixel, and I fixed the pictures instead of dimming the page: 4.64:1 at worst.</p></div>

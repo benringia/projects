@@ -162,3 +162,8 @@ test('the clips are silent H.264 MP4s at their real sizes, at most 1 MB, that pl
     assert.ok(bytes.length <= 1024 * 1024, `${name} is at most 1 MB`);
   }
 });
+
+test('the tablet picture is 540 x 420 and at most 30 KB', () => {
+  assert.deepEqual(pictureSize('img/how/foofash-tablet.webp'), { width: 540, height: 420 });
+  assert.ok(sizeOf('img/how/foofash-tablet.webp') <= 30 * 1024);
+});

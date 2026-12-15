@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { PAGES, ROOT, contrast, hexToRgb, mixOklab, pageHtml, read } from './helpers.mjs';
+import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, pageHtml, read, textOf } from './helpers.mjs';
 import * as data from '../site/data.mjs';
 import { belowNow, isPill } from '../js/page-rules.js';
 
@@ -188,4 +188,82 @@ test('contact sits on the deep dark with the hero\'s two lights, its facts on gl
   assert.ok(facts.includes('backdrop-filter: blur('));
   assert.match(cssBlock(css, '.site-footer'), /background:\s*var\(--deep\)/);
   assert.match(cssBlock(css, '.section'), /position:\s*relative;[^}]*isolation:\s*isolate/s);
+});
+
+const howOf = (id) => pageHtml(id).match(/<section id="how"[\s\S]*?<\/section>/)[0];
+const stepsOf = (id) => [...howOf(id).matchAll(/<li class="step" data-step="([a-z]+)">([\s\S]*?)<\/li>/g)];
+
+test('How I work shows three steps, each with its picture, title and words, in the HTML', () => {
+  assert.deepEqual(data.HOW.steps.map((step) => step.title), ['Design', 'Build', 'Measure']);
+  for (const { id } of PAGES) {
+    const how = howOf(id);
+    assert.match(how, /<section id="how" class="section how"/, id);
+    assert.equal(how.match(/<ol class="steps">/g).length, 1, id);
+    const steps = stepsOf(id);
+    assert.deepEqual(steps.map((step) => step[1]), ['design', 'build', 'measure'], id);
+    steps.forEach(([, key, body], i) => {
+      assert.match(body, new RegExp(`<div class="step-pic">\\s*<div class="vis vis-${key}`), `${id}: ${key} picture`);
+      assert.equal(textOf(body.match(/<h3>([\s\S]*?)<\/h3>/)[1]), data.HOW.steps[i].title, `${id}: ${key} title`);
+      assert.equal(textOf(body.match(/<\/div>\s*<h3>[\s\S]*?<\/h3>\s*<p>([\s\S]*?)<\/p>/)[1]), textOf(data.HOW.steps[i].text), `${id}: ${key} words`);
+    });
+  }
+});
+
+test("the pictures' HTML is their last frame", () => {
+  const [phone, tablet, desk] = data.HOW.widths;
+  assert.deepEqual(data.HOW.widths.map((width) => width.label), ['390 px phone', '900 px tablet', '1440 px desktop']);
+  assert.deepEqual(data.HOW.terminal, ['$ node --test', `running ${data.TEST_COUNT} tests`, `pass ${data.TEST_COUNT}   fail 0`]);
+  for (const { id } of PAGES) {
+    const [design, build, measure] = stepsOf(id).map((step) => step[2]);
+    assert.match(design, /<div class="vis vis-design" data-w="desk">/, id);
+    assert.equal(textOf(design.match(/<span class="rframe-w">([\s\S]*?)<\/span>/)[1]), '1440 px desktop', id);
+    const lines = [...build.matchAll(/<span class="tl (cmd|dim|ok)">([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(lines, [['cmd', '$ node --test'], ['dim', `running ${data.TEST_COUNT} tests`], ['ok', `pass ${data.TEST_COUNT}   fail 0`]], id);
+    const review = build.match(/<div class="review">\s*<strong>([^<]*)<\/strong>\s*<p>([^<]*)<\/p>\s*<p class="fixed">([^<]*)<\/p>/);
+    assert.deepEqual(review.slice(1), [
+      'Second review of my landing page',
+      'The contrast check skipped the worst 1% of pixels: 3.14:1.',
+      'Fixed: every pixel checked, 4.64:1 at worst.',
+    ], id);
+    const stats = [...measure.matchAll(/<div class="stat"><b><span class="num" data-value="([^"]*)" data-digits="(\d)">([^<]*)<\/span>([^<]*)<\/b><span>([^<]*)<\/span><\/div>/g)];
+    assert.deepEqual(stats.map((m) => [m[1], m[2], m[3], m[4], m[5]]), [
+      ['150', '0', '150', ' KB', 'the most any page of this site loads before you scroll'],
+      ['4.64', '2', '4.64', ':1', 'the worst text contrast on my landing page, every pixel checked'],
+      [String(data.TEST_COUNT), '0', String(data.TEST_COUNT), '', 'tests on this site, run before every change ships'],
+    ], id);
+  }
+  assert.equal(phone.src, 'img/scenes/foofash-phone.webp');
+  assert.equal(tablet.src, 'img/how/foofash-tablet.webp');
+  assert.equal(desk.src, 'img/scenes/foofash-desk.webp');
+});
+
+test('the design pictures are lazy and decorative, one per width, with their labels', () => {
+  for (const { id } of PAGES) {
+    const frame = stepsOf(id)[0][2].match(/<div class="rframe">([\s\S]*?)<\/div>/)[1];
+    const images = [...frame.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+    assert.equal(images.length, 3, id);
+    images.forEach((tag, i) => {
+      const width = data.HOW.widths[i];
+      assert.ok(attr(tag, 'class') === `w-${width.w}`, `${id}: ${width.w} class`);
+      assert.ok(attr(tag, 'src').endsWith(width.src), `${id}: ${width.src}`);
+      assert.equal(attr(tag, 'alt'), '', id);
+      assert.equal(attr(tag, 'loading'), 'lazy', id);
+      assert.equal(attr(tag, 'data-label'), width.label, id);
+      assert.equal(attr(tag, 'width'), String(width.width), id);
+      assert.equal(attr(tag, 'height'), String(width.height), id);
+    });
+  }
+});
+
+test('the How I work cards are three across above 900 px and one column below', () => {
+  const css = read('css/site.css');
+  const steps = cssBlock(css, '.steps');
+  assert.match(steps, /display:\s*grid/);
+  assert.match(steps, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(max-width: 900px\) \{ \.steps \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  const card = cssBlock(css, '.step');
+  assert.ok(card.includes('var(--surface)') && card.includes('border: 1px solid var(--line)') && card.includes('border-radius: 24px'));
+  assert.match(cssBlock(css, '.tl'), /display:\s*block;\s*white-space:\s*pre/);
+  assert.doesNotMatch(css, /\.how-body/);
+  assert.match(cssBlock(css, '.rframe img'), /opacity:\s*0/);
 });

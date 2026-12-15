@@ -245,13 +245,45 @@ const renderMoreThan = (id, data) => {
     </section>`;
 };
 
-const renderHow = ({ HOW }) => html`<section id="how" class="section" aria-labelledby="how-title">
+const renderDesignPic = (id, { widths }) => html`<div class="vis vis-design" data-w="desk">
+              <div class="rframe">
+                ${lines(widths.map((width) => html`<img class="w-${width.w}" src="${fileUrl(id, width.src)}" alt="" loading="lazy" width="${width.width}" height="${width.height}" data-label="${width.label}">`), '                ')}
+              </div>
+              <span class="rframe-w">${widths[2].label}</span>
+            </div>`;
+
+const renderBuildPic = (id, { terminal, review }) => html`<div class="vis vis-build">
+              <div class="term">
+                ${lines(terminal.map((text, i) => html`<span class="tl ${['cmd', 'dim', 'ok'][i]}">${text}</span>`), '                ')}
+              </div>
+              <div class="review">
+                <strong>${review.title}</strong>
+                <p>${review.found}</p>
+                <p class="fixed">${review.fixed}</p>
+              </div>
+            </div>`;
+
+const renderMeasurePic = (id, { measures }) => html`<div class="vis vis-measure">
+              ${lines(measures.map((m) => html`<div class="stat"><b><span class="num" data-value="${m.value}" data-digits="${m.digits}">${m.value.toFixed(m.digits)}</span>${m.unit}</b><span>${m.label}</span></div>`), '              ')}
+            </div>`;
+
+const STEP_PICS = { design: renderDesignPic, build: renderBuildPic, measure: renderMeasurePic };
+
+const renderStep = (id, step, HOW) => html`<li class="step" data-step="${step.id}">
+            <div class="step-pic">
+              ${STEP_PICS[step.id](id, HOW)}
+            </div>
+            <h3>${step.title}</h3>
+            <p>${step.text}</p>
+          </li>`;
+
+const renderHow = (id, { HOW }) => html`<section id="how" class="section how" aria-labelledby="how-title">
       <div class="wrap">
         <h2 id="how-title">How I work</h2>
-        <div class="how-body">
-          <div class="plain">
-            ${lines(HOW.sentences.map((sentence) => html`<p>${sentence}</p>`), '            ')}
-          </div>
+        <div class="how-main">
+          <ol class="steps">
+            ${lines(HOW.steps.map((step) => renderStep(id, step, HOW)), '            ')}
+          </ol>
           <details class="more" data-hue="ai">
             <summary>What the review caught</summary>
             <div class="more-body"><p>${HOW.caught}</p></div>
@@ -309,7 +341,7 @@ const renderBody = (id, data) => html`${renderHero(id, data)}
 
     ${renderWork(id, data)}${renderMoreThan(id, data)}
 
-    ${renderHow(data)}
+    ${renderHow(id, data)}
 
     ${renderMoreWork(data)}
 

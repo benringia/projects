@@ -332,10 +332,27 @@ export const HERO_FACTS = [
 export const LEDE = "I'm Ben Clauser Ringia, a frontend developer with nine years of HTML, CSS and JavaScript, working remote from the Philippines (UTC+8).";
 
 export const HOW = {
-  sentences: [
-    'I start from the design in Figma, build mobile first and check each page at phone, tablet and desktop widths.',
-    'I build with Claude Code every day: I write the tests first, a second AI reviews each branch, and I read every change.',
-    'I write down what I measure: load times, layout shifts and email sizes. The landing page has its own speed report.',
+  steps: [
+    { id: 'design', title: 'Design', text: 'I start from the design in Figma, build mobile first and check each page at phone, tablet and desktop widths.' },
+    { id: 'build', title: 'Build', text: 'I build with Claude Code every day: I write the tests first, a second AI reviews each branch, and I read every change.' },
+    { id: 'measure', title: 'Measure', text: 'I write down what I measure: load times, layout shifts and email sizes. The landing page has its own speed report.' },
+  ],
+  // The Foofash store's top at the three widths the design step checks, smallest first.
+  widths: [
+    { w: 'phone', label: '390 px phone', src: 'img/scenes/foofash-phone.webp', width: 300, height: 649 },
+    { w: 'tablet', label: '900 px tablet', src: 'img/how/foofash-tablet.webp', width: 540, height: 420 },
+    { w: 'desk', label: '1440 px desktop', src: 'img/scenes/foofash-desk.webp', width: 800, height: 505 },
+  ],
+  terminal: ['$ node --test', `running ${TEST_COUNT} tests`, `pass ${TEST_COUNT}   fail 0`],
+  review: {
+    title: 'Second review of my landing page',
+    found: 'The contrast check skipped the worst 1% of pixels: 3.14:1.',
+    fixed: 'Fixed: every pixel checked, 4.64:1 at worst.',
+  },
+  measures: [
+    { value: 150, digits: 0, unit: ' KB', label: 'the most any page of this site loads before you scroll' },
+    { value: 4.64, digits: 2, unit: ':1', label: 'the worst text contrast on my landing page, every pixel checked' },
+    { value: TEST_COUNT, digits: 0, unit: '', label: 'tests on this site, run before every change ships' },
   ],
   caught: 'On my landing page, the AI review found my contrast check skipped the worst 1% of pixels behind the text, where it fell to 3.14:1. The check now tests every pixel, and I fixed the pictures instead of dimming the page: 4.64:1 at worst.',
 };
