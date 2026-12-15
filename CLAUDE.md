@@ -247,7 +247,7 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 - Banned words: seamless, elevate, crafted, passionate, delve, cutting-edge, innovative, robust, leverage,
   pixel-perfect, world-class, unlock, empower, journey, bespoke, meticulous, stunning.
 - Look (the Night look, Ben's call, 2026-12-15): the whole page is the hero's dark: graphite `#131316` on raised
-  `#1d1d22`, text `#f3f3f1` and `#aeaba5`, lines `rgba(255, 255, 255, .1)`, gold `#f2c14e` and the project colours.
+  `#1d1d22`, text `#f3f3f1` and `#c2bfb9`, lines `rgba(255, 255, 255, .1)`, gold `#f2c14e` and the project colours.
   Light and glass only where they mean something: a project's kind, or an answer to the pointer. Gradients and shadows
   use only palette colours (the test "gradients and shadows use only the palette").
   Text that isn't current dims by colour, to `--dim-large` (3:1) or `--dim-small` (4.5:1), never by opacity.

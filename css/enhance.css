@@ -35,7 +35,7 @@
   .how.is-story .step h3::before { width: 46px; height: 46px; font-size: 1.1rem; color: var(--dim-small); }
   .how.is-story .step p { max-width: 44ch; margin: 0; font-size: 1.15rem; color: var(--dim-small); }
   .how.is-story .step.is-current h3 { color: var(--ink); }
-  .how.is-story .step.is-current p { color: var(--ink-2); }
+  .how.is-story .step.is-current p { color: var(--ink); }
   .how.is-story .step.is-current h3::before {
     border-color: var(--gold); background: var(--gold); color: var(--on-light);
     box-shadow: 0 0 24px color-mix(in oklab, var(--gold) 60%, transparent);
