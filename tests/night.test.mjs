@@ -190,6 +190,7 @@ test('past 16 px the header is a glass pill at most 860 px wide', () => {
     assert.ok(pill.includes(part), `the pill has ${part}`);
   }
   assert.ok(pill.includes('-webkit-backdrop-filter'), 'prefixed blur too');
+  assert.match(cssBlock(css, '.site-header.is-pill .site-nav a'), /color:\s*#fff;/, 'the links read in full white on the glass');
   assert.ok(atRule(css, '@supports not').includes('rgba(19, 19, 22, .94)'), 'a plainer glass without blur');
 });
 

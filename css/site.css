@@ -76,6 +76,7 @@ a { color: inherit; }
   border: 1px solid rgba(255, 255, 255, .14);
   box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
+.site-header.is-pill .site-nav a { color: #fff; }
 .site-header.is-pill .button { border-radius: 999px; min-height: 48px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-header.is-pill .wrap { background: rgba(19, 19, 22, .94); }
