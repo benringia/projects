@@ -827,7 +827,7 @@ test('every hero card has its own view transition name, one per project', () => 
     assert.match(css, new RegExp(`\\.hero-card\\[data-project="${id}"\\]\\s*\\{\\s*view-transition-name:\\s*card-${id};`), id);
   }
   const names = new Set([...css.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((match) => match[1]));
-  const expected = new Set(['headline', 'lens-pill', ...Object.keys(data.PROJECTS).map((id) => `card-${id}`)]);
+  const expected = new Set(['headline', 'lens-pill', 'none', ...data.ROLES.map((r) => `tab-${r.id}`), ...Object.keys(data.PROJECTS).map((id) => `card-${id}`)]);
   assert.deepEqual(names, expected);
 });
 
@@ -844,4 +844,21 @@ test('the pill slides and new cards deal in only for people who allow motion', (
   }
   assert.match(css, /::view-transition-new\(\*\.hero-card\):only-child\s*\{[^}]*animation:/);
   assert.match(css, /::view-transition-old\(\*\.hero-card\):only-child\s*\{[^}]*animation:/);
+});
+
+test('each tab label is its own layer after the pill, and the track hands its names back where it scrolls', () => {
+  for (const { id } of PAGES) {
+    const picker = pageHtml(id).match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const current = picker.match(/<a\b[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)[0];
+    assert.ok(current.indexOf('class="lens-pill"') >= 0 && current.indexOf('class="lens-label"') > current.indexOf('class="lens-pill"'), `${id}: label after pill`);
+    assert.equal(picker.match(/class="lens-label"/g).length, data.ROLES.length, `${id}: a label in every tab`);
+  }
+  const css = read('css/site.css');
+  for (const { id } of data.ROLES) {
+    assert.match(css, new RegExp(`\\.lens a\\[data-hue="${id}"\\] \\.lens-label\\s*\\{\\s*view-transition-name:\\s*tab-${id};`), id);
+  }
+  const rule = css.match(/@container \(max-width: 490px\)\s*\{\s*\.lens-pill,[^{]*\.lens-label\s*\{\s*view-transition-name:\s*none;/);
+  assert.ok(rule, 'the none rule for pill and labels sits in the 490px container query');
+  const blocks = noPreferenceBlocks(css);
+  assert.ok(blocks.some(([start, end]) => rule.index > start && rule.index < end), 'and in the no-preference block');
 });

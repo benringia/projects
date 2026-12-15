@@ -63,7 +63,7 @@ const renderHeader = (id, { SITE }) => html`<header class="site-header">
 const renderPicker = (id, { ROLES }) => html`<nav class="lens" aria-labelledby="lens-title">
           <p class="lens-title" id="lens-title">What are you hiring for?</p>
           <ul class="lens-options">
-            ${lines(ROLES.map((role) => html`<li><a href="${safeUrl(hrefTo(id, role.id))}" data-hue="${role.id}"${role.id === id ? raw(' aria-current="page"><span class="lens-pill" aria-hidden="true"></span>') : raw('>')}${role.tab}</a></li>`), '            ')}
+            ${lines(ROLES.map((role) => html`<li><a href="${safeUrl(hrefTo(id, role.id))}" data-hue="${role.id}"${role.id === id ? raw(' aria-current="page"><span class="lens-pill" aria-hidden="true"></span>') : raw('>')}<span class="lens-label">${role.tab}</span></a></li>`), '            ')}
           </ul>
         </nav>`;
 

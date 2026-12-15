@@ -191,7 +191,8 @@ h1 span { display: block; }
   font-size: 1rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   transition: background-color .2s, color .2s;
 }
-.lens a::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); }
+.lens-label { display: inline-flex; align-items: center; gap: 8px; }
+.lens-label::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); }
 .lens a:hover { background: rgba(255, 255, 255, .1); }
 .lens a:active { translate: 0 1px; }
 .lens a[aria-current="page"] { background: none; color: var(--ink); }
@@ -401,7 +402,15 @@ p { text-wrap: pretty; }
   .hero-card[data-project="fish"] { view-transition-name: card-fish; }
   .hero-card[data-project="ilivfit"] { view-transition-name: card-ilivfit; }
   .lens-pill { view-transition-name: lens-pill; }
+  .lens-label { view-transition-class: tab; }
+  .lens a[data-hue="all"] .lens-label { view-transition-name: tab-all; }
+  .lens a[data-hue="motion"] .lens-label { view-transition-name: tab-motion; }
+  .lens a[data-hue="shopify"] .lens-label { view-transition-name: tab-shopify; }
+  .lens a[data-hue="email"] .lens-label { view-transition-name: tab-email; }
+  .lens a[data-hue="ai"] .lens-label { view-transition-name: tab-ai; }
+  @container (max-width: 490px) { .lens-pill, .lens a[data-hue] .lens-label { view-transition-name: none; } }
   ::view-transition-group(*.hero-card) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  ::view-transition-group(*.tab) { z-index: 1; }
   ::view-transition-group(lens-pill) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
   ::view-transition-new(*.hero-card):only-child { animation: .55s cubic-bezier(.2, .7, .2, 1) both card-deal-in; }
   ::view-transition-old(*.hero-card):only-child { animation: .2s ease-out both card-fade-out; }
