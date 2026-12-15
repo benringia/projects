@@ -9,6 +9,9 @@ import {
   PHONE_LAG, VIEW_DELAY, VIEW_MS, arrivedAt, autoPlays, intentWait, pointingAt, tiltFor, tourDuration, viewRestAt,
   viewTourDuration, visibleAction,
 } from '../js/live-rules.js';
+import {
+  PAUSE_KEY, TURN_MS, deckAllowed, deckRuns, fanFor, frontTourMs, nextOrder, parallaxFor, pauseLabel, readPaused,
+} from '../js/hero-rules.js';
 import { parseContact } from '../site/contact.mjs';
 import { ICONS, icon } from '../site/icons.mjs';
 import { ROOT, webpSize } from './helpers.mjs';
@@ -360,4 +363,58 @@ test('heroLive: what each hero card plays', () => {
   assert.deepEqual(heroLive(p.foofash.picture), { live: 'tour', src: 'img/scenes/foofash-desk-tour.webp' });
   assert.deepEqual(heroLive(p.devStore.picture), { live: 'tilt', src: null });
   assert.throws(() => heroLive({ src: 'x.webp', live: 'spin' }));
+});
+
+test('nextOrder sends the card in front to the back and never changes its input', () => {
+  const order = [0, 1, 2];
+  assert.deepStrictEqual(nextOrder(order), [1, 2, 0]);
+  assert.deepStrictEqual(nextOrder(nextOrder(nextOrder(order))), [0, 1, 2]);
+  assert.deepStrictEqual(order, [0, 1, 2]);
+});
+test('deckAllowed is true only with no reduced motion and no Data Saver', () => {
+  assert.equal(deckAllowed({ reducedMotion: false, saveData: false }), true);
+  assert.equal(deckAllowed({ reducedMotion: true, saveData: false }), false);
+  assert.equal(deckAllowed({ reducedMotion: false, saveData: true }), false);
+  assert.equal(deckAllowed({ reducedMotion: true, saveData: true }), false);
+});
+test('deckRuns needs the page clear, the hero half on screen and the tab showing', () => {
+  const clear = { paused: false, pointerInside: false, focusInside: false, heroRatio: 1, hidden: false };
+  assert.equal(deckRuns(clear), true);
+  assert.equal(deckRuns({ ...clear, paused: true }), false);
+  assert.equal(deckRuns({ ...clear, pointerInside: true }), false);
+  assert.equal(deckRuns({ ...clear, focusInside: true }), false);
+  assert.equal(deckRuns({ ...clear, heroRatio: 0.49 }), false);
+  assert.equal(deckRuns({ ...clear, heroRatio: 0.5 }), true);
+  assert.equal(deckRuns({ ...clear, hidden: true }), false);
+});
+test('readPaused reads the stored pause and is false when storage throws', () => {
+  assert.equal(PAUSE_KEY, 'hero-deck-paused');
+  assert.equal(readPaused(() => '1'), true);
+  assert.equal(readPaused(() => null), false);
+  assert.equal(readPaused(() => '0'), false);
+  assert.equal(readPaused(() => { throw new Error('blocked'); }), false);
+});
+test('pauseLabel names the button by what it does next', () => {
+  assert.equal(pauseLabel(true), 'Play motion');
+  assert.equal(pauseLabel(false), 'Pause motion');
+});
+test('frontTourMs caps a long tour under the turn and is 0 for a page that fits', () => {
+  assert.equal(TURN_MS, 4000);
+  assert.equal(frontTourMs(5000, 500), 3400);
+  assert.equal(frontTourMs(0, 500), 0);
+});
+test('parallaxFor maps the pointer to -1..1 in its box, clamped, and an empty box gives 0', () => {
+  const box = { left: 100, top: 50, width: 100, height: 100 };
+  assert.deepStrictEqual(parallaxFor(150, 100, box), { px: 0, py: 0 });
+  assert.deepStrictEqual(parallaxFor(200, 150, box), { px: 1, py: 1 });
+  assert.deepStrictEqual(parallaxFor(10000, 10000, box), { px: 1, py: 1 });
+  assert.deepStrictEqual(parallaxFor(-10000, -10000, box), { px: -1, py: -1 });
+  assert.deepStrictEqual(parallaxFor(150, 100, { ...box, width: 0 }), { px: 0, py: 0 });
+  assert.deepStrictEqual(parallaxFor(150, 100, { ...box, height: 0 }), { px: 0, py: 0 });
+});
+test('fanFor maps the scroll to 0..1 over 60% of the height, and a zero height gives 0', () => {
+  assert.equal(fanFor(0, 900), 0);
+  assert.equal(fanFor(270, 900), 0.5);
+  assert.equal(fanFor(5000, 900), 1);
+  assert.equal(fanFor(100, 0), 0);
 });
