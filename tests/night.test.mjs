@@ -274,3 +274,17 @@ test("a step's picture stage grows with its content instead of clipping it", () 
   assert.doesNotMatch(stage, /[^-]height:\s*300px/);
   assert.doesNotMatch(stage, /overflow:\s*hidden/);
 });
+
+test('the header never pushes the page sideways on a 320 px phone', () => {
+  const css = read('css/site.css');
+  const rules = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, head, body]) => /wordmark/.test(head) && /white-space:\s*nowrap/.test(body));
+  assert.ok(rules.length > 0, 'the name stays on one line somewhere');
+  for (const [full] of rules) {
+    const before = css.slice(0, css.indexOf(full));
+    const media = before.lastIndexOf('@media');
+    const open = before.indexOf('{', media);
+    const inside = media >= 0 && !before.slice(open).includes('\n}') ? before.slice(media, open) : '';
+    const min = Number(inside.match(/min-width:\s*(\d+)px/)?.[1] ?? 0);
+    assert.ok(min >= 360, `the wordmark's nowrap sits in a min-width of at least 360px, not "${inside || 'the base rules'}"`);
+  }
+});
