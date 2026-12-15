@@ -953,3 +953,47 @@ test('the dots fill only for people who allow motion', () => {
   assert.match(css, /\.hero-dots i\.is-done::before\s*\{/);
   assert.match(css, /@keyframes hero-dot\b/);
 });
+
+// The rules, outside any @media or @container block, whose selector list holds `selector` exactly.
+const topRules = (css, selector) => {
+  const top = css.replace(/@(media|container)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  return [...top.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, sel]) => sel.split(',').some((part) => part.trim() === selector))
+    .map(([, , body]) => body);
+};
+
+test('the deck bar is two rows: the dots and the now-line, then Pause on its own row at the right', () => {
+  const css = siteCss();
+  assert.ok(topRules(css, '.hero-deck').some((body) => /display:\s*grid/.test(body)), 'the bar is a grid');
+  const pause = topRules(css, '.hero-pause').join(';');
+  assert.match(pause, /grid-(area|row):\s*2\b/, 'Pause sits on row 2');
+  assert.match(pause, /justify-self:\s*end/, 'at the right');
+  assert.match(pause, /min-height:\s*48px/);
+});
+
+test('See project is never clipped: only the name ellipsizes, and the lead and kind drop on a narrow stage', () => {
+  const css = siteCss();
+  const now = topRules(css, '.hero-now').join(';');
+  assert.doesNotMatch(now, /overflow\s*:|text-overflow/, 'the now-line clips nothing');
+  assert.match(topRules(css, '.hero-now a').join(';'), /flex:\s*none/, 'the link never shrinks');
+  // Its focus ring is drawn inside it (Pause's row sits right under it), so side padding keeps the ring off the words.
+  assert.match(topRules(css, '.hero-now a').join(';'), /padding:\s*0 6px/, 'room inside the link for its ring');
+  assert.match(topRules(css, '.hero-now strong').join(';'), /min-width:\s*0[^}]*overflow:\s*hidden[^}]*text-overflow:\s*ellipsis|text-overflow:\s*ellipsis/, 'the name ellipsizes');
+  const ellipsized = [...css.matchAll(/([^{}]+)\{([^{}]*text-overflow[^{}]*)\}/g)].map(([, sel]) => sel.trim()).filter((sel) => sel.includes('hero-now'));
+  assert.deepEqual(ellipsized, ['.hero-now strong'], 'nothing else in the now-line ellipsizes');
+  assert.match(css, /@container \(max-width: [\d.]+rem\)\s*\{[^}]*\.hero-now-kind[^{]*\{\s*display:\s*none/, 'the kind drops on a narrow stage');
+  assert.match(css, /@container \(max-width: [\d.]+rem\)\s*\{[^}]*\.hero-now-lead[^{]*\{\s*display:\s*none/, 'the lead drops on a narrower one');
+  for (const { header, start, end } of mediaBlocks(css)) {
+    assert.ok(!/hero-now-(lead|kind)/.test(css.slice(start, end)), `the lead and kind follow the stage, not the screen (${header.trim()})`);
+  }
+});
+
+test('the bar keeps room for Pause and the dots wherever the deck can run, so nothing moves when they show', () => {
+  const css = siteCss();
+  const block = mediaBlocks(css).find(({ header }) => /\(scripting: enabled\)/.test(header) && /\(prefers-reduced-motion: no-preference\)/.test(header));
+  assert.ok(block, 'a scripting-enabled, no-preference block');
+  const body = css.slice(block.start, block.end);
+  assert.match(body, /\.hero-deck\s*\{[^}]*grid-template-rows:\s*auto minmax\(48px, auto\)/);
+  // The hidden dots keep their box, unseen, so the now-line doesn't slide right when the script shows them.
+  assert.match(body, /\.hero-dots\[hidden\]\s*\{[^}]*display:\s*flex !important;[^}]*visibility:\s*hidden/);
+});

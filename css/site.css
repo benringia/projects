@@ -208,9 +208,13 @@ h1 span { display: block; }
 .lens a[aria-current="page"] { background: none; color: var(--ink); }
 .lens-pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: #fff; }
 
-/* The deck bar: which project is in front; the dots and Pause are shown by the script */
-.hero-deck { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12); }
-.hero-dots { display: flex; gap: 6px; }
+/* The deck bar: the dots and which project is in front, then Pause on its own row at the right. The script shows the
+   dots and Pause. Only the name gives way on a short line; the kind and the lead drop on a narrow stage (below) */
+.hero-deck {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12);
+}
+.hero-dots { grid-area: 1 / 1; display: flex; gap: 6px; margin-right: 16px; }
 .hero-dots[hidden], .hero-pause[hidden] { display: none; }
 .hero-dots i { position: relative; width: 26px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 /* Each dot is a card's turn: the ones before the card in front are full, its own fills (only with motion, below) */
@@ -219,13 +223,32 @@ h1 span { display: block; }
   transform: scaleX(0); transform-origin: left;
 }
 .hero-dots i.is-done::before { transform: none; }
-.hero-now { flex: 1; min-width: 0; margin: 0; color: #b3b0aa; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hero-now strong { margin-right: 6px; color: #fff; font-weight: 600; }
-.hero-now a { display: inline-flex; align-items: center; min-height: 48px; margin-left: 8px; color: #fff; }
+.hero-now {
+  grid-area: 1 / 2; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0;
+  color: #b3b0aa; font-size: .95rem; white-space: nowrap;
+}
+.hero-now-lead, .hero-now-kind { flex: none; }
+.hero-now strong { min-width: 0; margin-right: 4px; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 600; }
+.hero-now a { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 6px; color: #fff; }
 .hero-pause {
+  grid-area: 2 / 1 / 3 / 3; justify-self: end;
   display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .22); background: rgba(19, 19, 22, .5); color: #fff;
   font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+}
+/* The kind drops where the stage can't hold the dots, the lead, a whole name, the kind and See project on one line; the
+   lead where it can't hold them without the kind; the dots narrow on the smallest stages, so a whole name still fits */
+@container (max-width: 33rem) { .hero-now-kind { display: none; } }
+@container (max-width: 26.5rem) { .hero-now-lead { display: none; } }
+@container (max-width: 22rem) {
+  .hero-dots { gap: 5px; margin-right: 12px; }
+  .hero-dots i { width: 16px; }
+}
+/* Where the deck can run, the bar keeps room for the dots and Pause's row from the start, so nothing moves when the
+   script shows them */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero-deck { grid-template-rows: auto minmax(48px, auto); }
+  .hero-dots[hidden] { display: flex !important; visibility: hidden; } /* !important: over the [hidden] rule at the top */
 }
 
 /* The fact row under the stage: four short facts divided by hairlines */
@@ -519,7 +542,6 @@ p { text-wrap: pretty; }
   .hero { min-height: calc(100svh - 68px); }
 }
 @media (max-width: 600px) {
-  .hero-now-lead, .hero-now-kind { display: none; }
   .hero-stage { padding: 14px 14px 12px; }
 }
 @media (max-width: 480px) {
