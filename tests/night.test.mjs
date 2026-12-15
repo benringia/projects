@@ -285,7 +285,7 @@ test('the header never pushes the page sideways on a 320 px phone', () => {
     const open = before.indexOf('{', media);
     const inside = media >= 0 && !before.slice(open).includes('\n}') ? before.slice(media, open) : '';
     const min = Number(inside.match(/min-width:\s*(\d+)px/)?.[1] ?? 0);
-    assert.ok(min >= 360, `the wordmark's nowrap sits in a min-width of at least 360px, not "${inside || 'the base rules'}"`);
+    assert.ok(min >= 375, `the wordmark's nowrap sits in a min-width of at least 375px, not "${inside || 'the base rules'}"`);
   }
 });
 

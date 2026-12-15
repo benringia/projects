@@ -60,7 +60,7 @@ a { color: inherit; }
 }
 .site-header .wordmark { color: #fff; }
 /* On one line only where it fits beside Hire me; on a 320 px phone it wraps rather than push the page sideways */
-@media (min-width: 360px) { .site-header .wordmark { white-space: nowrap; } }
+@media (min-width: 375px) { .site-header .wordmark { white-space: nowrap; } }
 .wordmark {
   font: 700 1.25rem/1 var(--display); letter-spacing: -0.035em;
   display: inline-flex; align-items: center; min-height: 48px;
