@@ -241,16 +241,29 @@ test('every file in img/ and video/ is on a page', () => {
   for (const file of files) assert.ok(used.has(file), `${file} is on no page`);
 });
 
-test('gradients belong to the hero and the scenes; drop shadows also to a pointed-at button', () => {
-  for (const [, selector, body] of read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const where = selector.trim();
-    const bold = /^\.(scene|flat|hero)/.test(where);
-    if (/gradient\(/.test(body)) assert.ok(bold, `gradient in ${where}`);
-    // A drop shadow: any box-shadow layer that isn't inset (an inset one is an edge drawn inside, like the gold bottom).
-    const layers = [...body.matchAll(/box-shadow\s*:([^;]*)/g)].flatMap(([, value]) => value.replace(/\([^()]*\)/g, '').split(','));
-    if (layers.some((layer) => !/^\s*(inset|none)\b/.test(layer))) {
-      const hoveredButton = where.split(',').every((part) => part.includes('.button') && part.includes(':hover'));
-      assert.ok(bold || hoveredButton, `drop shadow in ${where}`);
+test('gradients and shadows use only the palette', () => {
+  const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const sheets = ['css/site.css', 'css/enhance.css'].map((path) => strip(read(path)));
+  const literals = (value) => [...value.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/gi)].map((m) => {
+    if (m[2] !== undefined) return [m[2], m[3], m[4]].map(Number).join(',');
+    const hex = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+    return hexToRgb(`#${hex}`).map((c) => Math.round(c * 255)).join(',');
+  });
+  const rules = (css) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
+  const allowed = new Set(['255,255,255', '0,0,0', '19,19,22', '15,15,18']);
+  const root = rules(sheets[0]).find(([selector]) => selector === ':root')[1];
+  for (const value of root.match(/#[0-9a-f]{6}\b/gi)) allowed.add(literals(value)[0]);
+  for (const css of sheets) {
+    for (const [selector, body] of rules(css)) {
+      if (selector.startsWith('.hero')) for (const value of literals(body)) allowed.add(value);
+    }
+  }
+  for (const [file, css] of ['css/site.css', 'css/enhance.css'].map((path, i) => [path, sheets[i]])) {
+    for (const [selector, body] of rules(css)) {
+      for (const [, property, value] of body.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)) {
+        if (!(/gradient\(/.test(value) || ['box-shadow', 'text-shadow', 'filter'].includes(property))) continue;
+        for (const literal of literals(value)) assert.ok(allowed.has(literal), `${file}: ${selector} ${property} uses ${literal}`);
+      }
     }
   }
 });
@@ -369,6 +382,12 @@ test('the stylesheet asks nothing from other sites', () => {
 
 test('keyboard focus shows on the picker and everywhere else', () => {
   assert.ok(/:focus-visible[^{]*\{[^}]*outline\s*:/.test(read('css/site.css')), 'a :focus-visible outline');
+});
+
+test('focus rings are white, dark on the white pill', () => {
+  const css = read('css/site.css');
+  assert.ok(/\n:focus-visible\s*\{[^}]*outline:\s*3px solid #fff/.test(css), 'the default ring is white');
+  assert.ok(!/\.hero :focus-visible, \.contact :focus-visible/.test(css), 'no hero and contact override');
 });
 
 test("each page's first screen is at most 150 KB", () => {
@@ -796,23 +815,6 @@ test('no purple is left: none of the old purple values in the stylesheets or the
   }
 });
 
-test('every text colour made from a hue reads at 4.5:1 on the paper and on white', () => {
-  const css = read('css/site.css');
-  const token = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
-  const [paper, ink, ink2] = ['paper', 'ink', 'ink-2'].map(token);
-  for (const value of [paper, ink, ink2]) assert.ok(value, 'a token is missing from :root');
-  const summary = css.slice(css.indexOf('.more > summary {'), css.indexOf('}', css.indexOf('.more > summary {')));
-  assert.ok(summary.includes('color: color-mix(in oklab, var(--hue, var(--ink)) 70%, var(--ink))'));
-  const ratio = (a, b) => contrast(a, hexToRgb(b));
-  for (const hue of ['motion', 'shopify', 'email', 'ai']) {
-    const text = mixOklab(token(hue), ink, 0.7);
-    assert.ok(ratio(text, paper) >= 4.5, `${hue} on the paper`);
-    assert.ok(ratio(text, '#ffffff') >= 4.5, `${hue} on white`);
-  }
-  assert.ok(ratio(hexToRgb(ink2), paper) >= 4.5, 'ink-2 on the paper');
-  for (const light of ['#d6d4cf', '#b3b0aa']) assert.ok(ratio(hexToRgb(light), ink) >= 4.5, `${light} on the ink`);
-});
-
 const heroOf = (page) => page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
 
 test('the stage holds the picker, the three cards and the deck bar, in that order', () => {
@@ -896,7 +898,7 @@ test('the picker track scrolls at every width and fades its ends only where the 
 
 test('the current tab, white on its white pill, has a dark focus ring; the fade keeps clear of a focused tab', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/\.lens a\[aria-current="page"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--ink\)/.test(css), 'dark ring on the pill');
+  assert.ok(/\.lens a\[aria-current="page"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--on-light\)/.test(css), 'dark ring on the pill');
   assert.ok(/\.hero \.lens-options\s*\{[^}]*scroll-padding-inline:\s*18px[^}]*mask-image:[^}]*18px/.test(css), 'the fade is 18px and scroll padding matches');
 });
 

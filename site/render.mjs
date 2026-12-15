@@ -21,7 +21,7 @@ const renderHead = (id, { SITE, ROLES }) => {
   return html`<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="${raw(CSP)}">
   <title>${role.title}</title>
   <meta name="description" content="${role.description}">
