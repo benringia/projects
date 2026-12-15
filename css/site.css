@@ -641,6 +641,7 @@ p { text-wrap: pretty; }
   .hire-facts div { grid-template-columns: 1fr; gap: 0; }
 }
 @media (min-width: 901px) {
+  .step { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
   .hero { min-height: 100svh; }
   .spread:nth-child(even) { grid-template-columns: 5fr 7fr; }
   .spread:nth-child(even) > figure { order: 2; }

@@ -271,7 +271,7 @@ test('the How I work cards are three across above 900 px and one column below', 
 test("a step's picture stage grows with its content instead of clipping it", () => {
   const stage = cssBlock(read('css/site.css'), '.step-pic');
   assert.match(stage, /min-height:\s*300px/);
-  assert.doesNotMatch(stage, /[^-]height:\s*300px/);
+  assert.doesNotMatch(stage, /(^|[\s;{])height:/);
   assert.doesNotMatch(stage, /overflow:\s*hidden/);
 });
 
@@ -287,4 +287,13 @@ test('the header never pushes the page sideways on a 320 px phone', () => {
     const min = Number(inside.match(/min-width:\s*(\d+)px/)?.[1] ?? 0);
     assert.ok(min >= 360, `the wordmark's nowrap sits in a min-width of at least 360px, not "${inside || 'the base rules'}"`);
   }
+});
+
+test("above 900 px the three cards' pictures share one row height", () => {
+  const css = read('css/site.css');
+  const wide = atRule(css, '@media (min-width: 901px)');
+  assert.match(wide, /\.step \{[^}]*display:\s*grid/);
+  assert.match(wide, /\.step \{[^}]*grid-row:\s*span 3/);
+  assert.match(wide, /\.step \{[^}]*grid-template-rows:\s*subgrid/);
+  assert.match(wide, /\.step \{[^}]*row-gap:\s*0/);
 });
