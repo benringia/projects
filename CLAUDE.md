@@ -44,7 +44,20 @@ the cards.
 | `css/site.css` | `@font-face` and all page styles |
 | `css/og.css` | the share cards' styles |
 | `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the cards skip their first-load deal-in |
-| `js/site.js` | Copy email; loads `js/live.js`, `js/hero.js` and `js/deck.js` |
+| `js/site.js` | Copy email; loads `js/hero.js`, `js/deck.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
+| `js/page-rules.js` | `PILL_AT = 16`, `isPill(scrollY)` (the header turns into the pill past it) and `belowNow` (when the below-the-hero scripts load), free of the page so the tests can run them |
+| `js/header.js` | toggles `is-pill` on `.site-header` from `isPill(scrollY)`: a passive scroll listener, one update per frame |
+| `js/below.js` | everything below the hero, loaded with a dynamic import so none of it counts toward the first screen's 150 KB: it imports `js/live.js`, appends `css/enhance.css`, then loads `js/how.js`, `js/list.js`, `js/stage.js` and `js/ambient.js` |
+| `js/how.js` | How I work: on a computer (901 px and up) a sticky story beside the steps; below that, each card's picture plays once as the card arrives |
+| `js/list.js` | More work's follow picture, which trails the pointer over the list (mouse and pen only) |
+| `js/stage.js` | the project stages lean toward the pointer and light up under it (mouse and pen only) |
+| `js/ambient.js` | the page light: a faint glow that takes the colour of the project in the middle of the screen |
+| `js/night-rules.js` | the Night sections' numbers and functions (`PLAY_MS`, `DESIGN_FRAMES`, `countAt`, `frameAt`, `followStep`, `leanFor` and the rest), free of the page so the tests can run them in Node |
+| `css/enhance.css` | the below-the-hero styles; `js/below.js` adds it, and no page links it |
+| `tools/count-tests.mjs` | prints how many tests the suite reports, without running them; `tools/count-tests-hooks.mjs` is its resolve hook, which maps `node:test` to a counting stub |
+| `site/test-count.json` | built: the suite's test count, which `node build.mjs` writes; `site/data.mjs` exports it as `TEST_COUNT` |
+| `tools/make-shots.py` | crops the captures into `img/how/` and `img/more/` (WebP; quality from 80 down by 5 until each file is under its limit); see Captures for How I work and More work |
+| `img/how/`, `img/more/` | the How I work and More work pictures, made by `tools/make-shots.py` |
 | `js/hero.js` | the hero cards drift toward a mouse or pen, the gold light follows, the cards fan on scroll, and the current tab is centred in the picker track; the drift and the fan never on touch or with reduced motion |
 | `js/hero-rules.js` | the deck's and the drift's pure rules (`TURN_MS`, `nextOrder`, `deckAllowed`, `deckRuns`, `PAUSE_KEY`, `readPaused`, `pauseLabel`, `frontTourMs`, `parallaxFor`, `fanFor`), free of the page so the tests can run them |
 | `js/deck.js` | the deck turns every 4 s and the front card plays its project; it holds on hover, focus, the hero off screen, a hidden tab or Pause, which is kept for the visit in `sessionStorage` (the deck still runs if storage throws); never with reduced motion or Data Saver |
@@ -178,6 +191,14 @@ and stops below 30. `make-clips.py` needs imageio-ffmpeg. It raises the CRF by 2
 less, and stops past 35. Both print what they wrote. Look at the results before committing: every still the top of its
 page with no black bars, every tour whole with no popup or banner, the email phones dark.
 
+## How I work and More work pictures
+
+`img/how/` and `img/more/` are made by `tools/make-shots.py` from captures of the live pages, taken at 1440 x 900 (the
+tablet one at 900 x 700) into the mockup's captures folder, with cookie banners and popups hidden first. Run it with
+`python -P tools/make-shots.py <captures dir> .` (it needs Pillow). Each file is a WebP cropped from the top of its
+capture; the quality starts at 80 and drops by 5 until the file is under its limit. Look at the results before
+committing.
+
 ## Fonts
 
 One family, Instrument Sans, under the SIL Open Font License (the licence text is `fonts/OFL-InstrumentSans.txt`).
@@ -225,14 +246,15 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   taglines, no filler lines, no em dashes or arrows in page text.
 - Banned words: seamless, elevate, crafted, passionate, delve, cutting-edge, innovative, robust, leverage,
   pixel-perfect, world-class, unlock, empower, journey, bespoke, meticulous, stunning.
-- Look: the hero is the page's one bold thing (Ben's call, 2026-12-10). Only it may use the availability pill with its
-  green dot, the two soft lights in its dark band (gradients: gold top right and orange at the bottom, on graphite
-  `#131316`), the stage panel's glass, the cards' shadows and coloured glows, and rounded pill buttons (the picker, the
-  card labels). The colours are graphite and pink (`--paper #f3f3f1`, `--ink #19181c`, `--ai #d23f7a`); no purple.
-  The deck is the one thing that moves past 5 s, and it has Pause (WCAG 2.2.2). Below it the page stays quiet: no gradients, no identical rounded cards,
-  drop shadows only on a button that is pointed at, and Read more boxes flat and tinted. The scenes draw a computer and
-  a phone, so their backdrop gradient and device shadows are part of the picture. The test "gradients belong to the
-  hero and the scenes" holds this.
+- Look (the Night look, Ben's call, 2026-12-15): the whole page is the hero's dark: graphite `#131316` on raised
+  `#1d1d22`, text `#f3f3f1` and `#aeaba5`, lines `rgba(255, 255, 255, .1)`, gold `#f2c14e` and the project colours.
+  Light and glass only where they mean something: a project's kind, or an answer to the pointer. Gradients and shadows
+  use only palette colours (the test "gradients and shadows use only the palette").
+  Text that isn't current dims by colour, to `--dim-large` (3:1) or `--dim-small` (4.5:1), never by opacity.
+  Every motion tied to the scroll lives in the one motion block at the end of `css/site.css`, and nothing outside it
+  hides content. A picture that plays by itself ends within 4.8 s and rests on its last frame.
+  The deck is the one thing that moves past 5 s, and it has Pause (WCAG 2.2.2). The colours are graphite and pink
+  (`--paper #131316`, `--ink #f3f3f1`, `--on-light #19181c`, `--ai #d23f7a`); no purple.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
   scrolling from 320 px up. The first screen is at most 150 KB.
@@ -241,7 +263,8 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 
 ## Tests
 
-`node --test "tests/*.test.mjs"` from the root (or `npm test`). Run them before every commit.
+`node --test "tests/*.test.mjs"` from the root (or `npm test`). Run them before every commit. After adding or removing a
+test, run `node build.mjs` before reading the results: the pages show the suite's test count.
 - `tests/site.test.mjs`: the pure modules (`html`, `safeUrl`, page paths and links, the More than picks, the old tab
   links, the hero cards' picks, the live screens' timings and tilt; the picker's short labels, the fact row,
   `briefName`, `heroLive`; the deck's rules: `nextOrder`, `deckAllowed`, `deckRuns`, `readPaused` (false when storage
@@ -264,6 +287,10 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 - `tests/privacy.test.mjs`: no file holds a term listed in `~/.private-terms` (outside every repo, since the terms are
   private themselves; those checks are skipped without it), no resume or CV document but the public one, and that one
   printed from its page with no private term in its bytes. Never write a private term into a test or any other file.
+- `tests/night.test.mjs`: the Night look: the load order of the below-the-hero scripts (`js/site.js`, `js/below.js`) and
+  the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, the dim colours' contrast, every picture
+  pass ending within 4.8 s, the scroll motion (every `animation-timeline` inside the one block, nothing outside it
+  hiding content), and the test count.
 - `tests/helpers.mjs`: helpers the others share (reading files, page lists, picture sizes, link and size checks, a
   script's weight with the modules it imports).
 
