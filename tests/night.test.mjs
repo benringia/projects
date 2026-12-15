@@ -5,6 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, pageHtml, read, textOf } from './helpers.mjs';
 import * as data from '../site/data.mjs';
 import { belowNow, isPill } from '../js/page-rules.js';
+import {
+  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, PLAY_MS, REVIEW_RISE_MS, countAt, frameAt, passEnds,
+} from '../js/night-rules.js';
 
 const HUES = ['gold', 'motion', 'shopify', 'email', 'ai'];
 const toHex = (rgb) => `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('')}`;
@@ -80,6 +83,21 @@ const atRule = (css, head) => {
     if (css[i] === '}' && --depth === 0) return css.slice(start, i);
   }
   return assert.fail(`${head} never closes`);
+};
+// [start, end] of every at-rule that starts with `head`, braces balanced.
+const blocksOf = (css, head) => {
+  const blocks = [];
+  for (let start = css.indexOf(head); start >= 0; start = css.indexOf(head, start + 1)) {
+    let depth = 0;
+    for (let i = css.indexOf('{', start); i < css.length; i++) {
+      if (css[i] === '{') depth++;
+      if (css[i] === '}' && --depth === 0) {
+        blocks.push([start, i]);
+        break;
+      }
+    }
+  }
+  return blocks;
 };
 
 test('the header lies over the hero with no bar, and the hero takes its height back', () => {
@@ -296,4 +314,75 @@ test("above 900 px the three cards' pictures share one row height", () => {
   assert.match(wide, /\.step \{[^}]*grid-row:\s*span 3/);
   assert.match(wide, /\.step \{[^}]*grid-template-rows:\s*subgrid/);
   assert.match(wide, /\.step \{[^}]*row-gap:\s*0/);
+});
+
+test('the design picture goes phone, tablet, desktop', () => {
+  for (const [ms, w] of [[0, 'phone'], [1499, 'phone'], [1500, 'tablet'], [3000, 'desk'], [99999, 'desk'], [-5, 'phone']]) {
+    assert.equal(frameAt(DESIGN_FRAMES, ms).w, w, `${ms} ms`);
+  }
+});
+
+test('the terminal shows a line every 0.5 s, then the review', () => {
+  assert.equal(frameAt(BUILD_FRAMES, 499).lines, 1);
+  assert.equal(frameAt(BUILD_FRAMES, 500).lines, 2);
+  assert.equal(frameAt(BUILD_FRAMES, 1000).lines, 3);
+  assert.ok(!frameAt(BUILD_FRAMES, 1699).review, 'no review before 1.7 s');
+  assert.equal(frameAt(BUILD_FRAMES, 1700).review, true);
+});
+
+test('the numbers count up over 1.4 s and land exactly', () => {
+  assert.equal(countAt(150, 0, 0), '0');
+  assert.equal(countAt(150, 0, 1400), '150');
+  assert.equal(countAt(4.64, 2, 1400), '4.64');
+  assert.equal(countAt(150, 0, 5000), '150');
+  for (const [value, digits] of [[150, 0], [4.64, 2]]) {
+    const counts = [0, 350, 700, 1050, 1400].map((ms) => Number(countAt(value, digits, ms)));
+    counts.slice(1).forEach((count, i) => assert.ok(count >= counts[i], `${value} never goes down: ${counts}`));
+  }
+});
+
+test('every pass ends within 4.8 s', () => {
+  assert.equal(PLAY_MS, 4800);
+  for (const end of [passEnds(DESIGN_FRAMES, FRAME_EASE_MS), passEnds(BUILD_FRAMES, REVIEW_RISE_MS), COUNT_MS]) {
+    assert.ok(end <= PLAY_MS, `a pass ends at ${end} ms`);
+  }
+});
+
+test('pictures play only when autoPlays says so', () => {
+  const source = read('js/how.js');
+  assert.match(source, /import \{[^}]*\bautoPlays\b[^}]*\} from '\.\/live-rules\.js';/);
+  assert.match(source, /autoPlays\(\{[^}]*\bbig: true\b[^}]*\}\)/);
+  assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(source, /navigator\.connection\?\.saveData === true/);
+});
+
+test('the story turns on above 900 px and off again, with one stage hidden from screen readers', () => {
+  const source = read('js/how.js');
+  const wide = source.match(/(\w+) = matchMedia\('\(min-width: 901px\)'\)/)?.[1];
+  assert.ok(wide, 'the story asks for 901 px and up');
+  assert.match(source, new RegExp(`\\b${wide}\\.addEventListener\\('change'`));
+  assert.match(source, /setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(source, /cloneNode\(true\)/);
+  assert.match(source, /rootMargin: '-45% 0px -45% 0px'/);
+  assert.match(source, /threshold: 0?\.45\b/, 'the cards play once nearly half on screen');
+});
+
+test('the story dims by colour only, to the contrast tokens', () => {
+  const css = read('css/enhance.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
+  assert.ok(rules.some(([selector, body]) => /\.step h3$/.test(selector) && body.includes('var(--dim-large)')), 'a dim title');
+  assert.ok(rules.some(([selector, body]) => /\.step p$/.test(selector) && body.includes('var(--dim-small)')), 'dim words');
+  for (const [selector, body] of rules) {
+    if (/\.step(?![\w-])/.test(selector)) assert.doesNotMatch(body, /(^|[\s;])opacity\s*:/, `${selector} sets no opacity`);
+  }
+  const crossfade = 'transition: opacity .5s, scale .7s var(--ease)';
+  assert.equal(css.split(crossfade).length - 1, 1, 'the stage crossfades its pictures');
+  const allowed = blocksOf(css, '@media (prefers-reduced-motion: no-preference)');
+  for (const { index } of css.matchAll(/transition\s*:/g)) {
+    assert.ok(allowed.some(([start, end]) => index > start && index < end), `the transition at ${index} waits for motion to be allowed`);
+  }
+});
+
+test('below.js loads how.js', () => {
+  assert.match(read('js/below.js'), /await Promise\.all\(\[[^\]]*import\('\.\/how\.js'\)[^\]]*\]\);/);
 });

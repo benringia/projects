@@ -1,0 +1,30 @@
+// The timings behind How I work's pictures (js/how.js), kept free of the page so the tests can run them.
+
+// A picture plays by itself once, and is back at its last frame within 5 s (WCAG 2.2.2): it aims for 4.8 s, like the
+// live screens, leaving room for a timer that fires late.
+export const PLAY_MS = 4800;
+
+// Design: the same page at a phone's, a tablet's and a desktop's width. The frame eases to each width in 0.8 s.
+export const DESIGN_FRAMES = [{ at: 0, w: 'phone' }, { at: 1500, w: 'tablet' }, { at: 3000, w: 'desk' }];
+export const FRAME_EASE_MS = 800;
+
+// Build: the test run's lines come in one every 0.5 s, then the review rises in over 0.6 s.
+export const BUILD_FRAMES = [{ at: 0, lines: 1 }, { at: 500, lines: 2 }, { at: 1000, lines: 3 }, { at: 1700, lines: 3, review: true }];
+export const REVIEW_RISE_MS = 600;
+
+// Measure: the numbers count up from zero in 1.4 s.
+export const COUNT_MS = 1400;
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+// The frame showing `ms` into a pass: the last one that has started, or the first before the pass starts.
+export const frameAt = (frames, ms) => frames.findLast((frame) => frame.at <= ms) ?? frames[0];
+
+// A number `ms` into its count: quick at first, slowing down, and landing exactly on its value.
+export const countAt = (value, digits, ms) => {
+  const k = clamp(ms / COUNT_MS, 0, 1);
+  return (value * (1 - (1 - k) ** 3)).toFixed(digits);
+};
+
+// When a pass is over: its last frame, plus the time that frame takes to settle.
+export const passEnds = (frames, settleMs) => frames.at(-1).at + settleMs;
