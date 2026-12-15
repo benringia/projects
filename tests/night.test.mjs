@@ -715,10 +715,27 @@ test("a stage holding a picture live.js already tilts gets the light but never -
   const source = read('js/stage.js');
   assert.ok(source.includes(`.flat[data-live="tilt"]`), 'it looks for the tilting picture');
   assert.match(source, /dataset\.lean === 'on'/, 'both lean writes wait for the lean flag');
-  const writes = [...source.matchAll(/setProperty\('--r[xy]'/g)].length;
-  const guarded = source.split('\n').filter((line, i, lines) => /setProperty\('--r[xy]'/.test(line)).length;
-  assert.equal(writes, guarded);
-  assert.match(source, /querySelector\('\.flat\[data-live="tilt"\]'\) \? 'off'|!element\.querySelector\('\.flat\[data-live="tilt"\]'\) \? 'on' : 'off'/);
+  // Every --rx or --ry write sits in a block that opens on the lean flag: an if on dataset.lean, or a loop over [data-lean="on"]
+  const lines = source.split('\n');
+  // The line that opens the innermost block around line i
+  const opener = (i) => {
+    let depth = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      for (const char of [...lines[j]].reverse()) {
+        if (char === '}') depth++;
+        if (char === '{' && depth-- === 0) return lines[j];
+      }
+    }
+    return '';
+  };
+  let writes = 0;
+  lines.forEach((line, i) => {
+    if (!/setProperty\('--r[xy]'/.test(line)) return;
+    writes++;
+    assert.match(opener(i), /^\s*(if|for) \(.*(dataset\.lean === 'on'|\[data-lean="on"\])/, `line ${i + 1} writes the lean outside the lean flag's block`);
+  });
+  assert.ok(writes >= 4, 'the lean is written and settled');
+  assert.match(source, /element\.dataset\.lean = leans && !element\.querySelector\('\.flat\[data-live="tilt"\]'\) \? 'on' : 'off';/);
 });
 
 test("the page's light follows the spread in the middle of the screen, gold elsewhere, easing over 1.2 s only for people who allow motion", () => {
@@ -839,4 +856,5 @@ test("the hero's content leaves with the hero, on one timeline", () => {
   assert.match(block, /\.hero \{[^}]*view-timeline: --hero block;/);
   assert.match(block, /\.hero-grid, \.hero-facts \{[^}]*hero-leave linear both; animation-timeline: --hero; animation-range: exit 0% exit 90%;/);
   assert.doesNotMatch(block, /\.hero-grid[^{]*\{[^}]*animation-timeline: view\(\)/, 'never the content own exit');
+  assert.doesNotMatch(block, /\.hero-facts[^{]*\{[^}]*animation-timeline: view\(\)/, 'never the fact row own exit');
 });
