@@ -75,3 +75,33 @@
   .peek { transition: opacity .25s, scale .4s var(--ease); }
 }
 @media (hover: none) { .peek { display: none; } }
+
+/* The lights (js/stage.js, js/ambient.js). The page's light takes the colour of the project in the middle of the screen */
+@property --amb { syntax: '<color>'; inherits: true; initial-value: #f2c14e; }
+.ambient {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(50% 60% at 88% 28%, color-mix(in oklab, var(--amb) 16%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 6% 85%, color-mix(in oklab, var(--amb) 9%, transparent), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { transition: --amb 1.2s var(--ease); }
+}
+
+/* A stage leans toward the pointer and is lit in its colour under it; a section is lit in gold */
+.spread figure { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+@media (prefers-reduced-motion: no-preference) {
+  .spread figure { transition: transform 250ms ease-out; }
+  .spread figure::before, .section::before { transition: opacity .3s; }
+}
+.spread figure::before, .section::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+}
+.spread figure::before {
+  background: radial-gradient(460px circle at var(--mx) var(--my), color-mix(in oklab, var(--hue) 30%, transparent), transparent 70%);
+}
+.section::before {
+  z-index: -1;
+  background: radial-gradient(620px circle at var(--mx) var(--my), color-mix(in oklab, var(--gold) 13%, transparent), transparent 70%);
+}
+.spread figure.is-lit::before, .section.is-lit::before { opacity: 1; }

@@ -35,3 +35,12 @@ export const FOLLOW = 0.16;
 export const PEEK_OFFSET = { x: 28, y: -110 };
 export const followStep = (current, target, k = FOLLOW) => current + (target - current) * k;
 export const peekTilt = (dx) => clamp(dx * 0.06, -8, 8);
+
+// A project's stage leans toward the pointer: the pointer's place in the box, from -0.5 to 0.5 each way (as tiltFor in
+// js/live-rules.js works it out), turns into degrees (at most 2.5 up and down, 3.5 sideways, the hero cards' direction)
+// and the light's place in px inside the box.
+export const leanFor = (clientX, clientY, { left, top, width, height }) => {
+  const x = width > 0 ? clamp((clientX - left) / width - 0.5, -0.5, 0.5) : 0;
+  const y = height > 0 ? clamp((clientY - top) / height - 0.5, -0.5, 0.5) : 0;
+  return { rx: -y * 5, ry: x * 7, mx: clamp(clientX - left, 0, width), my: clamp(clientY - top, 0, height) };
+};

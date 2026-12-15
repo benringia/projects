@@ -11,4 +11,4 @@ const loaded = new Promise((resolve) => {
 document.head.append(enhance);
 await loaded;
 
-await Promise.all([import('./how.js'), import('./list.js')]);
+await Promise.all([import('./how.js'), import('./list.js'), import('./stage.js'), import('./ambient.js')]);

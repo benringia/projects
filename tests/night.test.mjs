@@ -9,7 +9,7 @@ import { buildSite } from '../site/render.mjs';
 import * as data from '../site/data.mjs';
 import { belowNow, isPill } from '../js/page-rules.js';
 import {
-  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, FOLLOW, PEEK_OFFSET, PLAY_MS, REVIEW_RISE_MS, countAt, frameAt, followStep, passEnds, peekTilt,
+  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, FOLLOW, PEEK_OFFSET, PLAY_MS, REVIEW_RISE_MS, countAt, frameAt, followStep, passEnds, peekTilt, leanFor,
 } from '../js/night-rules.js';
 
 const HUES = ['gold', 'motion', 'shopify', 'email', 'ai'];
@@ -542,4 +542,74 @@ test('the follow picture is decorative and only for a mouse or pen', () => {
 
 test('below.js loads list.js', () => {
   assert.match(read('js/below.js'), /await Promise\.all\(\[[^\]]*import\('\.\/list\.js'\)[^\]]*\]\);/);
+});
+
+test('a stage leans toward the pointer, at most 2.5 degrees up and down and 3.5 sideways', () => {
+  const box = { left: 0, top: 0, width: 200, height: 100 };
+  const middle = leanFor(100, 50, box);
+  assert.equal(Math.abs(middle.rx), 0);
+  assert.equal(Math.abs(middle.ry), 0);
+  const corner = leanFor(0, 0, box);
+  assert.equal(corner.rx, 2.5);
+  assert.equal(corner.ry, -3.5);
+  const far = leanFor(-500, 999, box);
+  assert.equal(far.rx, -2.5);
+  assert.equal(far.ry, -3.5);
+  assert.equal(far.mx, 0);
+  assert.equal(far.my, 100);
+  for (const value of Object.values(far)) assert.equal(typeof value, 'number');
+});
+
+test('the lean and the stage light are for a mouse or pen and never with reduced motion; the lean reads before it writes', () => {
+  const source = read('js/stage.js');
+  assert.match(source, /'mouse'/);
+  assert.match(source, /'pen'/);
+  assert.ok(source.includes('(hover: hover) and (pointer: fine)'));
+  assert.ok(source.includes('prefers-reduced-motion'));
+  const body = /const frame = \(\) => \{([\s\S]*?)\n  \};/.exec(source)?.[1];
+  assert.ok(body, 'frame() in js/stage.js');
+  const reads = [...body.matchAll(/getBoundingClientRect\(\)/g)].map((match) => match.index);
+  const writes = [...body.matchAll(/\.setProperty\(|\.classList\.(add|remove|toggle)\(/g)].map((match) => match.index);
+  assert.ok(reads.length > 0 && writes.length > 0, 'it reads and writes');
+  assert.ok(Math.max(...reads) < Math.min(...writes), 'every read comes before the first write');
+  assert.match(body, /reducedMotion\.matches/, 'the lean is skipped with reduced motion');
+  assert.match(source, /reducedMotion\.addEventListener\('change'/, 'a lean settles when reduced motion turns on');
+});
+
+test("a stage holding a picture live.js already tilts gets the light but never --rx or --ry", () => {
+  const source = read('js/stage.js');
+  assert.ok(source.includes(`.flat[data-live="tilt"]`), 'it looks for the tilting picture');
+  assert.match(source, /dataset\.lean === 'on'/, 'both lean writes wait for the lean flag');
+  const writes = [...source.matchAll(/setProperty\('--r[xy]'/g)].length;
+  const guarded = source.split('\n').filter((line, i, lines) => /setProperty\('--r[xy]'/.test(line)).length;
+  assert.equal(writes, guarded);
+  assert.match(source, /querySelector\('\.flat\[data-live="tilt"\]'\) \? 'off'|!element\.querySelector\('\.flat\[data-live="tilt"\]'\) \? 'on' : 'off'/);
+});
+
+test("the page's light follows the spread in the middle of the screen, gold elsewhere, easing over 1.2 s only for people who allow motion", () => {
+  const source = read('js/ambient.js');
+  assert.match(source, /setAttribute\('aria-hidden', 'true'\)/);
+  assert.ok(source.includes("-45% 0px -45% 0px"));
+  assert.match(source, /setProperty\('--amb'/);
+  assert.match(source, /removeProperty\('--amb'\)/);
+  const css = read('css/enhance.css');
+  assert.match(css, /@property --amb \{[^}]*initial-value: #f2c14e;/);
+  assert.match(css, /var\(--amb\) 16%/);
+  assert.match(css, /var\(--amb\) 9%/);
+  const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');
+  assert.doesNotMatch(outside, /--amb 1\.2s/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*:root \{ transition: --amb 1\.2s var\(--ease\); \}/);
+});
+
+test("the pointer's gold light is 13% and 620 px; a stage's light is its colour at 30% and 460 px", () => {
+  const css = read('css/enhance.css');
+  assert.match(css, /\.section::before \{[^}]*radial-gradient\(620px circle at var\(--mx\) var\(--my\), color-mix\(in oklab, var\(--gold\) 13%, transparent\), transparent 70%\)/);
+  assert.match(css, /\.spread figure::before \{[^}]*radial-gradient\(460px circle at var\(--mx\) var\(--my\), color-mix\(in oklab, var\(--hue\) 30%, transparent\), transparent 70%\)/);
+  assert.match(css, /\.spread figure \{ transform: rotateX\(var\(--rx, 0deg\)\) rotateY\(var\(--ry, 0deg\)\); \}/);
+});
+
+test('below.js loads stage.js and ambient.js', () => {
+  const below = read('js/below.js');
+  assert.match(below, /import\('\.\/stage\.js'\)/);
+  assert.match(below, /import\('\.\/ambient\.js'\)/);
 });
