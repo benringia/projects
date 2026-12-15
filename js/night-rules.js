@@ -28,3 +28,10 @@ export const countAt = (value, digits, ms) => {
 
 // When a pass is over: its last frame, plus the time that frame takes to settle.
 export const passEnds = (frames, settleMs) => frames.at(-1).at + settleMs;
+
+// More work's follow picture (js/list.js): each frame it closes 16% of the way to the pointer, sits up and to the right
+// of it, and leans with how far behind it is.
+export const FOLLOW = 0.16;
+export const PEEK_OFFSET = { x: 28, y: -110 };
+export const followStep = (current, target, k = FOLLOW) => current + (target - current) * k;
+export const peekTilt = (dx) => clamp(dx * 0.06, -8, 8);

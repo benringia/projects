@@ -55,3 +55,23 @@
   .vis.is-playing .tl { transition: opacity .3s ease-out, translate .3s ease-out; }
   .vis.is-playing .review { transition: opacity .4s, translate .6s var(--ease); }
 }
+
+/* More work's follow picture (js/list.js): a pointer's, never a finger's */
+.peek {
+  position: fixed; top: 0; left: 0; z-index: 40; width: 340px; aspect-ratio: 16 / 10; overflow: hidden;
+  border-radius: 18px; border: 1px solid rgba(255, 255, 255, .16); pointer-events: none; opacity: 0; scale: .7;
+  background: radial-gradient(90% 100% at 20% 0%, color-mix(in oklab, var(--hue, var(--gold)) 70%, #19181c), #19181c 85%);
+  box-shadow: 0 34px 70px -24px rgba(0, 0, 0, .85), 0 0 70px -12px color-mix(in oklab, var(--hue, var(--gold)) 60%, transparent);
+}
+.peek.is-on { opacity: 1; scale: 1; }
+.peek img { display: none; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.peek.has-pic img { display: block; }
+.peek-name {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center;
+  font: 700 2rem/1.05 var(--display, inherit); letter-spacing: -.035em; color: #fff;
+}
+.peek.has-pic .peek-name { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .peek { transition: opacity .25s, scale .4s var(--ease); }
+}
+@media (hover: none) { .peek { display: none; } }

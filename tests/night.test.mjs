@@ -9,7 +9,7 @@ import { buildSite } from '../site/render.mjs';
 import * as data from '../site/data.mjs';
 import { belowNow, isPill } from '../js/page-rules.js';
 import {
-  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, PLAY_MS, REVIEW_RISE_MS, countAt, frameAt, passEnds,
+  BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, FOLLOW, PEEK_OFFSET, PLAY_MS, REVIEW_RISE_MS, countAt, frameAt, followStep, passEnds, peekTilt,
 } from '../js/night-rules.js';
 
 const HUES = ['gold', 'motion', 'shopify', 'email', 'ai'];
@@ -512,4 +512,34 @@ test('a focused row is never dimmed while the mouse points at another', () => {
   const dims = [...css.matchAll(/([^{}]*\.work-list:has\(\.work-row:hover\)[^{}]*)\{/g)].map(([, selector]) => selector.trim());
   assert.ok(dims.length >= 2, 'the names and the small words dim');
   for (const selector of dims) assert.ok(selector.includes('.work-row:not(:hover):not(:focus-within)'), selector);
+});
+
+test('the follow picture closes 16% of the distance a frame', () => {
+  assert.equal(FOLLOW, 0.16);
+  assert.deepEqual(PEEK_OFFSET, { x: 28, y: -110 });
+  assert.equal(followStep(0, 100), 16);
+  assert.equal(followStep(100, 100), 100);
+  assert.equal(followStep(50, 0), 42);
+});
+
+test('the follow picture tilts with its speed, at most 8 degrees', () => {
+  assert.equal(peekTilt(0), 0);
+  assert.equal(peekTilt(50), 3);
+  assert.equal(peekTilt(1000), 8);
+  assert.equal(peekTilt(-1000), -8);
+});
+
+test('the follow picture is decorative and only for a mouse or pen', () => {
+  const source = read('js/list.js');
+  assert.match(source, /aria-hidden/);
+  assert.match(source, /'mouse'/);
+  assert.match(source, /'pen'/);
+  assert.ok(source.includes('(hover: hover) and (pointer: fine)'));
+  assert.ok(source.includes('prefers-reduced-motion'));
+  const css = read('css/enhance.css');
+  assert.match(css, /@media \(hover: none\) \{\s*\.peek \{ display: none; \}/);
+});
+
+test('below.js loads list.js', () => {
+  assert.match(read('js/below.js'), /await Promise\.all\(\[[^\]]*import\('\.\/list\.js'\)[^\]]*\]\);/);
 });
