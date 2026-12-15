@@ -1,6 +1,14 @@
-import './live.js';
 import './hero.js';
 import './deck.js';
+import { belowNow } from './page-rules.js';
+
+// Everything below the hero waits for the first scroll, unless the page opens scrolled or at a link.
+const loadBelow = () => import('./below.js');
+if (belowNow({ scrollY: window.scrollY, hash: location.hash })) {
+  loadBelow();
+} else {
+  addEventListener('scroll', loadBelow, { passive: true, once: true });
+}
 
 // "Copy email" only where the Clipboard API exists; "Email me" works everywhere.
 const copyButton = document.getElementById('copy-email');

@@ -360,9 +360,11 @@ test('the page change animates only for people who allow motion', () => {
 });
 
 test('the stylesheet asks nothing from other sites', () => {
-  const css = read('css/site.css');
-  assert.ok(!/@import/.test(css), 'no @import');
-  assert.ok(!/url\(\s*['"]?https?:/i.test(css), 'no url(http');
+  for (const file of ['css/site.css', 'css/enhance.css']) {
+    const css = read(file);
+    assert.ok(!/@import/.test(css), `${file}: no @import`);
+    assert.ok(!/url\(\s*['"]?https?:/i.test(css), `${file}: no url(http`);
+  }
 });
 
 test('keyboard focus shows on the picker and everywhere else', () => {
@@ -378,7 +380,7 @@ test("each page's first screen is at most 150 KB", () => {
 
 test('the first screen counts the modules the page scripts import', () => {
   const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
-  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js') + gz('js/hero.js') + gz('js/hero-rules.js') + gz('js/deck.js'));
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/hero.js') + gz('js/hero-rules.js') + gz('js/deck.js') + gz('js/live-rules.js') + gz('js/page-rules.js'));
 });
 
 test('the hero cards lean only for a mouse or pen, never with reduced motion, using the live screens\' tiltFor', () => {
@@ -549,7 +551,7 @@ test('live screens stay still with reduced motion, and nothing plays by itself o
   const source = read('js/live.js');
   assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(source, /saveData/);
-  assert.match(read('js/site.js'), /^import '\.\/live\.js';$/m);
+  assert.match(read('js/below.js'), /^import '\.\/live\.js';$/m);
 });
 
 // [start, end] of every @media (prefers-reduced-motion: no-preference) block, by counting braces.
