@@ -130,6 +130,13 @@ h1 span { display: block; }
 .hero-card[data-slot="1"] { --depth: 8; --fan: 26; --rot: 4deg; z-index: 2; width: 58%; aspect-ratio: 16 / 10; top: 0; right: 0; }
 .hero-card[data-slot="2"] { --depth: 5; --fan: -26; --rot: -5deg; z-index: 1; width: 58%; aspect-ratio: 16 / 10; top: 30%; left: 0; }
 .hero-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* The front card's moving picture (js/deck.js), over its still and under its label: a whole page that scrolls, a second
+   view or a clip, both faded in by the script */
+.hero-card > .hero-tour, .hero-card > .hero-view, .hero-card > .hero-clip {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: top;
+}
+.hero-card > .hero-tour { height: auto; }
+.hero-card > .hero-view, .hero-card > .hero-clip { opacity: 0; }
 .hero-card::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: radial-gradient(55% 55% at var(--lx, 50%) var(--ly, 0%), rgba(255, 255, 255, .3), transparent 65%);
@@ -205,7 +212,13 @@ h1 span { display: block; }
 .hero-deck { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12); }
 .hero-dots { display: flex; gap: 6px; }
 .hero-dots[hidden], .hero-pause[hidden] { display: none; }
-.hero-dots i { width: 26px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.hero-dots i { position: relative; width: 26px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+/* Each dot is a card's turn: the ones before the card in front are full, its own fills (only with motion, below) */
+.hero-dots i::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff;
+  transform: scaleX(0); transform-origin: left;
+}
+.hero-dots i.is-done::before { transform: none; }
 .hero-now { flex: 1; min-width: 0; margin: 0; color: #b3b0aa; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero-now strong { margin-right: 6px; color: #fff; font-weight: 600; }
 .hero-now a { display: inline-flex; align-items: center; min-height: 48px; margin-left: 8px; color: #fff; }
@@ -468,6 +481,12 @@ p { text-wrap: pretty; }
   .hero-cards:has(.hero-card:hover) .hero-card:not(:hover, :focus-visible) { opacity: .45; filter: saturate(.6); --s: .97; }
   .hero-card:hover::after { opacity: 1; }
 }
+/* The front card's dot fills over its turn (js/deck.js sets --turn) and holds still while the deck is stopped */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-dots i.is-now::before { animation: hero-dot var(--turn) linear both; }
+  .hero-stage:not(.is-turning) .hero-dots i.is-now::before { animation-play-state: paused; }
+}
+@keyframes hero-dot { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes hero-deal { from { opacity: 0; translate: 0 90px; } }
 @keyframes hero-ping {
   from { outline: 3px solid color-mix(in oklab, var(--hue) 80%, transparent); outline-offset: 0; }

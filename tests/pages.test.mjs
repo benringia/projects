@@ -378,7 +378,7 @@ test("each page's first screen is at most 150 KB", () => {
 
 test('the first screen counts the modules the page scripts import', () => {
   const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
-  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js') + gz('js/hero.js') + gz('js/hero-rules.js'));
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js') + gz('js/hero.js') + gz('js/hero-rules.js') + gz('js/deck.js'));
 });
 
 test('the hero cards lean only for a mouse or pen, never with reduced motion, using the live screens\' tiltFor', () => {
@@ -799,6 +799,7 @@ test('each hero card names its project, its slot and what it plays', () => {
       assert.equal(attr(tag, 'data-project'), projectId, `${id}: card ${i} project`);
       assert.equal(attr(tag, 'data-slot'), String(i), `${id}: card ${i} slot`);
       assert.equal(attr(tag, 'data-deck'), live.live, `${id}: card ${i} kind`);
+      assert.equal(textOf(attr(tag, 'data-name') ?? ''), briefName(data.PROJECTS[projectId].name), `${id}: card ${i} brief name`);
       assert.equal(attr(tag, 'data-live-src'), live.src ? rootHref(id, live.src) : undefined, `${id}: card ${i} file`);
       assert.ok(!/\sdata-live=/.test(tag), `${id}: card ${i} has no data-live`);
     });
@@ -899,4 +900,56 @@ test('each tab label is its own layer after the pill, and the track hands its na
   assert.ok(rule, 'the none rule for pill and labels sits in the 490px container query');
   const blocks = noPreferenceBlocks(css);
   assert.ok(blocks.some(([start, end]) => rule.index > start && rule.index < end), 'and in the no-preference block');
+});
+
+// js/deck.js without its comments, so a word in a comment proves nothing.
+const deckSource = () => read('js/deck.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
+
+test('the deck runs only for people who allow motion and never on Data Saver', () => {
+  const source = deckSource();
+  for (const name of ['deckAllowed', 'deckRuns', 'nextOrder', 'readPaused', 'TURN_MS']) {
+    assert.match(source, new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '\\./hero-rules\\.js';`), name);
+  }
+  assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(source, /navigator\.connection\?\.saveData/);
+  // Blocked storage throws: sessionStorage is read only through readPaused, which catches, and written only in a try.
+  const uses = source.match(/sessionStorage/g)?.length ?? 0;
+  const reads = source.match(/readPaused\(\(key\) => sessionStorage\.getItem\(key\)\)/g)?.length ?? 0;
+  const writes = source.match(/try \{\s*sessionStorage\.setItem\(PAUSE_KEY, [^;]*\);\s*\} catch/g)?.length ?? 0;
+  assert.ok(reads === 1 && writes === 1, `read ${reads}, guarded writes ${writes}`);
+  assert.equal(uses, reads + writes, 'no other use of sessionStorage');
+  assert.match(read('js/site.js'), /^import '\.\/deck\.js';$/m);
+  assert.ok(read('js/site.js').indexOf("import './deck.js';") > read('js/site.js').indexOf("import './hero.js';"), 'after hero.js');
+});
+
+test('the deck never moves the cards in the markup', () => {
+  const source = deckSource();
+  assert.match(source, /dataset\.slot\s*=/);
+  for (const move of ['insertBefore', 'prepend(', '.before(', '.after(', 'replaceChildren', 'insertAdjacent']) {
+    assert.ok(!source.includes(move), move);
+  }
+});
+
+test("the deck's pause is a real button whose label says what it will do", () => {
+  const source = deckSource();
+  assert.match(source, /import \{[^}]*\bpauseLabel\b[^}]*\} from '\.\/hero-rules\.js';/);
+  assert.match(source, /\.textContent = pauseLabel\(paused\)/);
+  assert.doesNotMatch(source, /aria-pressed|ariaPressed/);
+});
+
+test('the dots fill only for people who allow motion', () => {
+  const css = siteCss();
+  const blocks = noPreferenceBlocks(css);
+  const inside = (index) => blocks.some(([start, end]) => index > start && index < end);
+  let fills = 0;
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const [, selector, body] = match;
+    if (!/\.hero-dots/.test(selector) || !/animation/.test(body)) continue;
+    assert.ok(inside(match.index), selector.trim());
+    if (/animation:\s*hero-dot var\(--turn\)/.test(body)) fills++;
+  }
+  assert.equal(fills, 1, 'the dot in front fills over the turn');
+  assert.match(css, /\.hero-stage:not\(\.is-turning\) \.hero-dots i\.is-now::before\s*\{[^}]*animation-play-state:\s*paused/);
+  assert.match(css, /\.hero-dots i\.is-done::before\s*\{/);
+  assert.match(css, /@keyframes hero-dot\b/);
 });

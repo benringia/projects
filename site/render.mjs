@@ -85,13 +85,14 @@ const heroPicture = (id, picture, i) => {
 };
 
 // Three projects in the stage, each a link to its project further down: slot 0 is the front one. What a card plays goes in
-// data-deck (never data-live, which js/live.js wires); data-live-src names its moving file.
+// data-deck (never data-live, which js/live.js wires); data-live-src names its moving file. data-name is the brief name
+// js/deck.js shows under the cards when the card comes to the front.
 const renderHeroCards = (id, { ROLES, PROJECTS }) => html`<div class="hero-cards">
             ${lines(heroCards(id, ROLES).map(({ projectId }, i) => {
     const project = PROJECTS[projectId];
     const { live, src } = heroLive(project.picture);
     const file = src ? html` data-live-src="${fileUrl(id, src)}"` : '';
-    return html`<a class="hero-card" href="#project-${projectId}" data-hue="${project.hue}" data-project="${projectId}" data-slot="${i}" data-deck="${live}"${file}>${heroPicture(id, project.picture, i)}<span class="hero-tag"><strong>${project.short}</strong> <span class="go">See project</span><span class="visually-hidden">: ${project.name}</span>${icon('arrow')}</span></a>`;
+    return html`<a class="hero-card" href="#project-${projectId}" data-hue="${project.hue}" data-project="${projectId}" data-name="${briefName(project.name)}" data-slot="${i}" data-deck="${live}"${file}>${heroPicture(id, project.picture, i)}<span class="hero-tag"><strong>${project.short}</strong> <span class="go">See project</span><span class="visually-hidden">: ${project.name}</span>${icon('arrow')}</span></a>`;
   }), '            ')}
           </div>`;
 
