@@ -11,8 +11,11 @@ files are committed, because Pages serves them as they are. No npm packages: the
 built-ins only.
 
 Every page works with JavaScript off. The scripts only add small things: `js/site.js` shows Copy email, and
-`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/hero.js` leans the hero cards
-toward a mouse or pen; without it they still lift and glow. `js/live.js` brings the project
+`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/hero.js` drifts the hero cards
+toward a mouse or pen, moves the gold light with it, fans the cards as you scroll and centres the current tab in the
+picker; without it they still lift and glow. `js/deck.js` turns the deck every 4 s, plays the front card's project, and
+holds on hover (a fine pointer only), keyboard focus, the hero leaving the screen, a hidden tab or Pause; without it the
+three cards stay as built. `js/live.js` brings the project
 screens to life when pointed at or tabbed to, and the big ones for up to 5 s once they are on screen; without it the
 still screens show.
 
@@ -34,8 +37,10 @@ still screens show.
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and all page styles |
 | `css/og.css` | the share cards' styles |
-| `js/site.js` | Copy email; loads `js/live.js` and `js/hero.js` |
-| `js/hero.js` | the hero cards lean toward a mouse or pen, lit where it points; never on touch or with reduced motion |
+| `js/site.js` | Copy email; loads `js/live.js`, `js/hero.js` and `js/deck.js` |
+| `js/hero.js` | the hero cards drift toward a mouse or pen, the gold light follows, the cards fan on scroll, and the current tab is centred in the picker track; the drift and the fan never on touch or with reduced motion |
+| `js/hero-rules.js` | the deck's and the drift's pure rules (`TURN_MS`, `nextOrder`, `deckAllowed`, `deckRuns`, `PAUSE_KEY`, `readPaused`, `pauseLabel`, `frontTourMs`, `parallaxFor`, `fanFor`), free of the page so the tests can run them |
+| `js/deck.js` | the deck turns every 4 s and the front card plays its project; it holds on hover, focus, the hero off screen, a hidden tab or Pause, which is kept for the visit in `sessionStorage` (the deck still runs if storage throws); never with reduced motion or Data Saver |
 | `js/live.js` | the live screens: a project's picture plays when pointed at or focused (a tour down the page, an app's second view, a clip, a tilt); a big one also plays by itself once nearly all on screen with the page still, and is back at rest within 5 s (WCAG 2.2.2), never with Data Saver or reduced motion |
 | `js/live-rules.js` | the live screens' timings and rules, free of the page so the tests can run them |
 | `js/old-links.js` | start page only: old `#tab` links to their new places |
@@ -214,8 +219,10 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 - Banned words: seamless, elevate, crafted, passionate, delve, cutting-edge, innovative, robust, leverage,
   pixel-perfect, world-class, unlock, empower, journey, bespoke, meticulous, stunning.
 - Look: the hero is the page's one bold thing (Ben's call, 2026-12-10). Only it may use the availability pill with its
-  green dot, the two soft lights in its dark band (gradients), the cards' shadows and coloured glows, and rounded pill
-  buttons (the picker, the card labels). Below it the page stays quiet: no gradients, no identical rounded cards,
+  green dot, the two soft lights in its dark band (gradients: gold top right and orange at the bottom, on graphite
+  `#131316`), the stage panel's glass, the cards' shadows and coloured glows, and rounded pill buttons (the picker, the
+  card labels). The colours are graphite and pink (`--paper #f3f3f1`, `--ink #19181c`, `--ai #d23f7a`); no purple.
+  The deck is the one thing that moves past 5 s, and it has Pause (WCAG 2.2.2). Below it the page stays quiet: no gradients, no identical rounded cards,
   drop shadows only on a button that is pointed at, and Read more boxes flat and tinted. The scenes draw a computer and
   a phone, so their backdrop gradient and device shadows are part of the picture. The test "gradients belong to the
   hero and the scenes" holds this.
@@ -229,14 +236,20 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 
 `node --test "tests/*.test.mjs"` from the root (or `npm test`). Run them before every commit.
 - `tests/site.test.mjs`: the pure modules (`html`, `safeUrl`, page paths and links, the More than picks, the old tab
-  links, the hero cards' picks, the live screens' timings and tilt) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
+  links, the hero cards' picks, the live screens' timings and tilt; the picker's short labels, the fact row,
+  `briefName`, `heroLive`; the deck's rules: `nextOrder`, `deckAllowed`, `deckRuns`, `readPaused` (false when storage
+  throws), `pauseLabel`, `frontTourMs`; the drift and fan: `parallaxFor`, `fanFor`) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
   updated date).
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
   stylesheet loading only the repo's own).
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
   hero (pill, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
-  Copy email, motion and focus rules, the first screen's weight, the share pictures and cards, the old site's files
+  Copy email, motion and focus rules, the stage (picker, cards and deck bar in order, the fact row, the deck bar's two
+  rows with room kept for Pause, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
+  view transition names (one per card, the tab labels their own layers, the slide only with motion allowed), the deck
+  (allowed only with motion and no Data Saver, `:hover` trusted only for a pointer that hovers, a real Pause button,
+  the markup never reordered), no purple left and the text colours at 4.5:1, the first screen's weight, the share pictures and cards, the old site's files
   gone, and no Markdown file that could break the Pages build.
 - `tests/portfolio.test.mjs`: `emails/` sends visitors on to the new sites, and the resume page offers its PDF.
 - `tests/privacy.test.mjs`: no file holds a term listed in `~/.private-terms` (outside every repo, since the terms are

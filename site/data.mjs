@@ -9,7 +9,7 @@ export const SITE = {
   github: 'https://github.com/benringia',
   code: 'https://github.com/benringia/projects',
   behance: 'https://www.behance.net/maxmaaxx',
-  updated: '2026-12-07',
+  updated: '2026-12-15',
 };
 
 export const ROLES = [
