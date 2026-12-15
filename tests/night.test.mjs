@@ -486,9 +486,9 @@ test('the pointed-at row and the dimmed rows keep their contrast', () => {
     const pill = mixOklab(hueHex(css, hue), '#ffffff', 0.75);
     assert.ok(contrast(hexToRgb(onLight), pill) >= 4.5, `${hue} open pill`);
   }
-  const dim = css.match(/\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\) \.row-name \{[^}]*color: var\(--dim-large\)/);
+  const dim = css.match(/\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\):not\(:focus-within\) \.row-name \{[^}]*color: var\(--dim-large\)/);
   assert.ok(dim, 'dimmed names use --dim-large');
-  assert.match(css, /\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\) :is\(\.row-kind[^{]*\{[^}]*color: var\(--dim-small\)/);
+  assert.match(css, /\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\):not\(:focus-within\) :is\(\.row-kind[^{]*\{[^}]*color: var\(--dim-small\)/);
 });
 
 test('a focused row lights like a pointed-at one, and nothing slides for reduced motion', () => {
@@ -505,4 +505,11 @@ test('a focused row lights like a pointed-at one, and nothing slides for reduced
   for (const { index } of css.matchAll(/\.(row-name|row-open|row-kind|row-stack|work-row)[^{}]*\{[^{}]*transition\s*:/g)) {
     assert.ok(calm.some(([from, to]) => index > from && index < to), `the row transition at ${index} waits for motion to be allowed`);
   }
+});
+
+test('a focused row is never dimmed while the mouse points at another', () => {
+  const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const dims = [...css.matchAll(/([^{}]*\.work-list:has\(\.work-row:hover\)[^{}]*)\{/g)].map(([, selector]) => selector.trim());
+  assert.ok(dims.length >= 2, 'the names and the small words dim');
+  for (const selector of dims) assert.ok(selector.includes('.work-row:not(:hover):not(:focus-within)'), selector);
 });

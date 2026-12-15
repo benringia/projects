@@ -499,8 +499,8 @@ p { text-wrap: pretty; }
   .work-row:is(:hover, :focus-within)::before { opacity: 1; }
   .work-row:is(:hover, :focus-within) .row-name { margin-left: 16px; color: color-mix(in oklab, var(--hue) 45%, var(--ink)); }
   .work-row:is(:hover, :focus-within) .row-open { background: color-mix(in oklab, var(--hue) 75%, #fff); border-color: transparent; color: var(--on-light); }
-  .work-list:has(.work-row:hover) .work-row:not(:hover) .row-name { color: var(--dim-large); }
-  .work-list:has(.work-row:hover) .work-row:not(:hover) :is(.row-kind, .row-stack, .row-open) { color: var(--dim-small); }
+  .work-list:has(.work-row:hover) .work-row:not(:hover):not(:focus-within) .row-name { color: var(--dim-large); }
+  .work-list:has(.work-row:hover) .work-row:not(:hover):not(:focus-within) :is(.row-kind, .row-stack, .row-open) { color: var(--dim-small); }
 }
 .older { margin: 18px 0 0; color: var(--ink-2); }
 
