@@ -962,9 +962,11 @@ const topRules = (css, selector) => {
     .map(([, , body]) => body);
 };
 
-test('the deck bar is two rows: the dots and the now-line, then Pause on its own row at the right', () => {
+test('the deck bar is two rows: the now-line across, then the dots at the left and Pause at the right', () => {
   const css = siteCss();
   assert.ok(topRules(css, '.hero-deck').some((body) => /display:\s*grid/.test(body)), 'the bar is a grid');
+  assert.match(topRules(css, '.hero-now').join(';'), /grid-area:\s*1 \/ 1 \/ 2 \/ 3\b/, 'the now-line has row 1 to itself');
+  assert.match(topRules(css, '.hero-dots').join(';'), /grid-area:\s*2 \/ 1\b/, 'the dots start row 2');
   const pause = topRules(css, '.hero-pause').join(';');
   assert.match(pause, /grid-(area|row):\s*2\b/, 'Pause sits on row 2');
   assert.match(pause, /justify-self:\s*end/, 'at the right');
@@ -988,12 +990,26 @@ test('See project is never clipped: only the name ellipsizes, and the lead and k
   }
 });
 
-test('the bar keeps room for Pause and the dots wherever the deck can run, so nothing moves when they show', () => {
+test('the bar keeps room for Pause\'s row wherever the deck can run, so nothing moves when it shows', () => {
   const css = siteCss();
   const block = mediaBlocks(css).find(({ header }) => /\(scripting: enabled\)/.test(header) && /\(prefers-reduced-motion: no-preference\)/.test(header));
   assert.ok(block, 'a scripting-enabled, no-preference block');
   const body = css.slice(block.start, block.end);
   assert.match(body, /\.hero-deck\s*\{[^}]*grid-template-rows:\s*auto minmax\(48px, auto\)/);
-  // The hidden dots keep their box, unseen, so the now-line doesn't slide right when the script shows them.
-  assert.match(body, /\.hero-dots\[hidden\]\s*\{[^}]*display:\s*flex !important;[^}]*visibility:\s*hidden/);
+});
+
+// At 1440 x 900 the fact row sits right above the fold; the running deck's second row (48 px) must not push it down.
+test('where the deck runs, the stage pays for Pause\'s row itself, so the fact row stays in the first screen', () => {
+  const css = siteCss();
+  const block = mediaBlocks(css).find(({ header }) => /\(scripting: enabled\)/.test(header) && /\(prefers-reduced-motion: no-preference\)/.test(header));
+  const running = css.slice(block.start, block.end);
+  const clampMax = (body) => Number(/height:\s*clamp\(\s*\d+px,[^,()]*,\s*(\d+)px\)/.exec(body)?.[1]);
+  const padTop = (body) => Number(/padding-top:\s*(\d+)px/.exec(body)?.[1]);
+  const ruleIn = (text, selector) => new RegExp(`(?:^|[}\\s])${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? '';
+  const stillCards = clampMax(topRules(css, '.hero-cards').join(';'));
+  const runCards = clampMax(ruleIn(running, '.hero-cards'));
+  const stillPad = padTop(topRules(css, '.hero-deck').join(';'));
+  const runPad = padTop(ruleIn(running, '.hero-deck'));
+  assert.ok(stillCards && runCards && stillPad >= 0 && runPad >= 0, 'both card areas and both bar paddings are set');
+  assert.ok((stillCards - runCards) + (stillPad - runPad) >= 48, `the running deck gives back ${(stillCards - runCards) + (stillPad - runPad)} px of 48`);
 });
