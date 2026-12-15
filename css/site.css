@@ -445,7 +445,7 @@ p { text-wrap: pretty; }
 .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
 .other { position: relative; }
 .other figure {
-  margin: 0 0 16px; padding: 12px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .1); transition: background-color .2s;
+  margin: 0 0 16px; padding: 12px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .1);
   background: radial-gradient(70% 80% at 16% 6%, color-mix(in oklab, var(--hue) 30%, transparent), transparent 70%), var(--surface);
 }
 .other .scene, .other .flat { border-radius: 8px; }

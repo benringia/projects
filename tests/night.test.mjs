@@ -240,6 +240,7 @@ test('the More than cards sit on small stages with 18 px corners', () => {
   const stage = cssBlock(css, '.other figure');
   assert.match(stage, /border-radius:\s*18px/);
   assert.match(stage, /var\(--hue\)/);
+  assert.doesNotMatch(stage, /transition/, 'its light changes a gradient, which no transition can ease');
   assert.match(css, /\.other:hover figure \{[^}]*var\(--hue\)/);
 });
 
