@@ -390,9 +390,26 @@ p { text-wrap: pretty; }
   @view-transition { navigation: auto; }
   ::view-transition-old(headline) { animation: .22s ease-in both rise-out; }
   ::view-transition-new(headline) { animation: .32s cubic-bezier(.2, .9, .3, 1.2) both rise-in; }
+  .hero-card { view-transition-class: hero-card; }
+  .hero-card[data-project="landing"] { view-transition-name: card-landing; }
+  .hero-card[data-project="kiln"] { view-transition-name: card-kiln; }
+  .hero-card[data-project="ompEmail"] { view-transition-name: card-ompEmail; }
+  .hero-card[data-project="foofash"] { view-transition-name: card-foofash; }
+  .hero-card[data-project="devStore"] { view-transition-name: card-devStore; }
+  .hero-card[data-project="testemp"] { view-transition-name: card-testemp; }
+  .hero-card[data-project="game"] { view-transition-name: card-game; }
+  .hero-card[data-project="fish"] { view-transition-name: card-fish; }
+  .hero-card[data-project="ilivfit"] { view-transition-name: card-ilivfit; }
+  .lens-pill { view-transition-name: lens-pill; }
+  ::view-transition-group(*.hero-card) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  ::view-transition-group(lens-pill) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  ::view-transition-new(*.hero-card):only-child { animation: .55s cubic-bezier(.2, .7, .2, 1) both card-deal-in; }
+  ::view-transition-old(*.hero-card):only-child { animation: .2s ease-out both card-fade-out; }
 }
 @keyframes rise-out { to { transform: translateY(-18px); opacity: 0; } }
 @keyframes rise-in { from { transform: translateY(22px); opacity: 0; } }
+@keyframes card-deal-in { from { translate: 0 60px; opacity: 0; } }
+@keyframes card-fade-out { to { opacity: 0; } }
 /* A flat picture leans toward the pointer, lit where the pointer is (js/live.js) */
 @media (prefers-reduced-motion: no-preference) {
   .flat[data-live="tilt"] img {

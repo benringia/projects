@@ -820,3 +820,28 @@ test('the current tab, white on its white pill, has a dark focus ring; the fade 
   assert.ok(/\.lens a\[aria-current="page"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--ink\)/.test(css), 'dark ring on the pill');
   assert.ok(/\.hero \.lens-options\s*\{[^}]*scroll-padding-inline:\s*18px[^}]*mask-image:[^}]*18px/.test(css), 'the fade is 18px and scroll padding matches');
 });
+
+test('every hero card has its own view transition name, one per project', () => {
+  const css = read('css/site.css');
+  for (const id of Object.keys(data.PROJECTS)) {
+    assert.match(css, new RegExp(`\\.hero-card\\[data-project="${id}"\\]\\s*\\{\\s*view-transition-name:\\s*card-${id};`), id);
+  }
+  const names = new Set([...css.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((match) => match[1]));
+  const expected = new Set(['headline', 'lens-pill', ...Object.keys(data.PROJECTS).map((id) => `card-${id}`)]);
+  assert.deepEqual(names, expected);
+});
+
+test('the pill slides and new cards deal in only for people who allow motion', () => {
+  const css = read('css/site.css');
+  const blocks = noPreferenceBlocks(css);
+  const inside = (index) => blocks.some(([start, end]) => index > start && index < end);
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const [, selector, body] = match;
+    // The reduced-motion block's own `(*)` rules switch every transition animation off.
+    if (/::view-transition-(group|old|new)\((?!\*\))/.test(selector) || /::view-transition-(group|old|new)\(\*\.hero-card\)/.test(selector)) {
+      assert.ok(inside(match.index), selector.trim());
+    }
+  }
+  assert.match(css, /::view-transition-new\(\*\.hero-card\):only-child\s*\{[^}]*animation:/);
+  assert.match(css, /::view-transition-old\(\*\.hero-card\):only-child\s*\{[^}]*animation:/);
+});
