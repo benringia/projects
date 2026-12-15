@@ -523,8 +523,8 @@ p { text-wrap: pretty; }
 @property --glow { syntax: '<number>'; inherits: false; initial-value: 1; }
 .contact {
   background:
-    radial-gradient(55% 75% at 12% 15%, rgba(242, 193, 78, calc(.18 * var(--glow))), transparent 70%),
-    radial-gradient(45% 60% at 92% 90%, rgba(210, 63, 122, calc(.26 * var(--glow))), transparent 70%),
+    radial-gradient(55% 75% at 12% 15%, rgba(242, 193, 78, calc(.18 * var(--glow, 1))), transparent 70%),
+    radial-gradient(45% 60% at 92% 90%, rgba(210, 63, 122, calc(.26 * var(--glow, 1))), transparent 70%),
     var(--deep);
   color: #fff; border-top: 0;
 }

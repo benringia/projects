@@ -273,8 +273,9 @@ test('contact sits on the deep dark with the hero\'s two lights, its facts on gl
   assert.match(css, /@property --glow \{ syntax: '<number>'; inherits: false; initial-value: 1; \}/);
   const contact = cssBlock(css, '.contact');
   assert.ok(contact.includes('var(--deep)'));
-  assert.ok(contact.includes('rgba(242, 193, 78, calc(.18 * var(--glow)))'));
-  assert.ok(contact.includes('rgba(210, 63, 122, calc(.26 * var(--glow)))'));
+  assert.ok(contact.includes('rgba(242, 193, 78, calc(.18 * var(--glow, 1)))'));
+  assert.ok(contact.includes('rgba(210, 63, 122, calc(.26 * var(--glow, 1)))'));
+  assert.doesNotMatch(contact, /var\(--glow\)/, 'lit in full where @property is missing');
   const facts = cssBlock(css, '.hire-facts');
   assert.ok(facts.includes('border-radius: 28px') && facts.includes('rgba(255, 255, 255, .05)') && facts.includes('rgba(255, 255, 255, .1)'));
   assert.ok(facts.includes('backdrop-filter: blur('));
