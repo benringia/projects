@@ -16,6 +16,7 @@ export const ROLES = [
   {
     id: 'all',
     label: 'A bit of everything',
+    tab: 'All',
     title: 'Ben Clauser Ringia: frontend developer for motion pages, Shopify and HTML email',
     description: 'Remote frontend developer with 9+ years. GSAP motion pages, Shopify themes, HTML emails for Mailchimp and Klaviyo, and web tools and a Roblox game built with Claude Code.',
     headline: ['I build', 'motion pages,', 'Shopify themes', 'and HTML emails.'],
@@ -28,6 +29,7 @@ export const ROLES = [
   {
     id: 'motion',
     label: 'Motion pages',
+    tab: 'Motion',
     title: 'Ben Clauser Ringia: motion pages with GSAP',
     description: 'Scroll-driven pages in GSAP, with a calm version for anyone who turns motion off, from a frontend developer who also builds Shopify themes, HTML emails and tools with Claude Code.',
     headline: ['I build pages', 'that move', 'as you scroll.'],
@@ -40,6 +42,7 @@ export const ROLES = [
   {
     id: 'shopify',
     label: 'Shopify stores',
+    tab: 'Shopify',
     title: 'Ben Clauser Ringia: Shopify theme developer',
     description: 'Shopify themes written from scratch in Liquid, and client stores on Siteglide, from a frontend developer who also builds motion pages, HTML emails and tools with Claude Code.',
     headline: ['I write', 'Shopify themes', 'from scratch.'],
@@ -52,6 +55,7 @@ export const ROLES = [
   {
     id: 'email',
     label: 'HTML emails',
+    tab: 'Email',
     title: 'Ben Clauser Ringia: HTML email developer',
     description: 'HTML emails that survive Outlook and dark mode, from a frontend developer who also builds Shopify themes, motion pages and tools with Claude Code.',
     headline: ['I hand-code', 'HTML emails that', 'survive Outlook.'],
@@ -64,6 +68,7 @@ export const ROLES = [
   {
     id: 'ai',
     label: 'AI and games',
+    tab: 'AI and games',
     title: 'Ben Clauser Ringia: web tools and a Roblox game built with Claude Code',
     description: 'A Roblox game and web tools built with Claude Code and checked with tests, from a frontend developer who also builds motion pages, Shopify themes and HTML emails.',
     headline: ['I build web tools', 'and a Roblox game', 'with Claude Code.'],
@@ -310,6 +315,13 @@ export const FACTS = [
   ['Time zone', 'UTC+8'],
   ['Hours', 'Overlap with US, UK and Australian teams'],
   ['Replies', 'Usually within a day'],
+];
+
+export const HERO_FACTS = [
+  ['Full-time remote', 'Can start right away'],
+  ['UTC+8', 'Overlaps US, UK and Australian teams'],
+  ['Replies within a day', 'Send me the job post'],
+  ['Claude Code daily', 'Tests first, every change read'],
 ];
 
 export const LEDE = "I'm Ben Clauser Ringia, a frontend developer with nine years of HTML, CSS and JavaScript, working remote from the Philippines (UTC+8).";

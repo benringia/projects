@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
-import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles, heroCards } from '../site/rules.mjs';
+import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles, heroCards, briefName, heroLive } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
 import {
   PHONE_LAG, VIEW_DELAY, VIEW_MS, arrivedAt, autoPlays, intentWait, pointingAt, tiltFor, tourDuration, viewRestAt,
@@ -334,4 +334,30 @@ test('every project has a short kind of two words at most for its hero card labe
     testemp: 'Client store', game: 'Roblox game', fish: 'AI tool', ilivfit: 'Client platform',
   });
   for (const short of Object.values(shorts)) assert.ok(short.split(' ').length <= 2, short);
+});
+
+test('the picker tabs have short labels, in picker order', () => {
+  assert.deepEqual(data.ROLES.map((r) => r.tab), ['All', 'Motion', 'Shopify', 'Email', 'AI and games']);
+});
+test('the hero fact row: four facts, in order', () => {
+  assert.deepEqual(data.HERO_FACTS, [
+    ['Full-time remote', 'Can start right away'],
+    ['UTC+8', 'Overlaps US, UK and Australian teams'],
+    ['Replies within a day', 'Send me the job post'],
+    ['Claude Code daily', 'Tests first, every change read'],
+  ]);
+});
+test('briefName keeps a project name up to its first comma', () => {
+  assert.equal(briefName('Foofash, a pet store and vet clinic'), 'Foofash');
+  assert.equal(briefName('Kiln & Tide, Black Friday early access'), 'Kiln & Tide');
+  assert.equal(briefName('Testemp'), 'Testemp');
+});
+test('heroLive: what each hero card plays', () => {
+  const p = data.PROJECTS;
+  assert.deepEqual(heroLive(p.landing.picture), { live: 'clip', src: 'video/landing-desk.mp4' });
+  assert.deepEqual(heroLive(p.game.picture), { live: 'clip', src: 'video/one-more-pack.mp4' });
+  assert.deepEqual(heroLive(p.fish.picture), { live: 'views', src: 'img/scenes/fish-desk-2.webp' });
+  assert.deepEqual(heroLive(p.foofash.picture), { live: 'tour', src: 'img/scenes/foofash-desk-tour.webp' });
+  assert.deepEqual(heroLive(p.devStore.picture), { live: 'tilt', src: null });
+  assert.throws(() => heroLive({ src: 'x.webp', live: 'spin' }));
 });

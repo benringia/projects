@@ -55,3 +55,12 @@ export const heroCards = (id, roles) => {
   for (const { projectId } of othersFor(id, roles)) if (picks.length < 3 && !picks.includes(projectId)) picks.push(projectId);
   return picks.slice(0, 3).map((projectId) => ({ projectId }));
 };
+
+export const briefName = (name) => name.split(',')[0].trim();
+
+export const heroLive = (picture) => {
+  if (picture.scene) return { live: picture.live, src: sceneFiles(picture.scene, picture.live).desk.live };
+  if (picture.live === 'clip') return { live: 'clip', src: picture.clip };
+  if (picture.live === 'tilt') return { live: 'tilt', src: null };
+  throw new Error(`Unknown live kind: "${picture.live}"`);
+};
