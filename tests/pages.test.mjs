@@ -378,7 +378,7 @@ test("each page's first screen is at most 150 KB", () => {
 
 test('the first screen counts the modules the page scripts import', () => {
   const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
-  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js') + gz('js/hero.js'));
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/live.js') + gz('js/live-rules.js') + gz('js/hero.js') + gz('js/hero-rules.js'));
 });
 
 test('the hero cards lean only for a mouse or pen, never with reduced motion, using the live screens\' tiltFor', () => {
@@ -387,6 +387,44 @@ test('the hero cards lean only for a mouse or pen, never with reduced motion, us
   assert.match(source, /pointerType === 'touch'/);
   assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(read('js/site.js'), /^import '\.\/hero\.js';$/m);
+});
+
+test('the hero follows a mouse or pen only, never touch or reduced motion', () => {
+  const source = read('js/hero.js');
+  assert.match(source, /import \{[^}]*\bparallaxFor\b[^}]*\bfanFor\b[^}]*\} from '\.\/hero-rules\.js';|import \{[^}]*\bfanFor\b[^}]*\bparallaxFor\b[^}]*\} from '\.\/hero-rules\.js';/);
+  assert.match(source, /import \{[^}]*\btiltFor\b[^}]*\} from '\.\/live-rules\.js';/);
+  assert.match(source, /pointerType === 'touch'/);
+  assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(source, /matchMedia\('\(pointer: fine\)'\)/);
+  assert.match(source, /'scroll', [^)]*passive: true/);
+  assert.doesNotMatch(source, /scrollIntoView/);
+});
+
+test("the cards drift and fan by their slot's depth, and the light moves, only for people who allow motion", () => {
+  const css = siteCss();
+  const depth = (slot) => Number(css.match(new RegExp(`\\[data-slot="${slot}"\\][^{]*\\{[^}]*--depth:\\s*(\\d+)`))?.[1]);
+  assert.ok(depth(0) > depth(1) && depth(1) > depth(2) && depth(2) > 0, 'deeper slots drift less');
+  assert.match(css, /\[data-slot="1"\][^{]*\{[^}]*--fan:\s*26;/);
+  assert.match(css, /\[data-slot="2"\][^{]*\{[^}]*--fan:\s*-26;/);
+  assert.match(css, /\[data-slot="0"\][^{]*\{[^}]*--fan:\s*0;/);
+  const card = css.match(/\.hero-card \{[^}]*\}/)[0];
+  assert.match(card, /transform:[^;]*var\(--px[^;]*var\(--sp/);
+  assert.doesNotMatch(card, /(^|[\s;])(translate|scale)\s*:/);
+  const blocks = noPreferenceBlocks(css);
+  let glows = 0;
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const [, selector, body] = match;
+    if (!/\.hero-glow/.test(selector)) continue;
+    if (/transition\s*:|opacity\s*:/.test(body)) {
+      assert.ok(blocks.some(([start, end]) => match.index > start && match.index < end), selector.trim());
+    }
+    if (/gradient/.test(body)) {
+      glows++;
+      assert.match(body, /color-mix\(in oklab, var\(--gold\) 50%, transparent\)/);
+      assert.doesNotMatch(body, /--hue/);
+    }
+  }
+  assert.equal(glows, 1, 'the light has one gradient');
 });
 
 test('the hero cards slide, lean and pulse only for people who allow motion', () => {
