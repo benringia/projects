@@ -162,7 +162,7 @@ h1 span { display: block; }
 
 /* The stage: a glass panel holding the picker, the cards and the deck bar */
 .hero-stage {
-  position: relative; min-width: 0; padding: 18px 22px 16px; border-radius: 28px;
+  position: relative; container-type: inline-size; min-width: 0; padding: 18px 22px 16px; border-radius: 28px;
   border: 1px solid rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
   background: linear-gradient(rgba(255, 255, 255, .07), rgba(255, 255, 255, .02));
 }
@@ -173,6 +173,13 @@ h1 span { display: block; }
   display: flex; gap: 0; list-style: none; margin: 0; padding: 5px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .3);
 }
+/* The tabs fill the track where they fit; where they can't, the track scrolls and fades at both ends */
+.hero .lens-options { overflow-x: auto; scrollbar-width: none; }
+.hero .lens-options::-webkit-scrollbar { display: none; }
+@container (max-width: 490px) {
+  .hero .lens-options { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+}
+.lens a:focus-visible, .hero-now a:focus-visible { outline-offset: -3px; }
 .lens-options li { flex: 1 0 auto; display: flex; }
 .lens a {
   position: relative; isolation: isolate; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -438,8 +445,6 @@ p { text-wrap: pretty; }
   .hero-facts { grid-template-columns: 1fr 1fr; }
   .hero-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
   .work { padding-top: 20px; }
-  .hero .lens-options { overflow-x: auto; scrollbar-width: none; }
-  .hero .lens-options::-webkit-scrollbar { display: none; }
     .index thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .index tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .index td { border: 0; padding: 2px 0; }
@@ -454,7 +459,6 @@ p { text-wrap: pretty; }
   .hero { min-height: calc(100svh - 68px); }
 }
 @media (max-width: 600px) {
-  .hero .lens-options { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
   .hero-now-lead, .hero-now-kind { display: none; }
   .hero-stage { padding: 14px 14px 12px; }
 }

@@ -805,3 +805,12 @@ test("the stage's controls are 48 px to tap", () => {
     assert.ok(found, `${selector} sets min-height: 48px`);
   }
 });
+
+test('the picker track scrolls at every width and fades its ends only where the stage is too narrow for five tabs', () => {
+  const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const top = css.replace(/@(media|container)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  assert.ok(/\.hero \.lens-options\s*\{[^}]*overflow-x:\s*auto/.test(top), 'the track scrolls at every width');
+  assert.ok(!/\.hero \.lens-options\s*\{[^}]*mask-image/.test(top), 'no fade where the tabs fit');
+  assert.ok(/@container \(max-width: \d+px\)\s*\{\s*\.hero \.lens-options\s*\{[^}]*mask-image/.test(css), 'the fade is tied to the stage width');
+  assert.ok(/\.hero-stage\s*\{[^}]*container-type:\s*inline-size/.test(css), 'the stage is the container');
+});
