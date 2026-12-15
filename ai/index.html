@@ -38,6 +38,7 @@
 
   <main id="top">
     <section class="hero" aria-labelledby="headline">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-text">
           <p class="available">Available now for <span class="nowrap">full-time</span> remote work</p>
@@ -51,24 +52,35 @@
             <a class="button" href="mailto:benringia@gmail.com">Email me<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>
           </div>
         </div>
-        <div class="hero-cards">
-          <a class="hero-card" href="#project-game" data-hue="ai"><img src="../img/one-more-pack-s.webp" srcset="../img/one-more-pack-s.webp 640w, ../img/one-more-pack.webp 1000w" sizes="(max-width: 900px) 72vw, min(450px, 33vw)" width="640" height="360" alt="" fetchpriority="high"><span class="hero-tag"><strong>Roblox game</strong> <span class="go">See project</span><span class="visually-hidden">: One More Pack</span><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
-          <a class="hero-card" href="#project-fish" data-hue="ai"><img src="../img/scenes/fish-desk.webp" srcset="../img/scenes/fish-desk-400.webp 400w, ../img/scenes/fish-desk.webp 800w" sizes="(max-width: 900px) 62vw, min(390px, 28vw)" width="800" height="505" alt=""><span class="hero-tag"><strong>AI tool</strong> <span class="go">See project</span><span class="visually-hidden">: Fish, an AI workflow engine</span><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
-          <a class="hero-card" href="#project-ilivfit" data-hue="ai"><img src="../img/scenes/ilivfit-desk.webp" srcset="../img/scenes/ilivfit-desk-400.webp 400w, ../img/scenes/ilivfit-desk.webp 800w" sizes="(max-width: 900px) 62vw, min(390px, 28vw)" width="800" height="505" alt=""><span class="hero-tag"><strong>Client platform</strong> <span class="go">See project</span><span class="visually-hidden">: iLivFit Hub</span><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+        <div class="hero-stage">
+          <nav class="lens" aria-labelledby="lens-title">
+          <p class="lens-title" id="lens-title">What are you hiring for?</p>
+          <ul class="lens-options">
+            <li><a href="../" data-hue="all">All</a></li>
+            <li><a href="../motion/" data-hue="motion">Motion</a></li>
+            <li><a href="../shopify/" data-hue="shopify">Shopify</a></li>
+            <li><a href="../email/" data-hue="email">Email</a></li>
+            <li><a href="./" data-hue="ai" aria-current="page"><span class="lens-pill" aria-hidden="true"></span>AI and games</a></li>
+          </ul>
+        </nav>
+          <div class="hero-cards">
+            <a class="hero-card" href="#project-game" data-hue="ai" data-project="game" data-slot="0" data-deck="clip" data-live-src="../video/one-more-pack.mp4"><img src="../img/one-more-pack-s.webp" srcset="../img/one-more-pack-s.webp 640w, ../img/one-more-pack.webp 1000w" sizes="(max-width: 900px) 72vw, min(450px, 33vw)" width="640" height="360" alt="" fetchpriority="high"><span class="hero-tag"><strong>Roblox game</strong> <span class="go">See project</span><span class="visually-hidden">: One More Pack</span><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+            <a class="hero-card" href="#project-fish" data-hue="ai" data-project="fish" data-slot="1" data-deck="views" data-live-src="../img/scenes/fish-desk-2.webp"><img src="../img/scenes/fish-desk.webp" srcset="../img/scenes/fish-desk-400.webp 400w, ../img/scenes/fish-desk.webp 800w" sizes="(max-width: 900px) 62vw, min(390px, 28vw)" width="800" height="505" alt=""><span class="hero-tag"><strong>AI tool</strong> <span class="go">See project</span><span class="visually-hidden">: Fish, an AI workflow engine</span><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+            <a class="hero-card" href="#project-ilivfit" data-hue="ai" data-project="ilivfit" data-slot="2" data-deck="tour" data-live-src="../img/scenes/ilivfit-desk-tour.webp"><img src="../img/scenes/ilivfit-desk.webp" srcset="../img/scenes/ilivfit-desk-400.webp 400w, ../img/scenes/ilivfit-desk.webp 800w" sizes="(max-width: 900px) 62vw, min(390px, 28vw)" width="800" height="505" alt=""><span class="hero-tag"><strong>Client platform</strong> <span class="go">See project</span><span class="visually-hidden">: iLivFit Hub</span><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+          </div>
+          <div class="hero-deck">
+            <span class="hero-dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+            <p class="hero-now"><span class="hero-now-lead">Now showing</span> <strong>One More Pack</strong> <span class="hero-now-kind">Roblox game</span> <a href="#project-game">See project<span class="visually-hidden">: One More Pack</span></a></p>
+            <button class="hero-pause" type="button" hidden>Pause motion</button>
+          </div>
         </div>
       </div>
-      <div class="wrap">
-        <nav class="lens" aria-labelledby="lens-title">
-        <p class="lens-title" id="lens-title">What are you hiring for?</p>
-        <ul class="lens-options">
-          <li><a href="../" data-hue="all">A bit of everything</a></li>
-          <li><a href="../motion/" data-hue="motion">Motion pages</a></li>
-          <li><a href="../shopify/" data-hue="shopify">Shopify stores</a></li>
-          <li><a href="../email/" data-hue="email">HTML emails</a></li>
-          <li><a href="./" data-hue="ai" aria-current="page">AI and games</a></li>
-        </ul>
-      </nav>
-      </div>
+      <ul class="wrap hero-facts">
+        <li><strong>Full-time remote</strong> <span>Can start right away</span></li>
+        <li><strong>UTC+8</strong> <span>Overlaps US, UK and Australian teams</span></li>
+        <li><strong>Replies within a day</strong> <span>Send me the job post</span></li>
+        <li><strong>Claude Code daily</strong> <span>Tests first, every change read</span></li>
+      </ul>
     </section>
 
     <section id="work" class="work wrap" aria-labelledby="work-title">

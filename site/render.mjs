@@ -1,5 +1,5 @@
 import { html, raw, safeUrl } from './html.mjs';
-import { heroCards, hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
+import { briefName, heroCards, heroLive, hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
 import { icon } from './icons.mjs';
 
 const CSP =
@@ -61,11 +61,11 @@ const renderHeader = (id, { SITE }) => html`<header class="site-header">
   </header>`;
 
 const renderPicker = (id, { ROLES }) => html`<nav class="lens" aria-labelledby="lens-title">
-        <p class="lens-title" id="lens-title">What are you hiring for?</p>
-        <ul class="lens-options">
-          ${lines(ROLES.map((role) => html`<li><a href="${safeUrl(hrefTo(id, role.id))}" data-hue="${role.id}"${role.id === id ? raw(' aria-current="page"') : ''}>${role.label}</a></li>`), '          ')}
-        </ul>
-      </nav>`;
+          <p class="lens-title" id="lens-title">What are you hiring for?</p>
+          <ul class="lens-options">
+            ${lines(ROLES.map((role) => html`<li><a href="${safeUrl(hrefTo(id, role.id))}" data-hue="${role.id}"${role.id === id ? raw(' aria-current="page"><span class="lens-pill" aria-hidden="true"></span>') : raw('>')}${role.tab}</a></li>`), '            ')}
+          </ul>
+        </nav>`;
 
 // A hero card's picture: a scene's computer still, or a flat picture's small copy, cut to the card from the top.
 const HERO_SIZES = ['(max-width: 900px) 72vw, min(450px, 33vw)', '(max-width: 900px) 62vw, min(390px, 28vw)'];
@@ -84,18 +84,34 @@ const heroPicture = (id, picture, i) => {
   return html`<img src="${fileUrl(id, shot.src)}" srcset="${srcset}" sizes="${HERO_SIZES[i === 0 ? 0 : 1]}" width="${shot.width}" height="${shot.height}" alt=""${LOADING[i === 0 ? 'high' : 'eager']}>`;
 };
 
-// Three projects on the right of the hero, each a link to its project further down: the front one is the first.
+// Three projects in the stage, each a link to its project further down: slot 0 is the front one. What a card plays goes in
+// data-deck (never data-live, which js/live.js wires); data-live-src names its moving file.
 const renderHeroCards = (id, { ROLES, PROJECTS }) => html`<div class="hero-cards">
-          ${lines(heroCards(id, ROLES).map(({ projectId }, i) => {
+            ${lines(heroCards(id, ROLES).map(({ projectId }, i) => {
     const project = PROJECTS[projectId];
-    return html`<a class="hero-card" href="#project-${projectId}" data-hue="${project.hue}">${heroPicture(id, project.picture, i)}<span class="hero-tag"><strong>${project.short}</strong> <span class="go">See project</span><span class="visually-hidden">: ${project.name}</span>${icon('arrow')}</span></a>`;
-  }), '          ')}
-        </div>`;
+    const { live, src } = heroLive(project.picture);
+    const file = src ? html` data-live-src="${fileUrl(id, src)}"` : '';
+    return html`<a class="hero-card" href="#project-${projectId}" data-hue="${project.hue}" data-project="${projectId}" data-slot="${i}" data-deck="${live}"${file}>${heroPicture(id, project.picture, i)}<span class="hero-tag"><strong>${project.short}</strong> <span class="go">See project</span><span class="visually-hidden">: ${project.name}</span>${icon('arrow')}</span></a>`;
+  }), '            ')}
+          </div>`;
 
-// The first screen: a dark band with who Ben is, the page's headline, how to reach him, and the picker under it all.
+// Under the cards: which project is in front, and the script's dots and Pause (hidden until it shows them).
+const renderDeckBar = (id, { ROLES, PROJECTS }) => {
+  const { projectId } = heroCards(id, ROLES)[0];
+  const project = PROJECTS[projectId];
+  return html`<div class="hero-deck">
+            <span class="hero-dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+            <p class="hero-now"><span class="hero-now-lead">Now showing</span> <strong>${briefName(project.name)}</strong> <span class="hero-now-kind">${project.short}</span> <a href="#project-${projectId}">See project<span class="visually-hidden">: ${project.name}</span></a></p>
+            <button class="hero-pause" type="button" hidden>Pause motion</button>
+          </div>`;
+};
+
+// The first screen: a dark band with who Ben is, the page's headline and how to reach him, and a glass stage with the
+// picker, the three cards and the deck bar; four facts close it.
 const renderHero = (id, data) => {
   const role = data.ROLES.find((entry) => entry.id === id);
   return html`<section class="hero" aria-labelledby="headline">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-text">
           <p class="available">Available now for <span class="nowrap">full-time</span> remote work</p>
@@ -107,11 +123,15 @@ const renderHero = (id, data) => {
             ${renderButton({ label: 'Email me', href: `mailto:${data.SITE.email}`, icon: 'mail' })}
           </div>
         </div>
-        ${renderHeroCards(id, data)}
+        <div class="hero-stage">
+          ${renderPicker(id, data)}
+          ${renderHeroCards(id, data)}
+          ${renderDeckBar(id, data)}
+        </div>
       </div>
-      <div class="wrap">
-        ${renderPicker(id, data)}
-      </div>
+      <ul class="wrap hero-facts">
+        ${lines(data.HERO_FACTS.map(([title, detail]) => html`<li><strong>${title}</strong> <span>${detail}</span></li>`), '        ')}
+      </ul>
     </section>`;
 };
 

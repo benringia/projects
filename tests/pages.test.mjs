@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as data from '../site/data.mjs';
 import { buildSite } from '../site/render.mjs';
-import { hrefTo, pageUrl, rootHref, othersFor, heroCards } from '../site/rules.mjs';
+import { hrefTo, pageUrl, rootHref, othersFor, heroCards, heroLive, briefName } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
 import { safeUrl } from '../site/html.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -733,4 +733,75 @@ test('every text colour made from a hue reads at 4.5:1 on the paper and on white
   }
   assert.ok(ratio(hexToRgb(ink2), paper) >= 4.5, 'ink-2 on the paper');
   for (const light of ['#d6d4cf', '#b3b0aa']) assert.ok(ratio(hexToRgb(light), ink) >= 4.5, `${light} on the ink`);
+});
+
+const heroOf = (page) => page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+
+test('the stage holds the picker, the three cards and the deck bar, in that order', () => {
+  for (const { id } of PAGES) {
+    const hero = heroOf(pageHtml(id));
+    const at = ['class="hero-stage"', 'aria-labelledby="lens-title"', 'class="hero-cards"', 'class="hero-deck"'].map((needle) => hero.indexOf(needle));
+    assert.ok(at.every((n) => n >= 0) && at.every((n, i) => i === 0 || n > at[i - 1]), `${id}: stage order ${at}`);
+    const picker = hero.match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const links = [...picker.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(([markup]) => markup);
+    assert.deepEqual(links.map((markup) => textOf(markup)), data.ROLES.map((r) => r.tab), `${id}: tabs`);
+    const pills = links.filter((markup) => markup.includes('class="lens-pill"'));
+    assert.equal(pills.length, 1, `${id}: one pill`);
+    assert.ok(pills[0].includes('aria-current="page"'), `${id}: the pill is in the current link`);
+  }
+});
+
+test('each hero card names its project, its slot and what it plays', () => {
+  for (const { id } of PAGES) {
+    const page = pageHtml(id);
+    const cards = heroCardLinks(page);
+    heroCards(id, data.ROLES).forEach(({ projectId }, i) => {
+      const tag = cards[i].match(/<a\b[^>]*>/)[0];
+      const live = heroLive(data.PROJECTS[projectId].picture);
+      assert.equal(attr(tag, 'data-project'), projectId, `${id}: card ${i} project`);
+      assert.equal(attr(tag, 'data-slot'), String(i), `${id}: card ${i} slot`);
+      assert.equal(attr(tag, 'data-deck'), live.live, `${id}: card ${i} kind`);
+      assert.equal(attr(tag, 'data-live-src'), live.src ? rootHref(id, live.src) : undefined, `${id}: card ${i} file`);
+      assert.ok(!/\sdata-live=/.test(tag), `${id}: card ${i} has no data-live`);
+    });
+  }
+});
+
+test('the deck bar names the front card and hides its controls until the script shows them', () => {
+  for (const { id } of PAGES) {
+    const hero = heroOf(pageHtml(id));
+    const front = heroCards(id, data.ROLES)[0].projectId;
+    const deck = hero.match(/<div class="hero-deck">([\s\S]*?)<\/div>/)[1];
+    const now = deck.match(/<p class="hero-now">([\s\S]*?)<\/p>/)[1];
+    assert.equal(textOf(now.match(/<strong>([\s\S]*?)<\/strong>/)[1]), briefName(data.PROJECTS[front].name), `${id}: now showing`);
+    assert.equal(attr(now.match(/<a\b[^>]*>/)[0], 'href'), `#project-${front}`, `${id}: now link`);
+    assert.ok(/<span class="hero-dots"[^>]*\shidden/.test(deck), `${id}: dots hidden`);
+    const button = deck.match(/<button class="hero-pause"[^>]*>([\s\S]*?)<\/button>/);
+    assert.ok(/\shidden/.test(button[0]) && !button[0].includes('aria-pressed'), `${id}: pause hidden, no aria-pressed`);
+    assert.equal(textOf(button[1]), 'Pause motion', id);
+  }
+});
+
+test('the hero ends with the fact row', () => {
+  for (const { id } of PAGES) {
+    const facts = heroOf(pageHtml(id)).match(/<ul class="wrap hero-facts">([\s\S]*?)<\/ul>/)[1];
+    const items = [...facts.matchAll(/<li><strong>([\s\S]*?)<\/strong> <span>([\s\S]*?)<\/span><\/li>/g)].map((m) => [textOf(m[1]), textOf(m[2])]);
+    assert.deepEqual(items, data.HERO_FACTS.map(([a, b]) => [a, b]), id);
+  }
+});
+
+test("the hero's light is decorative", () => {
+  for (const { id } of PAGES) {
+    const hero = heroOf(pageHtml(id));
+    assert.ok(hero.startsWith('<section class="hero" aria-labelledby="headline">\n      <div class="hero-glow" aria-hidden="true"></div>'), id);
+  }
+});
+
+test("the stage's controls are 48 px to tap", () => {
+  const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const selector of ['.lens a', '.hero-pause', '.hero-now a']) {
+    const found = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(([, sel, body]) =>
+      sel.split(',').some((s) => s.trim() === selector) && /min-height:\s*48px/.test(body));
+    assert.ok(found, `${selector} sets min-height: 48px`);
+  }
 });
