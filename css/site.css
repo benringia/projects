@@ -520,11 +520,11 @@ p { text-wrap: pretty; }
 .timeline strong { display: block; }
 .timeline span { color: var(--ink-2); }
 
-@property --glow { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --lights { syntax: '<number>'; inherits: false; initial-value: 1; }
 .contact {
   background:
-    radial-gradient(55% 75% at 12% 15%, rgba(242, 193, 78, calc(.18 * var(--glow, 1))), transparent 70%),
-    radial-gradient(45% 60% at 92% 90%, rgba(210, 63, 122, calc(.26 * var(--glow, 1))), transparent 70%),
+    radial-gradient(55% 75% at 12% 15%, rgba(242, 193, 78, calc(.18 * var(--lights, 1))), transparent 70%),
+    radial-gradient(45% 60% at 92% 90%, rgba(210, 63, 122, calc(.26 * var(--lights, 1))), transparent 70%),
     var(--deep);
   color: #fff; border-top: 0;
 }
@@ -760,4 +760,4 @@ p { text-wrap: pretty; }
 }
 @keyframes hero-leave { to { opacity: .1; translate: 0 90px; scale: .95; filter: blur(4px); } }
 @keyframes fill { to { scale: 1 1; } }
-@keyframes lights-up { from { --glow: 0; } to { --glow: 1; } }
+@keyframes lights-up { from { --lights: 0; } to { --lights: 1; } }

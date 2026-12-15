@@ -279,17 +279,37 @@ test('the experience line runs down the years and the newest dot is gold', () =>
 
 test('contact sits on the deep dark with the hero\'s two lights, its facts on glass, and the footer continues the dark', () => {
   const css = read('css/site.css');
-  assert.match(css, /@property --glow \{ syntax: '<number>'; inherits: false; initial-value: 1; \}/);
+  assert.match(css, /@property --lights \{ syntax: '<number>'; inherits: false; initial-value: 1; \}/);
   const contact = cssBlock(css, '.contact');
   assert.ok(contact.includes('var(--deep)'));
-  assert.ok(contact.includes('rgba(242, 193, 78, calc(.18 * var(--glow, 1)))'));
-  assert.ok(contact.includes('rgba(210, 63, 122, calc(.26 * var(--glow, 1)))'));
-  assert.doesNotMatch(contact, /var\(--glow\)/, 'lit in full where @property is missing');
+  assert.ok(contact.includes('rgba(242, 193, 78, calc(.18 * var(--lights, 1)))'));
+  assert.ok(contact.includes('rgba(210, 63, 122, calc(.26 * var(--lights, 1)))'));
+  assert.doesNotMatch(contact, /var\(--lights\)/, 'lit in full where @property is missing');
   const facts = cssBlock(css, '.hire-facts');
   assert.ok(facts.includes('border-radius: 28px') && facts.includes('rgba(255, 255, 255, .05)') && facts.includes('rgba(255, 255, 255, .1)'));
   assert.ok(facts.includes('backdrop-filter: blur('));
   assert.match(cssBlock(css, '.site-footer'), /background:\s*var\(--deep\)/);
   assert.match(cssBlock(css, '.section'), /position:\s*relative;[^}]*isolation:\s*isolate/s);
+});
+
+test('a custom property registered with @property is never given a value its syntax refuses', () => {
+  // A registered property set to a value outside its syntax computes to its initial value, so whatever reads it breaks
+  const fits = {
+    '<number>': (value) => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(value),
+    '<color>': (value) => /^(#[0-9a-f]{3,8}|(rgba?|hsla?|oklab|oklch|color-mix|color)\(.*\)|[a-z]+)$/i.test(value),
+  };
+  const sheets = ['css/site.css', 'css/enhance.css'].map((file) => [file, read(file).replace(/\/\*[\s\S]*?\*\//g, '')]);
+  const registered = new Map(sheets.flatMap(([, css]) => [...css.matchAll(/@property --([\w-]+) \{[^}]*syntax: '([^']+)'/g)].map(([, name, syntax]) => [name, syntax])));
+  assert.ok(registered.size >= 2, 'the page light and the contact lights are registered');
+  for (const [name, syntax] of registered) {
+    assert.ok(fits[syntax], `--${name}: a check for ${syntax}`);
+    for (const [file, css] of sheets) {
+      for (const [, value] of css.matchAll(new RegExp(`(?:^|[{;\\s])--${name}\\s*:\\s*([^;}]+)`, 'g'))) {
+        assert.ok(fits[syntax](value.trim()), `${file}: --${name} is registered as ${syntax} but set to "${value.trim()}"`);
+      }
+    }
+  }
+  assert.ok(!registered.has('glow'), "the hero cards' --glow, a shadow list, stays unregistered");
 });
 
 const howOf = (id) => pageHtml(id).match(/<section id="how"[\s\S]*?<\/section>/)[0];
@@ -819,7 +839,7 @@ test("the scroll motion's numbers are the design's", () => {
   has('@keyframes fan { from { opacity: 0; translate: 0 90px; rotate: var(--fan); scale: .94; } }');
   has('@keyframes hero-leave { to { opacity: .1; translate: 0 90px; scale: .95; filter: blur(4px); } }');
   has('@keyframes draw { from { scale: 1 0; } to { scale: 1 1; } }');
-  has('@keyframes lights-up { from { --glow: 0; } to { --glow: 1; } }');
+  has('@keyframes lights-up { from { --lights: 0; } to { --lights: 1; } }');
   const block = scrollBlock();
   assert.match(block, /\.hero-grid, \.hero-facts \{[^}]*hero-leave[^}]*exit 0% exit 90%/);
   assert.match(block, /\.spread > figure \{[^}]*settle[^}]*entry 0% cover 38%/);
