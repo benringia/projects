@@ -690,3 +690,10 @@ test('Read more grows over 0.45 s only where the browser can animate to auto and
   assert.match(block, /\.more::details-content \{[^}]*block-size: 0; overflow: clip; transition: block-size \.45s var\(--ease\), content-visibility \.45s allow-discrete;/);
   assert.match(block, /\.more\[open\]::details-content \{ block-size: auto; \}/);
 });
+
+test("the hero's content leaves with the hero, on one timeline", () => {
+  const block = scrollBlock();
+  assert.match(block, /\.hero \{[^}]*view-timeline: --hero block;/);
+  assert.match(block, /\.hero-grid, \.hero-facts \{[^}]*hero-leave linear both; animation-timeline: --hero; animation-range: exit 0% exit 90%;/);
+  assert.doesNotMatch(block, /\.hero-grid[^{]*\{[^}]*animation-timeline: view\(\)/, 'never the content own exit');
+});

@@ -716,8 +716,8 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     /* Leaving the hero: its content sinks back and dims while the page slides over it; its background stays */
-    .hero { overflow: clip; }
-    .hero-grid, .hero-facts { animation: hero-leave linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; }
+    .hero { overflow: clip; view-timeline: --hero block; }
+    .hero-grid, .hero-facts { animation: hero-leave linear both; animation-timeline: --hero; animation-range: exit 0% exit 90%; }
     .site-header .wrap::after { animation: fill linear both; animation-timeline: scroll(root); }
     /* A project's stage tilts back and settles; its picture drifts slower than the page */
     .spread > figure { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
