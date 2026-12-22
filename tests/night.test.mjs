@@ -123,15 +123,14 @@ test('every text colour reads on the page, the surface and under the lights', ()
 });
 
 // The hero's linen (css/linen.svg) is two layers of white threads; a layer's alpha is a * noise + b, and the noise is at
-// most 1, so a + b is its brightest thread. The hero's text is read on both layers at that peak, the stage's text under
-// the stage's glass too.
-test("the hero's text reads on the linen's brightest threads, and inside the stage under its glass", () => {
+// most 1, so a + b is its brightest thread. The hero's text is read on both layers at that peak, under the hero's gold
+// light at its own peak (rgba(242, 193, 78) is --gold): wherever the light falls, the text still reads.
+test("the hero's text reads on the linen's brightest threads under the hero's gold light", () => {
   const threads = [...read('css/linen.svg').matchAll(/<feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 (\.\d+) 0 0 0 (-\.\d+)"/g)]
     .map(([, a, b]) => [WHITE, Number(a) + Number(b)]);
   assert.equal(threads.length, 2, 'two layers of white threads');
   assert.match(CSS, /\n\.hero \{[^}]*url\(linen\.svg\),\s*#131316;/, 'the linen lies on the paper, under the gold light');
-  const hero = over(PAPER, threads);
-  const stage = over(hero, [[WHITE, strength(CSS, /\n\.hero-stage \{[^}]*linear-gradient\(rgba\(255, 255, 255, (\.\d+)\)/)]]);
+  const hero = over(PAPER, [...threads, [GOLD, strength(CSS, /\n\.hero \{[^}]*radial-gradient\([^,]*, rgba\(242, 193, 78, (\.\d+)\)/)]]);
   // A translucent white text colour is drawn over what is under it, like a light
   const drawn = (color, bg) => {
     const alpha = color.match(/^rgba\(255, 255, 255, (\.\d+)\)$/)?.[1];
@@ -142,8 +141,8 @@ test("the hero's text reads on the linen's brightest threads, and inside the sta
     const ratio = contrast(hexToRgb(color), hexToRgb(bg));
     assert.ok(ratio >= 4.5, `${selector} ${color} on ${bg}: ${ratio.toFixed(2)}:1, needs 4.5:1`);
   };
-  for (const selector of ['.hero .available', '.lede', '.hero-facts li', '.hero-facts strong']) reads(selector, hero);
-  for (const selector of ['.lens-title', '.hero-now', '.hero-now strong']) reads(selector, stage);
+  const texts = ['.hero .available', '.lede', '.hero-now', '.hero-now strong', '.lens-title', '.hero-facts li', '.hero-facts strong'];
+  for (const selector of texts) reads(selector, hero);
 });
 
 test("CLAUDE.md's scripts paragraph names every script the pages run", () => {

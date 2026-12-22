@@ -108,28 +108,28 @@ const renderDeckBar = (id, { ROLES, PROJECTS }) => {
           </div>`;
 };
 
-// The first screen: a dark band with who Ben is, the page's headline and how to reach him, and a glass stage with the
-// picker, the three cards and the deck bar; four facts close it.
+// The first screen: who Ben is, the page's headline in two halves with the three cards and the deck bar between them,
+// how to reach him, then the picker; four facts close it. The h1 stays one sentence in the markup, before the cards:
+// the styles put its halves above and below them.
 const renderHero = (id, data) => {
   const role = data.ROLES.find((entry) => entry.id === id);
+  if (role.headline.length !== 2) throw new Error(`${id}: a headline is two halves, one above the cards and one below`);
   return html`<section class="hero" aria-labelledby="headline">
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
-        <div class="hero-text">
-          <p class="available">Available now for <span class="nowrap">full-time</span> remote work</p>
-          <h1 id="headline">${lines(role.headline.map((line) => html`<span>${line}</span>`), '            ')}</h1>${role.also ? html`
-          <p class="also">${role.also}</p>` : ''}
-          <p class="lede">${data.LEDE}</p>
-          <div class="links hero-links">
-            ${renderButton({ label: 'See my work', href: '#work', icon: 'down' }, { primary: true })}
-            ${renderButton({ label: 'Email me', href: `mailto:${data.SITE.email}`, icon: 'mail' })}
-          </div>
-        </div>
+        <p class="available">Available now for <span class="nowrap">full-time</span> remote work</p>
+        <h1 id="headline">${lines(role.headline.map((line) => html`<span>${line}</span>`), '          ')}</h1>
         <div class="hero-stage">
-          ${renderPicker(id, data)}
           ${renderHeroCards(id, data)}
           ${renderDeckBar(id, data)}
         </div>
+        <p class="lede">${data.LEDE}</p>
+        <div class="links hero-links">
+          ${renderButton({ label: 'See my work', href: '#work', icon: 'down' }, { primary: true })}
+          ${renderButton({ label: 'Email me', href: `mailto:${data.SITE.email}`, icon: 'mail' })}
+        </div>${role.also ? html`
+        <p class="also">${role.also}</p>` : ''}
+        ${renderPicker(id, data)}
       </div>
       <ul class="wrap hero-facts">
         ${lines(data.HERO_FACTS.map(([title, detail]) => html`<li><strong>${title}</strong> <span>${detail}</span></li>`), '        ')}

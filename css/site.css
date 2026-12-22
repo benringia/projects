@@ -99,38 +99,44 @@ a { color: inherit; }
 }
 .button:hover .icon { translate: 3px 0; }
 
-/* Hero: the page's one bold thing. Dark linen (css/linen.svg) with one soft gold light behind the stage, edge to edge */
+/* Hero: the page's one bold thing. Dark linen (css/linen.svg) with one soft gold light behind the cards, edge to edge */
 .hero {
   display: flex; flex-direction: column;
   padding: calc(clamp(32px, 4vw, 52px) + 68px) 0 clamp(20px, 2.5vw, 28px);
   background:
-    radial-gradient(60% 70% at 85% 30%, rgba(242, 193, 78, .12), transparent 70%),
+    radial-gradient(42% 40% at 50% 40%, rgba(242, 193, 78, .1), transparent 70%),
     url(linen.svg),
     #131316;
   color: #fff;
   position: relative; isolation: isolate;
 }
+/* One centred column. The h1 spans three rows and lends them to its two halves (subgrid); the cards take the middle */
 .hero-grid {
-  position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: clamp(32px, 4vw, 48px); align-items: center;
+  position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-content: center; justify-items: center; text-align: center; container-type: inline-size;
+}
+@supports (grid-template-rows: subgrid) {
+  .hero h1 { grid-area: 2 / 1 / span 3; display: grid; grid-template-rows: subgrid; justify-items: center; }
+  .hero h1 > span:first-child { grid-row: 1; }
+  .hero h1 > span:last-child { grid-row: 3; }
+  .hero-stage { grid-area: 3 / 1; }
 }
 .hero-glow { display: none; }
 /* A plain line over the headline: no badge, no status light */
-.hero .available { margin: 0 0 18px; color: var(--ink-2); font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
-/* The headline grows with its column (11.5cqi keeps the widest line, 8.39em, on one line) and with the screen */
-.hero-text { container-type: inline-size; }
+.hero .available { margin: 0 0 14px; color: var(--ink-2); font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+/* The headline grows with the hero (10cqi keeps the widest half, 8.39em, on one line) up to 7rem */
 h1 {
   margin: 0;
-  font: 700 min(clamp(1.75rem, 11.5cqi, 4.9rem), clamp(3rem, 5.4vw, 4.9rem))/.98 var(--display); letter-spacing: -0.035em;
+  font: 700 clamp(2.75rem, 10cqi, 7rem)/.95 var(--display); letter-spacing: -0.035em;
   view-transition-name: headline;
 }
-h1 span { display: block; }
-.lede { max-width: 46ch; margin: 22px 0 28px; color: rgba(255, 255, 255, .78); font-size: 1.2rem; line-height: 1.5; }
-.hero-links { gap: 12px; }
+h1 span { display: block; max-width: 100%; text-wrap: balance; }
+.lede { max-width: 62ch; margin: 20px auto 22px; color: rgba(255, 255, 255, .78); font-size: 1.2rem; line-height: 1.5; }
+.hero-links { justify-content: center; gap: 12px; }
 
 /* The hero cards: three projects fanned out, each a link to its project further down (js/hero.js leans them) */
 .hero { overflow-x: clip; }
-.hero-cards { position: relative; height: clamp(330px, 30vw, 420px); margin-top: 22px; }
+.hero-cards { position: relative; aspect-ratio: 10 / 5.4; }
 .hero-card {
   --rx: 0deg; --ry: 0deg; --s: 1; --lift: 0px;
   position: absolute; display: block; overflow: hidden; border-radius: 16px; color: #fff; text-decoration: none;
@@ -183,15 +189,12 @@ h1 span { display: block; }
   .hero-tag .go { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* The stage: a glass panel holding the picker, the cards and the deck bar */
-.hero-stage {
-  position: relative; container-type: inline-size; min-width: 0; padding: 18px 22px 16px; border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
-  background: linear-gradient(rgba(255, 255, 255, .07), rgba(255, 255, 255, .02));
-}
+/* The stage: the cards and the deck bar, drawn over the h1's empty middle row */
+.hero-stage { position: relative; z-index: 1; container-type: inline-size; width: min(600px, 100%); min-width: 0; margin: 30px 0 12px; }
 
 /* The picker: "What are you hiring for?" over one rounded track; a gold pill sits behind the current tab */
-.lens-title { margin: 0 0 10px 4px; color: var(--ink-2); font-size: .9rem; font-weight: 600; line-height: 1.2; }
+.lens { width: min(760px, 100%); margin-top: 28px; container-type: inline-size; }
+.lens-title { margin: 0 0 10px; color: var(--ink-2); font-size: .9rem; font-weight: 600; line-height: 1.2; }
 .lens-options {
   display: flex; gap: 0; list-style: none; margin: 0; padding: 5px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .3);
@@ -221,10 +224,7 @@ h1 span { display: block; }
 
 /* The deck bar: which project is in front, across the bar, then the dots at the left and Pause at the right. The script
    shows the dots and Pause. Only the name gives way on a short line; the lead, then the kind, drop on a narrow stage */
-.hero-deck {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12);
-}
+.hero-deck { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-top: 8px; }
 .hero-dots { grid-area: 2 / 1; display: flex; gap: 6px; }
 .hero-dots[hidden], .hero-pause[hidden] { display: none; }
 .hero-dots i { position: relative; width: 26px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); overflow: hidden; }
@@ -235,7 +235,7 @@ h1 span { display: block; }
 }
 .hero-dots i.is-done::before { transform: none; }
 .hero-now {
-  grid-area: 1 / 1 / 2 / 3; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0;
+  grid-area: 1 / 1 / 2 / 3; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; margin: 0;
   color: var(--ink-2); font-size: .95rem; white-space: nowrap;
 }
 .hero-now-lead, .hero-now-kind { flex: none; }
@@ -251,11 +251,9 @@ h1 span { display: block; }
    the name, kind and See project can't share a line (311 px at most; a 390 px phone's stage is 320) */
 @container (max-width: 27rem) { .hero-now-lead { display: none; } }
 @container (max-width: 19.75rem) { .hero-now-kind { display: none; } }
-/* Where the deck can run, the bar keeps Pause's row from the start, so nothing moves when the script shows it, and the
-   stage pays for that row (a closer bar, a lower card area), so the fact row stays where the still deck has it */
+/* Where the deck can run, the bar keeps Pause's row from the start, so nothing moves when the script shows it */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .hero-deck { grid-template-rows: auto minmax(48px, auto); padding-top: 4px; }
-  .hero-cards { height: clamp(292px, 30vw - 38px, 382px); }
+  .hero-deck { grid-template-rows: auto minmax(48px, auto); }
 }
 
 /* The fact row under the stage: four short facts divided by hairlines */
@@ -263,7 +261,7 @@ h1 span { display: block; }
   position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none;
   margin-top: clamp(32px, 4vw, 48px); margin-bottom: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, .12);
 }
-.hero-facts li { padding: 20px 20px 4px 0; color: #b3b0aa; font-size: .95rem; line-height: 1.4; }
+.hero-facts li { padding: 20px 20px 4px 0; color: var(--ink-2); font-size: .95rem; line-height: 1.4; }
 .hero-facts li + li { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .12); }
 .hero-facts strong { display: block; margin-bottom: 2px; color: #fff; font-size: 1.05rem; font-weight: 600; }
 
@@ -371,7 +369,7 @@ h1 span { display: block; }
 /* Design B, anti-slop pass */
 p { text-wrap: pretty; }
 .nowrap { white-space: nowrap; }
-.also { margin: 20px 0 0; max-width: 40ch; font-weight: 700; font-size: 1.2rem; line-height: 1.4; }
+.also { margin: 26px auto 0; max-width: 40ch; font-weight: 700; font-size: 1.2rem; line-height: 1.4; }
 .how-main { display: grid; gap: 28px; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; counter-reset: step; }
 .step {
@@ -634,8 +632,7 @@ p { text-wrap: pretty; }
 @media (max-width: 900px) {
   .site-nav { display: none; }
   .site-header.is-pill .wrap { padding-left: 16px; gap: 12px; }
-  .hero-grid, .spread, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
-  .hero-grid { gap: 32px; }
+  .spread, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
   .hero-cards { height: auto; aspect-ratio: 10 / 8.2; }
   .hero-facts { grid-template-columns: 1fr 1fr; }
   .hero-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
@@ -667,9 +664,6 @@ p { text-wrap: pretty; }
   .hero { min-height: 100svh; }
   .spread:nth-child(even) { grid-template-columns: 5fr 7fr; }
   .spread:nth-child(even) > figure { order: 2; }
-}
-@media (max-width: 600px) {
-  .hero-stage { padding: 14px 14px 12px; }
 }
 @media (max-width: 480px) {
   .hero-facts { grid-template-columns: minmax(0, 1fr); }

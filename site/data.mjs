@@ -14,9 +14,10 @@ export const SITE = {
   github: 'https://github.com/benringia',
   code: 'https://github.com/benringia/projects',
   behance: 'https://www.behance.net/maxmaaxx',
-  updated: '2026-12-15',
+  updated: '2026-12-22',
 };
 
+// The five pages. A headline is two halves: the hero shows the first above its cards and the second below them.
 export const ROLES = [
   {
     id: 'all',
@@ -24,7 +25,7 @@ export const ROLES = [
     tab: 'All',
     title: 'Ben Clauser Ringia: frontend developer for motion pages, Shopify and HTML email',
     description: 'Remote frontend developer with 9+ years. GSAP motion pages, Shopify themes, HTML emails for Mailchimp and Klaviyo, and web tools and a Roblox game built with Claude Code.',
-    headline: ['I build', 'motion pages,', 'Shopify themes', 'and HTML emails.'],
+    headline: ['I build pages,', 'stores and emails.'],
     also: null,
     featured: ['game', 'foofash', 'landing', 'kiln'],
     skill: null,
@@ -37,7 +38,7 @@ export const ROLES = [
     tab: 'Motion',
     title: 'Ben Clauser Ringia: motion pages with GSAP',
     description: 'Scroll-driven pages in GSAP, with a calm version for anyone who turns motion off, from a frontend developer who also builds Shopify themes, HTML emails and tools with Claude Code.',
-    headline: ['I build pages', 'that move', 'as you scroll.'],
+    headline: ['I make', 'pages move.'],
     also: 'I also build Shopify themes, HTML emails and tools with Claude Code.',
     featured: ['landing', 'game'],
     skill: 'motion pages',
@@ -50,7 +51,7 @@ export const ROLES = [
     tab: 'Shopify',
     title: 'Ben Clauser Ringia: Shopify theme developer',
     description: 'Shopify themes written from scratch in Liquid, and client stores on Siteglide, from a frontend developer who also builds motion pages, HTML emails and tools with Claude Code.',
-    headline: ['I write', 'Shopify themes', 'from scratch.'],
+    headline: ['I write', 'Shopify themes.'],
     also: 'I also build motion pages, HTML emails and tools with Claude Code.',
     featured: ['foofash', 'devStore', 'testemp'],
     skill: 'Shopify themes',
@@ -63,7 +64,7 @@ export const ROLES = [
     tab: 'Email',
     title: 'Ben Clauser Ringia: HTML email developer',
     description: 'HTML emails that survive Outlook and dark mode, from a frontend developer who also builds Shopify themes, motion pages and tools with Claude Code.',
-    headline: ['I hand-code', 'HTML emails that', 'survive Outlook.'],
+    headline: ['I hand-code', 'HTML emails.'],
     also: 'I also build motion pages, Shopify themes and tools with Claude Code.',
     featured: ['kiln', 'ompEmail'],
     skill: 'HTML emails',
@@ -76,7 +77,7 @@ export const ROLES = [
     tab: 'AI and games',
     title: 'Ben Clauser Ringia: web tools and a Roblox game built with Claude Code',
     description: 'A Roblox game and web tools built with Claude Code and checked with tests, from a frontend developer who also builds motion pages, Shopify themes and HTML emails.',
-    headline: ['I build web tools', 'and a Roblox game', 'with Claude Code.'],
+    headline: ['I build', 'with Claude Code.'],
     also: 'I also build motion pages, Shopify themes and HTML emails.',
     featured: ['game', 'fish', 'ilivfit'],
     skill: 'Claude Code',
@@ -393,7 +394,7 @@ export const HERO_FACTS = [
   ['Claude Code daily', 'Tests first, every change read'],
 ];
 
-export const LEDE = "I'm Ben Clauser Ringia, a frontend developer with nine years of HTML, CSS and JavaScript, working remote from the Philippines (UTC+8).";
+export const LEDE = "I'm Ben, a frontend developer with nine years of HTML, CSS and JavaScript.";
 
 export const HOW = {
   steps: [

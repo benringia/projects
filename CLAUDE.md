@@ -25,7 +25,7 @@ without them every section stays as built. `js/arrive.js`, a small classic scrip
 
 A tab changes the page with a slide, only for people who allow motion (`@view-transition` in `css/site.css`): the
 headline rises in, and the hero cards and the tab labels each have a view transition name, so a card on both pages
-slides to its new place and the white pill moves to the new tab. On a stage too narrow for five tabs the tabs crossfade
+slides to its new place and the gold pill moves to the new tab. On a picker too narrow for five tabs the tabs crossfade
 instead. A page that arrives by a slide skips the cards' first-load deal-in, which would run under the slide and empty
 the cards.
 
@@ -130,7 +130,7 @@ PNGs in `og/` are shot from them by hand.
 2. In Playwright, set a 1200 x 630 viewport with `deviceScaleFactor: 1`. For each id (`all`, `motion`, `shopify`,
    `email`, `ai`) open `http://localhost:8093/tools/og/<id>.html`, wait for `document.fonts.ready`, and check that the
    card fits: `document.documentElement.scrollWidth <= 1200 && document.documentElement.scrollHeight <= 630`, with
-   each headline item on one line. The start page's four-line headline is the tightest.
+   each headline item on one line. The AI page's "with Claude Code." is the widest line.
 3. Take a PNG screenshot to `og/<id>.png`.
 4. Re-save it smaller:
    `python -c "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).save(p, optimize=True)" og/<id>.png`
@@ -263,6 +263,10 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   hides content. A picture that plays by itself ends within 4.8 s and rests on its last frame. The one exception is the
   deck, which keeps turning, so it has Pause (WCAG 2.2.2). The tokens: `--paper #131316`, `--ink #f3f3f1`,
   `--on-light #19181c`, and the project colours `--motion`, `--shopify`, `--email`, `--ai #d23f7a` (pink); no purple.
+  The hero is one centred column (Ben's call, 2026-12-22): each page's headline is two short halves in `site/data.mjs`,
+  the first above the three cards and the second below them, in letters up to 7rem. The h1 stays one sentence in the
+  markup, before the cards; the styles place its halves (subgrid) and draw the cards over its empty middle row, so they
+  take the clicks. A half wider than the AI page's "with Claude Code." needs measuring (`LONGEST_HEADLINE`).
   The hero lies on a dark linen (Ben's call, 2026-12-22): `css/linen.svg`, white threads only, so it adds no colour.
   Its threads are kept faint so the hero's text reads at 4.5:1 on their brightest point; brighten the text, not the
   threads, if a label stops reading. The email page's first screen is within 100 bytes of 150 KB since then.
@@ -287,7 +291,8 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
   hero (availability line, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
-  Copy email, motion and focus rules, the stage (picker, cards and deck bar in order, the fact row, the deck bar's two
+  Copy email, motion and focus rules, the hero's order (the h1, the stage with the cards and the deck bar, the lede,
+  the buttons, the picker), the headline's two halves on either side of the cards, the fact row, the deck bar's two
   rows with room kept for Pause, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
   view transition names (one per card, the tab labels their own layers, the slide only with motion allowed), the
   deal-in skipped on a page that arrives by a slide (`js/arrive.js` in every head), the back cards from 601 to 900 px and
@@ -303,7 +308,7 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
   the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, every text colour at 4.5:1 (3:1 for the
   large dim titles) on the page, the surface and under the lights, drawn as browsers draw them (sRGB source-over, layer
   by layer: the pointer light, a timeline row's hover, the story stage, contact's glass, the hero's text on the
-  linen's brightest threads), colour changes
+  linen's brightest threads under the hero's gold light), colour changes
   instant with reduced motion, every picture pass ending within 4.8 s, the scroll motion (every `animation-timeline`
   inside the one block, nothing outside it hiding content), and the test count.
 - `tests/palette.test.mjs`: the 60-30-10 rule: a project's colour only in a picture's rules, every other colour a

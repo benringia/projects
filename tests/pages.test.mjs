@@ -489,13 +489,14 @@ const mediaBlocks = (css) => [...css.matchAll(/@media([^{]*)\{/g)].map((match) =
 });
 const siteCss = () => read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
-// The widest headline line in ems of the h1's own font (Instrument Sans 700 at -0.035em), measured in Chromium: the
-// AI page's. A headline line with more characters needs measuring again.
-const LONGEST_HEADLINE = { characters: 17, em: 8.39 };
+// The widest headline half in ems of the h1's own font (Instrument Sans 700 at -0.035em), measured in Chromium: the AI
+// page's "with Claude Code." ("stores and emails." has a character more but measures 7.93em). A half with more
+// characters needs measuring again.
+const LONGEST_HEADLINE = { characters: 18, em: 8.08 };
 
-test('every headline line fits its column: the h1 grows with the hero text, never past its longest line', () => {
+test('every headline half fits the hero on one line: the h1 grows with the hero, never past its widest half', () => {
   const css = siteCss();
-  assert.match(css, /\.hero-text\s*\{[^}]*container-type:\s*inline-size/, 'the hero text is a size container');
+  assert.match(css, /\.hero-grid\s*\{[^}]*container-type:\s*inline-size/, 'the hero grid is a size container');
   for (const role of data.ROLES) {
     for (const line of role.headline) assert.ok(line.length <= LONGEST_HEADLINE.characters, `measure "${line}" again`);
   }
@@ -506,6 +507,16 @@ test('every headline line fits its column: the h1 grows with the hero text, neve
     assert.ok(cqi, `the h1 is sized by its column: ${body.trim()}`);
     assert.ok((Number(cqi[1]) / 100) * LONGEST_HEADLINE.em <= 0.98, 'the longest line fits with room to spare');
   }
+});
+
+test('each headline is two halves of one sentence in the h1, shown above and below the cards', () => {
+  for (const role of data.ROLES) assert.equal(role.headline.length, 2, `${role.id}: two halves`);
+  const css = siteCss();
+  const supports = css.match(/@supports \(grid-template-rows: subgrid\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.match(supports, /\.hero h1\s*\{[^}]*grid-area:\s*2 \/ 1 \/ span 3;[^}]*grid-template-rows:\s*subgrid/, 'the h1 spans three rows and lends them to its halves');
+  assert.match(supports, /\.hero h1 > span:last-child\s*\{\s*grid-row:\s*3;/, 'the second half takes the third');
+  assert.match(supports, /\.hero-stage\s*\{\s*grid-area:\s*3 \/ 1;/, 'the stage takes the middle row');
+  assert.match(topRules(css, '.hero-stage').join(';'), /position:\s*relative;\s*z-index:\s*1/, "the stage is drawn over the h1's empty middle, so its cards take the clicks");
 });
 
 test('a card lifts on hover only where a pointer can hover, so a tapped card does not stay lifted on a phone', () => {
@@ -729,7 +740,7 @@ test('the More work note is for screen readers only', () => {
 });
 
 test('the hero says Ben is available, then the headline and one plain lede, the same on every page', () => {
-  const LEDE = "I'm Ben Clauser Ringia, a frontend developer with nine years of HTML, CSS and JavaScript, working remote from the Philippines (UTC+8).";
+  const LEDE = "I'm Ben, a frontend developer with nine years of HTML, CSS and JavaScript.";
   assert.equal(data.LEDE, LEDE);
   for (const { id } of PAGES) {
     const page = pageHtml(id);
@@ -804,11 +815,12 @@ test('no purple is left: none of the old purple values in the stylesheets or the
 
 const heroOf = (page) => page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
 
-test('the stage holds the picker, the three cards and the deck bar, in that order', () => {
+test('the h1, then the stage with the three cards and the deck bar, then the lede, the buttons and the picker', () => {
   for (const { id } of PAGES) {
     const hero = heroOf(pageHtml(id));
-    const at = ['class="hero-stage"', 'aria-labelledby="lens-title"', 'class="hero-cards"', 'class="hero-deck"'].map((needle) => hero.indexOf(needle));
-    assert.ok(at.every((n) => n >= 0) && at.every((n, i) => i === 0 || n > at[i - 1]), `${id}: stage order ${at}`);
+    const order = ['<h1 id="headline">', 'class="hero-stage"', 'class="hero-cards"', 'class="hero-deck"', 'class="lede"', 'class="links hero-links"', 'aria-labelledby="lens-title"'];
+    const at = order.map((needle) => hero.indexOf(needle));
+    assert.ok(at.every((n) => n >= 0) && at.every((n, i) => i === 0 || n > at[i - 1]), `${id}: hero order ${at}`);
     const picker = hero.match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
     const links = [...picker.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(([markup]) => markup);
     assert.deepEqual(links.map((markup) => textOf(markup)), data.ROLES.map((r) => r.tab), `${id}: tabs`);
@@ -874,13 +886,13 @@ test("the stage's controls are 48 px to tap", () => {
   }
 });
 
-test('the picker track scrolls at every width and fades its ends only where the stage is too narrow for five tabs', () => {
+test('the picker track scrolls at every width and fades its ends only where the picker is too narrow for five tabs', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const top = css.replace(/@(media|container)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   assert.ok(/\.hero \.lens-options\s*\{[^}]*overflow-x:\s*auto/.test(top), 'the track scrolls at every width');
   assert.ok(!/\.hero \.lens-options\s*\{[^}]*mask-image/.test(top), 'no fade where the tabs fit');
-  assert.ok(/@container \(max-width: \d+px\)\s*\{\s*\.hero \.lens-options\s*\{[^}]*mask-image/.test(css), 'the fade is tied to the stage width');
-  assert.ok(/\.hero-stage\s*\{[^}]*container-type:\s*inline-size/.test(css), 'the stage is the container');
+  assert.ok(/@container \(max-width: \d+px\)\s*\{\s*\.hero \.lens-options\s*\{[^}]*mask-image/.test(css), 'the fade is tied to the picker width');
+  assert.ok(/\.lens\s*\{[^}]*container-type:\s*inline-size/.test(css), 'the picker is its own container');
 });
 
 test('the current tab, white on its white pill, has a dark focus ring; the fade keeps clear of a focused tab', () => {
@@ -1070,18 +1082,11 @@ test('the bar keeps room for Pause\'s row wherever the deck can run, so nothing 
   assert.match(body, /\.hero-deck\s*\{[^}]*grid-template-rows:\s*auto minmax\(48px, auto\)/);
 });
 
-// At 1440 x 900 the fact row sits right above the fold; the running deck's second row (48 px) must not push it down.
-test('where the deck runs, the stage pays for Pause\'s row itself, so the fact row stays in the first screen', () => {
+// The running deck's second row (dots and Pause) is kept from the first paint, as the test above checks; the cards
+// keep their shape around it instead of giving that row their height.
+test('where the deck runs, the cards keep their shape', () => {
   const css = siteCss();
   const block = mediaBlocks(css).find(({ header }) => /\(scripting: enabled\)/.test(header) && /\(prefers-reduced-motion: no-preference\)/.test(header));
-  const running = css.slice(block.start, block.end);
-  const clampMax = (body) => Number(/height:\s*clamp\(\s*\d+px,[^,()]*,\s*(\d+)px\)/.exec(body)?.[1]);
-  const padTop = (body) => Number(/padding-top:\s*(\d+)px/.exec(body)?.[1]);
-  const ruleIn = (text, selector) => new RegExp(`(?:^|[}\\s])${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? '';
-  const stillCards = clampMax(topRules(css, '.hero-cards').join(';'));
-  const runCards = clampMax(ruleIn(running, '.hero-cards'));
-  const stillPad = padTop(topRules(css, '.hero-deck').join(';'));
-  const runPad = padTop(ruleIn(running, '.hero-deck'));
-  assert.ok(stillCards && runCards && stillPad >= 0 && runPad >= 0, 'both card areas and both bar paddings are set');
-  assert.ok((stillCards - runCards) + (stillPad - runPad) >= 48, `the running deck gives back ${(stillCards - runCards) + (stillPad - runPad)} px of 48`);
+  assert.doesNotMatch(css.slice(block.start, block.end), /\.hero-cards\s*\{/, 'the running deck takes no height from the cards');
+  assert.match(topRules(css, '.hero-cards').join(';'), /aspect-ratio:\s*10 \/ 5\.4/, 'the card area keeps its shape');
 });
