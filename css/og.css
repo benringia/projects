@@ -12,10 +12,6 @@
   --ink: #19181c;
   --ink-2: #4c4a52;
   --line: #dcdad5;
-  --motion: #e2572b;
-  --shopify: #17885a;
-  --email: #2b67d1;
-  --ai: #d23f7a;
   --display: "Instrument Sans", system-ui, sans-serif;
   --body: "Instrument Sans", system-ui, sans-serif;
 }
@@ -42,10 +38,4 @@ footer {
   color: var(--ink-2);
 }
 footer p { margin: 0; }
-.label { display: flex; align-items: center; gap: 7px; font-weight: 700; }
-.dot { width: 20px; height: 20px; border-radius: 50%; }
-.dot:last-of-type { margin-right: 10px; }
-.motion { background: var(--motion); }
-.shopify { background: var(--shopify); }
-.email { background: var(--email); }
-.ai { background: var(--ai); }
+.label { font-weight: 700; }

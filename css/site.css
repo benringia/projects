@@ -91,24 +91,20 @@ a { color: inherit; }
 .button .icon { width: 18px; height: 18px; flex: none; }
 .button:active { translate: 0 1px; }
 .button--primary { background: var(--gold); color: var(--on-light); border-color: transparent; box-shadow: inset 0 -3px 0 rgba(19, 19, 22, .12); }
-/* Pointed at: a light button takes its project's colour, a gold one lights up */
-.button:hover {
-  border-color: var(--hue, var(--ink)); background: color-mix(in oklab, var(--hue, var(--ink)) 6%, var(--surface));
-  box-shadow: 0 10px 26px -12px color-mix(in oklab, var(--hue, var(--ink)) 70%, transparent);
-}
+/* Pointed at: a dark button's rim turns white, a gold one lights up */
+.button:hover { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, var(--surface)); }
 .button--primary:hover {
   border-color: transparent; background: #f7cf6d;
   box-shadow: inset 0 -3px 0 rgba(19, 19, 22, .12), 0 14px 30px -12px rgba(242, 193, 78, .7);
 }
 .button:hover .icon { translate: 3px 0; }
 
-/* Hero: the page's one bold thing. A dark band with two soft lights, from edge to edge */
+/* Hero: the page's one bold thing. A dark band with one soft gold light behind the stage, from edge to edge */
 .hero {
   display: flex; flex-direction: column;
   padding: calc(clamp(32px, 4vw, 52px) + 68px) 0 clamp(20px, 2.5vw, 28px);
   background:
-    radial-gradient(60% 70% at 85% 30%, rgba(242, 193, 78, .15), transparent 70%),
-    radial-gradient(45% 50% at 70% 95%, rgba(226, 87, 43, .2), transparent 70%),
+    radial-gradient(60% 70% at 85% 30%, rgba(242, 193, 78, .12), transparent 70%),
     #131316;
   color: #fff;
   position: relative; isolation: isolate;
@@ -118,15 +114,8 @@ a { color: inherit; }
   gap: clamp(32px, 4vw, 48px); align-items: center;
 }
 .hero-glow { display: none; }
-.hero .available {
-  display: inline-block; margin: 0 0 22px; padding: 8px 14px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08);
-  font-size: .95rem; font-weight: 600; line-height: 1.3;
-}
-.hero .available::before {
-  content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 10px 0 2px; border-radius: 50%; vertical-align: 1px;
-  background: #3ddc84; box-shadow: 0 0 0 4px rgba(61, 220, 132, .2);
-}
+/* A plain line over the headline: no badge, no status light */
+.hero .available { margin: 0 0 18px; color: var(--ink-2); font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
 /* The headline grows with its column (11.5cqi keeps the widest line, 8.39em, on one line) and with the screen */
 .hero-text { container-type: inline-size; }
 h1 {
@@ -173,7 +162,6 @@ h1 span { display: block; }
   color: rgba(255, 255, 255, .8); font: 500 .92rem/1 var(--body); white-space: nowrap;
   opacity: 0; transform: translateY(10px);
 }
-.hero-tag::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklab, var(--hue) 75%, #fff); }
 .hero-tag strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 700; }
 .hero-tag .icon { width: 16px; height: 16px; }
 .hero-card:focus-visible .hero-tag { opacity: 1; transform: none; }
@@ -201,7 +189,7 @@ h1 span { display: block; }
   background: linear-gradient(rgba(255, 255, 255, .07), rgba(255, 255, 255, .02));
 }
 
-/* The picker: "What are you hiring for?" over one rounded track; a white pill sits behind the current tab */
+/* The picker: "What are you hiring for?" over one rounded track; a gold pill sits behind the current tab */
 .lens-title { margin: 0 0 10px 4px; color: #b3b0aa; font-size: .9rem; font-weight: 600; line-height: 1.2; }
 .lens-options {
   display: flex; gap: 0; list-style: none; margin: 0; padding: 5px; border-radius: 999px;
@@ -224,12 +212,11 @@ h1 span { display: block; }
   min-height: 48px; padding: 0 12px; border-radius: 999px; color: #fff;
   font-size: 1rem; font-weight: 600; text-decoration: none; white-space: nowrap;
 }
-.lens-label { display: inline-flex; align-items: center; gap: 8px; }
-.lens-label::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); }
+.lens-label { display: inline-flex; align-items: center; }
 .lens a:hover { background: rgba(255, 255, 255, .1); }
 .lens a:active { translate: 0 1px; }
 .lens a[aria-current="page"] { background: none; color: var(--on-light); }
-.lens-pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: #fff; }
+.lens-pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: var(--gold); }
 
 /* The deck bar: which project is in front, across the bar, then the dots at the left and Pause at the right. The script
    shows the dots and Pause. Only the name gives way on a short line; the lead, then the kind, drop on a narrow stage */
@@ -292,12 +279,11 @@ h1 span { display: block; }
 .spread {
   display: grid; grid-template-columns: 7fr 5fr; gap: clamp(24px, 4vw, 56px); align-items: center; perspective: 1600px;
 }
-/* The picture's stage: lit in the project's colour at the top left, in gold at the bottom right */
+/* The picture's stage, the one place the project's colour shows: lit in it at the top left */
 .spread figure {
   position: relative; isolation: isolate; margin: 0; padding: clamp(18px, 3vw, 36px); border-radius: 28px;
   background:
     radial-gradient(70% 80% at 16% 6%, color-mix(in oklab, var(--hue) 42%, transparent), transparent 70%),
-    radial-gradient(55% 65% at 100% 100%, color-mix(in oklab, var(--gold) 20%, transparent), transparent 70%),
     var(--surface);
   border: 1px solid rgba(255, 255, 255, .1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 50px 90px -50px color-mix(in oklab, var(--hue) 70%, transparent);
@@ -323,7 +309,7 @@ h1 span { display: block; }
 .scene-bar { position: relative; height: 2.8333cqw; border-bottom: .0833cqw solid #dee4e1; }
 .scene-bar::before {
   content: ""; position: absolute; left: 1.3333cqw; top: 50%; width: 1cqw; height: 1cqw; margin-top: -.5cqw;
-  border-radius: 50%; background: #ec6a5e; box-shadow: 1.5cqw 0 var(--gold), 3cqw 0 var(--shopify);
+  border-radius: 50%; background: var(--ink-2); box-shadow: 1.5cqw 0 var(--ink-2), 3cqw 0 var(--ink-2);
 }
 .scene-bar::after {
   content: ""; position: absolute; left: 50%; top: .6667cqw; width: 25cqw; height: 1.5cqw; margin-left: -12.5cqw;
@@ -348,8 +334,7 @@ h1 span { display: block; }
 .flat img {
   display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: inherit; background: var(--surface);
 }
-.kind { margin: 0 0 6px; font-weight: 700; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
-.kind::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hue); }
+.kind { margin: 0 0 6px; font-weight: 700; color: var(--ink-2); }
 .spread h3 { margin: 0 0 12px; font: 700 clamp(1.8rem, 3.2vw, 2.6rem)/1 var(--display); letter-spacing: -0.035em; }
 .spread p { margin: 0 0 16px; }
 .facts { margin: 0 0 22px; padding-left: 1.2em; list-style: disc; display: grid; gap: 8px; }
@@ -359,11 +344,11 @@ h1 span { display: block; }
 .meta div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 12px; }
 .meta dt { font-weight: 700; color: var(--ink-2); }
 .meta dd { margin: 0; }
-/* Read more: the long text, folded away in a flat box tinted with the project's colour */
+/* Read more: the long text, folded away in a flat raised box */
 .more { margin: 0 0 18px; }
 .more > summary {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  list-style: none; cursor: pointer; font-weight: 600; color: color-mix(in oklab, var(--hue, var(--ink)) 50%, var(--ink));
+  list-style: none; cursor: pointer; font-weight: 600; color: var(--ink);
 }
 .more > summary::-webkit-details-marker { display: none; }
 .more > summary::after {
@@ -373,9 +358,7 @@ h1 span { display: block; }
 .more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .more > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .more-body {
-  margin-top: 6px; padding: 14px 18px; border-radius: 14px;
-  background: color-mix(in oklab, var(--hue, var(--ink)) 6%, var(--surface));
-  border: 1px solid color-mix(in oklab, var(--hue, var(--ink)) 18%, transparent);
+  margin-top: 6px; padding: 14px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
 }
 .more-body > :first-child { margin-top: 0; }
 .more-body > :last-child { margin-bottom: 0; }
@@ -396,7 +379,7 @@ p { text-wrap: pretty; }
 }
 .step-pic {
   display: grid; min-height: 300px; margin-bottom: 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06);
-  background: radial-gradient(80% 90% at 30% 0%, color-mix(in oklab, var(--gold) 16%, transparent), transparent 70%), var(--deep);
+  background: var(--deep);
 }
 .step h3 { display: flex; align-items: center; gap: 14px; margin: 0 12px 8px; font: 700 1.8rem/1.05 var(--display); letter-spacing: -.035em; }
 .step h3::before {
@@ -425,14 +408,14 @@ p { text-wrap: pretty; }
 .tl { display: block; white-space: pre; }
 .tl.cmd { color: var(--ink); }
 .tl.dim { color: #8b8880; }
-.tl.ok { color: #3ddc84; }
+.tl.ok { color: var(--ink); font-weight: 700; }
 .review {
   width: 100%; max-width: 420px; padding: 14px 16px; border-radius: 14px; font-size: .84rem; line-height: 1.45;
-  background: color-mix(in oklab, var(--ai) 14%, var(--on-light)); border: 1px solid color-mix(in oklab, var(--ai) 40%, transparent);
+  background: var(--surface); border: 1px solid var(--line);
 }
-.review strong { display: block; margin-bottom: 4px; color: #ff9cc4; }
+.review strong { display: block; margin-bottom: 4px; color: var(--ink); }
 .review p { margin: 0; color: #d6d4cf; }
-.review .fixed { margin-top: 4px; color: #3ddc84; }
+.review .fixed { margin-top: 4px; color: var(--ink); font-weight: 600; }
 .vis-measure { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 8px; padding: 16px; }
 .stat { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; border-radius: 18px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
 .stat b { flex: none; min-width: 5.2rem; font: 700 1.5rem/1 var(--display); letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
@@ -477,7 +460,7 @@ p { text-wrap: pretty; }
    become the containing block of its ::after, which must cover the whole row */
 .work-row::before {
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--hue) 16%, transparent), transparent 70%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, .06), transparent 70%);
 }
 .row-pic { display: none; }
 .row-name {
@@ -487,8 +470,7 @@ p { text-wrap: pretty; }
 .row-name::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
 .row-name:focus-visible { outline: 0; }
 .row-name:focus-visible::after { outline: 3px solid #fff; outline-offset: -3px; }
-.row-kind { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink-2); }
-.row-kind::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); }
+.row-kind { font-weight: 600; color: var(--ink-2); }
 .row-stack { font-size: .95rem; color: var(--ink-2); }
 .row-open {
   justify-self: end; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0 14px;
@@ -496,8 +478,8 @@ p { text-wrap: pretty; }
 }
 @media (hover: hover) and (pointer: fine) {
   .work-row:is(:hover, :focus-within)::before { opacity: 1; }
-  .work-row:is(:hover, :focus-within) .row-name { margin-left: 16px; color: color-mix(in oklab, var(--hue) 45%, var(--ink)); }
-  .work-row:is(:hover, :focus-within) .row-open { background: color-mix(in oklab, var(--hue) 75%, #fff); border-color: transparent; color: var(--on-light); }
+  .work-row:is(:hover, :focus-within) .row-name { margin-left: 16px; }
+  .work-row:is(:hover, :focus-within) .row-open { background: var(--gold); border-color: transparent; color: var(--on-light); }
   .work-list:has(.work-row:hover) .work-row:not(:hover):not(:focus-within) .row-name { color: var(--dim-large); }
   .work-list:has(.work-row:hover) .work-row:not(:hover):not(:focus-within) :is(.row-kind, .row-stack, .row-open) { color: var(--dim-small); }
 }
@@ -507,7 +489,7 @@ p { text-wrap: pretty; }
 .timeline { position: relative; list-style: none; margin: 0; padding: 0; padding-left: 34px; display: grid; gap: 0; }
 .timeline::before {
   content: ""; position: absolute; left: 7px; top: 26px; bottom: 26px; width: 2px; border-radius: 2px;
-  background: linear-gradient(var(--gold), color-mix(in oklab, var(--ai) 60%, transparent) 45%, transparent);
+  background: linear-gradient(var(--gold), color-mix(in oklab, var(--gold) 35%, transparent) 45%, transparent);
 }
 .timeline li { position: relative; display: grid; grid-template-columns: 9rem 1fr; gap: 20px; padding: 18px 22px; border-bottom: 0; border-radius: 18px; }
 .timeline li::before {
@@ -524,7 +506,6 @@ p { text-wrap: pretty; }
 .contact {
   background:
     radial-gradient(55% 75% at 12% 15%, rgba(242, 193, 78, calc(.18 * var(--lights, 1))), transparent 70%),
-    radial-gradient(45% 60% at 92% 90%, rgba(210, 63, 122, calc(.26 * var(--lights, 1))), transparent 70%),
     var(--deep);
   color: #fff; border-top: 0;
 }
@@ -536,7 +517,7 @@ p { text-wrap: pretty; }
 .hire-facts { display: grid; gap: 12px; margin: 0; padding: 24px 28px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 28px; background: rgba(255, 255, 255, .05);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
 .hire-facts div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 16px; }
-.hire-facts dt { color: #b7b4ae; }
+.hire-facts dt { color: var(--ink-2); }
 .hire-facts dd { margin: 0; color: #fff; font-weight: 700; }
 
 .site-footer { padding: 28px 0 40px; background: var(--deep); color: #b3b0aa; font-size: .95rem; }
@@ -640,7 +621,7 @@ p { text-wrap: pretty; }
 @keyframes hero-dot { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes hero-deal { from { opacity: 0; translate: 0 90px; } }
 @keyframes hero-ping {
-  from { outline: 3px solid color-mix(in oklab, var(--hue) 80%, transparent); outline-offset: 0; }
+  from { outline: 3px solid color-mix(in oklab, var(--gold) 80%, transparent); outline-offset: 0; }
   to { outline: 3px solid transparent; outline-offset: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -15,9 +15,7 @@
   .story-stage {
     position: sticky; top: 104px; height: min(470px, 64vh); overflow: hidden; border-radius: 28px;
     border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
-    background:
-      radial-gradient(70% 80% at 18% 8%, color-mix(in oklab, var(--gold) 18%, transparent), transparent 70%),
-      linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
+    background: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
   }
   .story-stage .vis { grid-area: 1 / 1; opacity: 0; scale: .95; }
   .story-stage .vis.is-on { opacity: 1; scale: 1; }
@@ -36,10 +34,7 @@
   .how.is-story .step p { max-width: 44ch; margin: 0; font-size: 1.15rem; color: var(--dim-small); }
   .how.is-story .step.is-current h3 { color: var(--ink); }
   .how.is-story .step.is-current p { color: var(--ink); }
-  .how.is-story .step.is-current h3::before {
-    border-color: var(--gold); background: var(--gold); color: var(--on-light);
-    box-shadow: 0 0 24px color-mix(in oklab, var(--gold) 60%, transparent);
-  }
+  .how.is-story .step.is-current h3::before { border-color: var(--gold); background: var(--gold); color: var(--on-light); }
   @media (prefers-reduced-motion: no-preference) {
     .story-stage .vis { transition: opacity .5s, scale .7s var(--ease); }
     .how.is-story .step h3, .how.is-story .step p { transition: color .45s; }
@@ -76,19 +71,8 @@
 }
 @media (hover: none) { .peek { display: none; } }
 
-/* The lights (js/stage.js, js/ambient.js). The page's light takes the colour of the project in the middle of the screen */
-@property --amb { syntax: '<color>'; inherits: true; initial-value: #f2c14e; }
-.ambient {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(50% 60% at 88% 28%, color-mix(in oklab, var(--amb) 16%, transparent), transparent 70%),
-    radial-gradient(45% 55% at 6% 85%, color-mix(in oklab, var(--amb) 9%, transparent), transparent 70%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root { transition: --amb 1.2s var(--ease); }
-}
-
-/* A stage leans toward the pointer and is lit in its colour under it; a section is lit in gold */
+/* The pointer's lights (js/stage.js): a stage leans toward the pointer and is lit in its colour under it; a section is
+   lit in gold */
 .spread figure { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 @media (prefers-reduced-motion: no-preference) {
   .spread figure { transition: transform 250ms ease-out; }

@@ -378,10 +378,9 @@ ${ROLES.map(
 ).join('')}</urlset>
 `;
 
-// The picture a shared link shows: a 1200 x 630 page shot into og/<id>.png. The start page shows the four colours.
+// The picture a shared link shows: a 1200 x 630 page shot into og/<id>.png
 export const renderOgCard = (id, { SITE, ROLES }) => {
   const role = ROLES.find((entry) => entry.id === id);
-  const hues = id === 'all' ? ROLES.filter((entry) => entry.id !== 'all').map((entry) => entry.id) : [id];
   return `<!doctype html>
 <html lang="en">
 ${html`<head>
@@ -396,7 +395,7 @@ ${html`<head>
     <p class="who"><strong>${SITE.name}</strong>, frontend developer</p>
     <h1>${lines(role.headline.map((line) => html`<span>${line}</span>`), '      ')}</h1>
     <footer>
-      <p class="label">${hues.map((hue) => html`<span class="dot ${hue}"></span>`)}${role.label}</p>
+      <p class="label">${role.label}</p>
       <p class="address">${pageUrl(id).replace('https://', '')}</p>
     </footer>
   </main>

@@ -620,7 +620,7 @@ test("each page's preview picture exists: a 1200 x 630 PNG of at most 300 KB", (
 
 const cardHtml = (id) => read(`tools/og/${id}.html`);
 
-test("each share card shows the name, the headline line by line, the page's label with its colours and its address", () => {
+test("each share card shows the name, the headline line by line, the page's label and its address, with no colour dots", () => {
   for (const { id } of PAGES) {
     const body = cardHtml(id).match(/<body>([\s\S]*?)<\/body>/)[1];
     const headline = [...body.match(/<h1>([\s\S]*?)<\/h1>/)[1].matchAll(/<span>([^<]*)<\/span>/g)].map(([, line]) => textOf(line));
@@ -628,8 +628,7 @@ test("each share card shows the name, the headline line by line, the page's labe
     for (const words of [data.SITE.name, 'frontend developer', role(id).label, pageUrl(id).replace('https://', '')]) {
       assert.ok(textOf(body).includes(words), `${id}: shows ${words}`);
     }
-    const dots = [...body.matchAll(/<span class="dot ([a-z]+)"><\/span>/g)].map(([, hue]) => hue);
-    assert.deepEqual(dots, id === 'all' ? ['motion', 'shopify', 'email', 'ai'] : [id], `${id}: its colour dots`);
+    assert.ok(!body.includes('class="dot'), `${id}: no colour dots`);
   }
 });
 
@@ -736,7 +735,7 @@ test('the hero says Ben is available, then the headline and one plain lede, the 
     const page = pageHtml(id);
     const hero = page.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0];
     assert.ok(hero, `${id}: the hero band`);
-    assert.equal(textOf(hero.match(/<p class="available">([\s\S]*?)<\/p>/)[1]), 'Available now for full-time remote work', `${id}: pill`);
+    assert.equal(textOf(hero.match(/<p class="available">([\s\S]*?)<\/p>/)[1]), 'Available now for full-time remote work', `${id}: availability`);
     assert.equal(textOf(hero.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]), LEDE, `${id}: lede`);
     assert.ok(hero.includes('<h1 id="headline">'), `${id}: the headline is in the hero`);
     assert.ok(!page.includes('class="hello"'), `${id}: no hello line`);
@@ -774,9 +773,9 @@ test("the start page's description does not claim hand testing", () => {
   assert.ok(!role('all').description.includes('tested by hand'));
 });
 
-test('each More work kind has its colour dot', () => {
+test('each More work kind is its word alone, with no colour dot', () => {
   const css = read('css/site.css');
-  assert.match(css, /\.row-kind::before \{[^}]*background: var\(--hue\)/);
+  assert.ok(!css.includes('.row-kind::before'), 'no .row-kind dot');
   assert.ok(!css.includes('.index'), 'no .index rules left');
 });
 

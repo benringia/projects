@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { PAGES, ROOT, attr, contrast, hexToRgb, mixOklab, pageHtml, read, textOf, webpSize } from './helpers.mjs';
+import { PAGES, ROOT, attr, contrast, hexToRgb, pageHtml, read, textOf, webpSize } from './helpers.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSite } from '../site/render.mjs';
@@ -12,7 +12,6 @@ import {
   BUILD_FRAMES, COUNT_MS, DESIGN_FRAMES, FRAME_EASE_MS, FOLLOW, PEEK_OFFSET, PLAY_MS, REVIEW_RISE_MS, afterSwitch, countAt, frameAt, followStep, passEnds, peekTilt, leanFor,
 } from '../js/night-rules.js';
 
-const HUES = ['gold', 'motion', 'shopify', 'email', 'ai'];
 const toHex = (rgb) => `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, '0')).join('')}`;
 const token = (css, name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
 const CSS = read('css/site.css');
@@ -28,23 +27,22 @@ const strength = (css, pattern) => {
 };
 const [PAPER, SURFACE, DEEP, GOLD] = ['paper', 'surface', 'deep', 'gold'].map((name) => token(CSS, name));
 const WHITE = '#ffffff';
-// The page's light in a project's colour or gold (js/ambient.js), then the pointer's gold light over a section (js/stage.js)
-const AMBIENT = Math.max(...[...ENHANCE.matchAll(/var\(--amb\) (\d+)%/g)].map(([, n]) => n / 100));
+// The pointer's gold light over a section (js/stage.js); since the 60-30-10 pass no light takes a project's colour
 const POINTER = strength(ENHANCE, /\n\.section::before \{[^}]*var\(--gold\) (\d+%)/);
-const PAGE_LIGHTS = HUES.map((hue) => [[token(CSS, hue), AMBIENT], [GOLD, POINTER]]);
-// The backgrounds text can sit on: the page, the raised surface, and the page under both lights in each colour
-const LIT = [PAPER, SURFACE, ...PAGE_LIGHTS.map((lights) => over(PAPER, lights))];
-// A timeline row under the pointer: the lights, then the row's hover white
-const ROW_HOVER = PAGE_LIGHTS.map((lights) => over(PAPER, [...lights, [WHITE, strength(CSS, /\n\.timeline li:hover \{ background: rgba\(255, 255, 255, (\.\d+)\); \}/)]]));
-// The story stage's numbers: the stage's glass, its gold glow, then the .stat's white
+const PAGE_LIGHTS = [[GOLD, POINTER]];
+// The backgrounds text can sit on: the page, the raised surface, and the page under the pointer's light
+const LIT = [PAPER, SURFACE, over(PAPER, PAGE_LIGHTS)];
+// A timeline row under the pointer: the light, then the row's hover white
+const ROW_HOVER = over(PAPER, [...PAGE_LIGHTS, [WHITE, strength(CSS, /\n\.timeline li:hover \{ background: rgba\(255, 255, 255, (\.\d+)\); \}/)]]);
+// The story stage's numbers: the stage's glass, then the .stat's white
 const STAGE = over(PAPER, [
   [WHITE, strength(ENHANCE, /\.story-stage \{[^}]*linear-gradient\(rgba\(255, 255, 255, (\.\d+)\)/)],
-  [GOLD, strength(ENHANCE, /\.story-stage \{[^}]*var\(--gold\) (\d+%)/)],
   [WHITE, strength(CSS, /\n\.stat \{[^}]*background: rgba\(255, 255, 255, (\.\d+)\)/)],
 ]);
-// Contact's facts sit on the right, under its pink light (rgba(210, 63, 122) is --ai), the pointer's light and the glass
+// Contact's facts on their glass, taken at the peak of contact's gold light (rgba(242, 193, 78) is --gold), under the
+// pointer's light
 const CONTACT = over(DEEP, [
-  [token(CSS, 'ai'), strength(CSS, /\n\.contact \{[^}]*rgba\(210, 63, 122, calc\((\.\d+) \*/)],
+  [GOLD, strength(CSS, /\n\.contact \{[^}]*rgba\(242, 193, 78, calc\((\.\d+) \*/)],
   [GOLD, POINTER],
   [WHITE, strength(CSS, /\n\.hire-facts \{[^}]*background: rgba\(255, 255, 255, (\.\d+)\)/)],
 ]);
@@ -94,7 +92,7 @@ test('the lights are drawn the way browsers draw them', () => {
   assert.equal(over(PAPER, [[WHITE, 1]]), WHITE);
   assert.equal(over('#000000', [[WHITE, 0.5]]), '#808080', 'half white over black is mid grey in sRGB, not in Oklab');
   assert.equal(over('#000000', [[WHITE, 0.5], [WHITE, 0.5]]), '#bfbfbf', 'layer by layer');
-  assert.deepEqual([AMBIENT, POINTER], [0.16, 0.13]);
+  assert.equal(POINTER, 0.13);
 });
 
 test('every text colour reads on the page, the surface and under the lights', () => {
@@ -112,27 +110,16 @@ test('every text colour reads on the page, the surface and under the lights', ()
   assert.ok(contrast(hexToRgb(dimLarge), hexToRgb(PAPER)) < contrast(hexToRgb(dimSmall), hexToRgb(PAPER)), '--dim-large is dimmer than --dim-small');
   assert.ok(contrast(hexToRgb(dimSmall), hexToRgb(PAPER)) < contrast(hexToRgb(ink), hexToRgb(PAPER)), '--dim-small is dimmer than --ink');
   // A timeline row under the pointer: its dates and words, and its role in --ink
-  for (const bg of ROW_HOVER) {
-    for (const selector of ['.timeline time', '.timeline span']) reads(selector, colorOf(selector), bg, 4.5);
-    reads('ink', ink, bg, 4.5);
-  }
+  for (const selector of ['.timeline time', '.timeline span']) reads(selector, colorOf(selector), ROW_HOVER, 4.5);
+  reads('ink', ink, ROW_HOVER, 4.5);
   // The story stage's numbers: their small labels and the white figures
   reads('.stat span', colorOf('.stat span'), STAGE, 4.5);
   reads('.stat b', colorOf('.stat b'), STAGE, 4.5);
   // Contact's facts on their glass
   reads('.hire-facts dt', colorOf('.hire-facts dt'), CONTACT, 4.5);
   reads('.hire-facts dd', colorOf('.hire-facts dd'), CONTACT, 4.5);
-  // Read more's summary: in a featured spread (#work is not a .section, so no pointer light) under the page's light in any
-  // colour; in How I work, its own colour under both lights
-  const summary = CSS.slice(CSS.indexOf('.more > summary {'), CSS.indexOf('}', CSS.indexOf('.more > summary {')));
-  assert.ok(summary.includes('color: color-mix(in oklab, var(--hue, var(--ink)) 50%, var(--ink))'));
-  const summaryOf = (hue) => toHex(mixOklab(token(CSS, hue), ink, 0.5));
-  assert.match(pageHtml('all'), /<section id="work" class="work wrap"/);
-  for (const hue of HUES) {
-    for (const light of HUES) reads(`${hue} summary`, summaryOf(hue), over(PAPER, [[token(CSS, light), AMBIENT]]), 4.5);
-  }
-  const howHue = pageHtml('all').match(/<section id="how"[\s\S]*?<details class="more" data-hue="(\w+)">/)[1];
-  for (const bg of LIT) reads(`How I work's ${howHue} summary`, summaryOf(howHue), bg, 4.5);
+  // Read more's summary is plain ink everywhere, so it reads wherever ink reads
+  assert.equal(colorOf('.more > summary'), ink);
 });
 
 test("CLAUDE.md's scripts paragraph names every script the pages run", () => {
@@ -233,11 +220,12 @@ test('the spreads alternate sides above 900 px', () => {
 
 test("each spread's picture sits on a stage lit in its project's colour", () => {
   const stage = cssBlock(read('css/site.css'), '.spread figure');
-  for (const part of ['28px', 'clamp(18px, 3vw, 36px)', 'color-mix(in oklab, var(--hue) 42%, transparent)', 'color-mix(in oklab, var(--gold) 20%, transparent)',
+  for (const part of ['28px', 'clamp(18px, 3vw, 36px)', 'color-mix(in oklab, var(--hue) 42%, transparent)',
     'var(--surface)', 'rgba(255, 255, 255, .1)', 'position: relative', 'isolation: isolate']) {
     assert.ok(stage.includes(part), `the stage has ${part}`);
   }
   assert.match(stage, /box-shadow:[^;]*var\(--hue\)/);
+  assert.doesNotMatch(stage, /var\(--gold\)/, 'one colour per stage: the project\'s');
 });
 
 test("the scenes' backdrops use their own colours at 16% and 5%", () => {
@@ -269,7 +257,7 @@ test('the experience line runs down the years and the newest dot is gold', () =>
   assert.match(cssBlock(css, '.timeline'), /padding-left:\s*34px/);
   const line = cssBlock(css, '.timeline::before');
   assert.match(line, /width:\s*2px/);
-  assert.match(line, /linear-gradient\(var\(--gold\), color-mix\(in oklab, var\(--ai\) 60%, transparent\) 45%, transparent\)/);
+  assert.match(line, /linear-gradient\(var\(--gold\), color-mix\(in oklab, var\(--gold\) 35%, transparent\) 45%, transparent\)/);
   const item = cssBlock(css, '.timeline li');
   assert.ok(item.includes('padding: 18px 22px') && item.includes('border-radius: 18px') && item.includes('border-bottom: 0'));
   assert.match(cssBlock(css, '.timeline li::before'), /width:\s*12px[^}]*background:\s*var\(--gold\)/s);
@@ -277,13 +265,13 @@ test('the experience line runs down the years and the newest dot is gold', () =>
   assert.match(css, /\.timeline li:hover \{ background: rgba\(255, 255, 255, \.05\); \}/);
 });
 
-test('contact sits on the deep dark with the hero\'s two lights, its facts on glass, and the footer continues the dark', () => {
+test('contact sits on the deep dark with one gold light, its facts on glass, and the footer continues the dark', () => {
   const css = read('css/site.css');
   assert.match(css, /@property --lights \{ syntax: '<number>'; inherits: false; initial-value: 1; \}/);
   const contact = cssBlock(css, '.contact');
   assert.ok(contact.includes('var(--deep)'));
   assert.ok(contact.includes('rgba(242, 193, 78, calc(.18 * var(--lights, 1)))'));
-  assert.ok(contact.includes('rgba(210, 63, 122, calc(.26 * var(--lights, 1)))'));
+  assert.ok(!contact.includes('210, 63, 122'), 'no pink light');
   assert.doesNotMatch(contact, /var\(--lights\)/, 'lit in full where @property is missing');
   const facts = cssBlock(css, '.hire-facts');
   assert.ok(facts.includes('border-radius: 28px') && facts.includes('rgba(255, 255, 255, .05)') && facts.includes('rgba(255, 255, 255, .1)'));
@@ -300,7 +288,7 @@ test('a custom property registered with @property is never given a value its syn
   };
   const sheets = ['css/site.css', 'css/enhance.css'].map((file) => [file, read(file).replace(/\/\*[\s\S]*?\*\//g, '')]);
   const registered = new Map(sheets.flatMap(([, css]) => [...css.matchAll(/@property --([\w-]+) \{[^}]*syntax: '([^']+)'/g)].map(([, name, syntax]) => [name, syntax])));
-  assert.ok(registered.size >= 2, 'the page light and the contact lights are registered');
+  assert.ok(registered.size >= 1, "the contact's light is registered");
   for (const [name, syntax] of registered) {
     assert.ok(fits[syntax], `--${name}: a check for ${syntax}`);
     for (const [file, css] of sheets) {
@@ -574,7 +562,7 @@ test('More work is one list: a row per project in order, each one link to its ol
   }
 });
 
-test('each More work row has its kind\'s colour', () => {
+test('each More work row carries its kind\'s colour for its picture', () => {
   assert.deepEqual(data.MORE_WORK.map((row) => row.name), Object.keys(KIND_HUES));
   for (const { id } of PAGES) {
     rowsOf(id).forEach((row, i) => assert.equal(attr(row.match(/<li\b[^>]*>/)[0], 'data-hue'), KIND_HUES[data.MORE_WORK[i].name], `${id}: ${data.MORE_WORK[i].name}`));
@@ -612,24 +600,17 @@ test('a row without a picture shows its name on a tile hidden from screen reader
   assert.ok(row.match(/row-tile[^>]*>([\s\S]*?)<\/span>/)[1].includes(data.MORE_WORK[0].name));
 });
 
-// The pointed-at name: --hue mixed with --ink at the share the hover rule names; the open pill: --hue at 75% over white.
-const hueHex = (css, hue) => (hue === 'client' ? token(css, 'gold') : token(css, hue));
+// The pointed-at row: its name stays --ink on the row's white light, its open pill turns gold with --on-light words
 test('the pointed-at row and the dimmed rows keep their contrast', () => {
   const css = read('css/site.css');
-  const ink = token(css, 'ink');
-  const onLight = token(css, 'on-light');
-  const name = css.match(/\.work-row:is\(:hover, :focus-within\) \.row-name \{[^}]*color: color-mix\(in oklab, var\(--hue\) (\d+)%, var\(--ink\)\)/);
-  assert.ok(name, 'the pointed-at name mixes --hue toward --ink');
-  assert.match(css, /\.work-row:is\(:hover, :focus-within\) \.row-open \{[^}]*background: color-mix\(in oklab, var\(--hue\) 75%, #fff\)[^}]*color: var\(--on-light\)/);
-  // The pointed-at name sits on the page's lights and its row's own light, which is strongest under the name
-  const rowLight = strength(css, /\n\.work-row::before \{[^}]*var\(--hue\) (\d+%)/);
-  for (const hue of ['motion', 'shopify', 'email', 'ai', 'client']) {
-    const color = mixOklab(hueHex(css, hue), ink, Number(name[1]) / 100);
-    const lit = [...LIT, ...PAGE_LIGHTS.map((lights) => over(PAPER, [...lights, [hueHex(css, hue), rowLight]]))];
-    for (const bg of lit) assert.ok(contrast(color, hexToRgb(bg)) >= 3, `${hue} name ${toHex(color)} on ${bg}`);
-    const pill = mixOklab(hueHex(css, hue), '#ffffff', 0.75);
-    assert.ok(contrast(hexToRgb(onLight), pill) >= 4.5, `${hue} open pill`);
+  const [ink, onLight] = ['ink', 'on-light'].map((name) => token(css, name));
+  assert.match(css, /\.work-row:is\(:hover, :focus-within\) \.row-name \{ margin-left: 16px; \}/, 'the name keeps --ink');
+  assert.match(css, /\.work-row:is\(:hover, :focus-within\) \.row-open \{[^}]*background: var\(--gold\)[^}]*color: var\(--on-light\)/);
+  const rowLight = strength(css, /\n\.work-row::before \{[^}]*rgba\(255, 255, 255, (\.\d+)\)/);
+  for (const bg of [...LIT, over(PAPER, [...PAGE_LIGHTS, [WHITE, rowLight]])]) {
+    assert.ok(contrast(hexToRgb(ink), hexToRgb(bg)) >= 4.5, `name ${ink} on ${bg}`);
   }
+  assert.ok(contrast(hexToRgb(onLight), hexToRgb(GOLD)) >= 4.5, 'open pill');
   const dim = css.match(/\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\):not\(:focus-within\) \.row-name \{[^}]*color: var\(--dim-large\)/);
   assert.ok(dim, 'dimmed names use --dim-large');
   assert.match(css, /\.work-list:has\(\.work-row:hover\) \.work-row:not\(:hover\):not\(:focus-within\) :is\(\.row-kind[^{]*\{[^}]*color: var\(--dim-small\)/);
@@ -767,21 +748,6 @@ test("a stage holding a picture live.js already tilts gets the light but never -
   assert.match(source, /element\.dataset\.lean = leans && !element\.querySelector\('\.flat\[data-live="tilt"\]'\) \? 'on' : 'off';/);
 });
 
-test("the page's light follows the spread in the middle of the screen, gold elsewhere, easing over 1.2 s only for people who allow motion", () => {
-  const source = read('js/ambient.js');
-  assert.match(source, /setAttribute\('aria-hidden', 'true'\)/);
-  assert.ok(source.includes("-45% 0px -45% 0px"));
-  assert.match(source, /setProperty\('--amb'/);
-  assert.match(source, /removeProperty\('--amb'\)/);
-  const css = read('css/enhance.css');
-  assert.match(css, /@property --amb \{[^}]*initial-value: #f2c14e;/);
-  assert.match(css, /var\(--amb\) 16%/);
-  assert.match(css, /var\(--amb\) 9%/);
-  const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, '');
-  assert.doesNotMatch(outside, /--amb 1\.2s/);
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*:root \{ transition: --amb 1\.2s var\(--ease\); \}/);
-});
-
 test("the pointer's gold light is 13% and 620 px; a stage's light is its colour at 30% and 460 px", () => {
   const css = read('css/enhance.css');
   assert.match(css, /\.section::before \{[^}]*radial-gradient\(620px circle at var\(--mx\) var\(--my\), color-mix\(in oklab, var\(--gold\) 13%, transparent\), transparent 70%\)/);
@@ -789,10 +755,8 @@ test("the pointer's gold light is 13% and 620 px; a stage's light is its colour 
   assert.match(css, /\.spread figure \{ transform: rotateX\(var\(--rx, 0deg\)\) rotateY\(var\(--ry, 0deg\)\); \}/);
 });
 
-test('below.js loads stage.js and ambient.js', () => {
-  const below = read('js/below.js');
-  assert.match(below, /import\('\.\/stage\.js'\)/);
-  assert.match(below, /import\('\.\/ambient\.js'\)/);
+test('below.js loads stage.js', () => {
+  assert.match(read('js/below.js'), /import\('\.\/stage\.js'\)/);
 });
 
 // Task 11: the scroll motion. Every scroll-driven animation lives in one block at the end of css/site.css.

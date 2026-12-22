@@ -20,9 +20,8 @@ screens to life when pointed at or tabbed to, and the big ones by themselves onc
 4.8 s on its last frame; without it the still screens show. `js/header.js` turns the header into the glass pill once
 the page scrolls. `js/below.js` loads everything below the hero on the first scroll: `js/how.js` plays How I work's
 pictures (a sticky story beside the steps on a computer), `js/list.js` trails a project's picture beside the pointer
-over More work, `js/stage.js` leans the project stages and lights them and the sections under a mouse or pen, and
-`js/ambient.js` tints the page's light with the project in the middle of the screen; without them every section stays
-as built. `js/arrive.js`, a small classic script in each page's head, marks a page that arrives by a slide.
+over More work, and `js/stage.js` leans the project stages and lights them and the sections under a mouse or pen;
+without them every section stays as built. `js/arrive.js`, a small classic script in each page's head, marks a page that arrives by a slide.
 
 A tab changes the page with a slide, only for people who allow motion (`@view-transition` in `css/site.css`): the
 headline rises in, and the hero cards and the tab labels each have a view transition name, so a card on both pages
@@ -52,11 +51,10 @@ the cards.
 | `js/site.js` | Copy email; loads `js/hero.js`, `js/deck.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
 | `js/page-rules.js` | `PILL_AT = 16`, `isPill(scrollY)` (the header turns into the pill past it) and `belowNow` (when the below-the-hero scripts load), free of the page so the tests can run them |
 | `js/header.js` | toggles `is-pill` on `.site-header` from `isPill(scrollY)`: a passive scroll listener, one update per frame |
-| `js/below.js` | everything below the hero, loaded with a dynamic import so none of it counts toward the first screen's 150 KB: it imports `js/live.js`, appends `css/enhance.css`, then loads `js/how.js`, `js/list.js`, `js/stage.js` and `js/ambient.js` |
+| `js/below.js` | everything below the hero, loaded with a dynamic import so none of it counts toward the first screen's 150 KB: it imports `js/live.js`, appends `css/enhance.css`, then loads `js/how.js`, `js/list.js` and `js/stage.js` |
 | `js/how.js` | How I work: on a computer (901 px and up) a sticky story beside the steps; below that, each card's picture plays once as the card arrives. The story is about a screen taller than the cards, so after a switch it takes the reader to a link below How I work or keeps a reader below it in place (`afterSwitch`) |
 | `js/list.js` | More work's follow picture, which trails the pointer over the list (mouse and pen only) |
 | `js/stage.js` | the project stages lean toward the pointer and light up under it (mouse and pen only) |
-| `js/ambient.js` | the page light: a faint glow that takes the colour of the project in the middle of the screen |
 | `js/night-rules.js` | the Night sections' numbers and functions (`PLAY_MS`, `DESIGN_FRAMES`, `countAt`, `frameAt`, `afterSwitch`, `followStep`, `leanFor` and the rest), free of the page so the tests can run them in Node |
 | `css/enhance.css` | the below-the-hero styles; `js/below.js` adds it, and no page links it |
 | `tools/count-tests.mjs` | prints how many tests the suite reports, without running them; `tools/count-tests-hooks.mjs` is its resolve hook, which maps `node:test` to a counting stub |
@@ -251,15 +249,19 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   taglines, no filler lines, no em dashes or arrows in page text.
 - Banned words: seamless, elevate, crafted, passionate, delve, cutting-edge, innovative, robust, leverage,
   pixel-perfect, world-class, unlock, empower, journey, bespoke, meticulous, stunning.
-- Look (the Night look, Ben's call, 2026-12-15): the whole page is the hero's dark: graphite `#131316` on raised
-  `#1d1d22`, text `#f3f3f1` and `#c2bfb9`, lines `rgba(255, 255, 255, .1)`, gold `#f2c14e` and the project colours.
-  Light and glass only where they mean something: a project's kind, or an answer to the pointer. Gradients and shadows
-  use only palette colours (the test "gradients and shadows use only the palette").
+- Look (the Night look, Ben's call, 2026-12-15, made strict 60-30-10 on 2026-12-22): the whole page is the hero's
+  dark. 60% graphite `#131316` on raised `#1d1d22`; 30% warm off-white, text `#f3f3f1` and `#c2bfb9`, lines
+  `rgba(255, 255, 255, .1)`; 10% gold `#f2c14e`, only for what to do and where you are (the buttons, the current tab,
+  the header's reading line, More work's pointed-at Open pill, today's year, How I work's current step, contact's one
+  light, the pointer's light). A project's colour shows only behind that project's own picture: its stage, its hero
+  card's glow, More work's follow picture and row tile. No coloured dots anywhere (no status light, no dot by a tab or
+  a kind), no page light, no second colour on a stage; the share cards have no dots either. `tests/palette.test.mjs`
+  checks it. Gradients and shadows use only palette colours (the test "gradients and shadows use only the palette").
   Text that isn't current dims by colour, to `--dim-large` (3:1) or `--dim-small` (4.5:1), never by opacity.
   Every motion tied to the scroll lives in the one motion block at the end of `css/site.css`, and nothing outside it
   hides content. A picture that plays by itself ends within 4.8 s and rests on its last frame. The one exception is the
-  deck, which keeps turning, so it has Pause (WCAG 2.2.2). The colours are graphite and pink
-  (`--paper #131316`, `--ink #f3f3f1`, `--on-light #19181c`, `--ai #d23f7a`); no purple.
+  deck, which keeps turning, so it has Pause (WCAG 2.2.2). The tokens: `--paper #131316`, `--ink #f3f3f1`,
+  `--on-light #19181c`, and the project colours `--motion`, `--shopify`, `--email`, `--ai #d23f7a` (pink); no purple.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
   scrolling from 320 px up. The first screen is at most 150 KB.
@@ -278,7 +280,7 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
   stylesheet loading only the repo's own).
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
-  hero (pill, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
+  hero (availability line, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
   Copy email, motion and focus rules, the stage (picker, cards and deck bar in order, the fact row, the deck bar's two
   rows with room kept for Pause, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
@@ -295,9 +297,12 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
 - `tests/night.test.mjs`: the Night look: the load order of the below-the-hero scripts (`js/site.js`, `js/below.js`) and
   the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, every text colour at 4.5:1 (3:1 for the
   large dim titles) on the page, the surface and under the lights, drawn as browsers draw them (sRGB source-over, layer
-  by layer: the page light, the pointer light, a timeline row's hover, the story stage, contact's glass), colour changes
+  by layer: the pointer light, a timeline row's hover, the story stage, contact's glass), colour changes
   instant with reduced motion, every picture pass ending within 4.8 s, the scroll motion (every `animation-timeline`
   inside the one block, nothing outside it hiding content), and the test count.
+- `tests/palette.test.mjs`: the 60-30-10 rule: a project's colour only in a picture's rules, every other colour a
+  neutral or the gold, no coloured dots (hero, picker, card labels, kinds), the availability line plain text, the gold
+  on the buttons, the current tab and the reading line, and no page light.
 - `tests/helpers.mjs`: helpers the others share (reading files, page lists, picture sizes, link and size checks, a
   script's weight with the modules it imports).
 
