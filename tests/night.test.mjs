@@ -122,6 +122,30 @@ test('every text colour reads on the page, the surface and under the lights', ()
   assert.equal(colorOf('.more > summary'), ink);
 });
 
+// The hero's linen (css/linen.svg) is two layers of white threads; a layer's alpha is a * noise + b, and the noise is at
+// most 1, so a + b is its brightest thread. The hero's text is read on both layers at that peak, the stage's text under
+// the stage's glass too.
+test("the hero's text reads on the linen's brightest threads, and inside the stage under its glass", () => {
+  const threads = [...read('css/linen.svg').matchAll(/<feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 (\.\d+) 0 0 0 (-\.\d+)"/g)]
+    .map(([, a, b]) => [WHITE, Number(a) + Number(b)]);
+  assert.equal(threads.length, 2, 'two layers of white threads');
+  assert.match(CSS, /\n\.hero \{[^}]*url\(linen\.svg\),\s*#131316;/, 'the linen lies on the paper, under the gold light');
+  const hero = over(PAPER, threads);
+  const stage = over(hero, [[WHITE, strength(CSS, /\n\.hero-stage \{[^}]*linear-gradient\(rgba\(255, 255, 255, (\.\d+)\)/)]]);
+  // A translucent white text colour is drawn over what is under it, like a light
+  const drawn = (color, bg) => {
+    const alpha = color.match(/^rgba\(255, 255, 255, (\.\d+)\)$/)?.[1];
+    return alpha ? over(bg, [[WHITE, Number(alpha)]]) : color;
+  };
+  const reads = (selector, bg) => {
+    const color = drawn(colorOf(selector), bg);
+    const ratio = contrast(hexToRgb(color), hexToRgb(bg));
+    assert.ok(ratio >= 4.5, `${selector} ${color} on ${bg}: ${ratio.toFixed(2)}:1, needs 4.5:1`);
+  };
+  for (const selector of ['.hero .available', '.lede', '.hero-facts li', '.hero-facts strong']) reads(selector, hero);
+  for (const selector of ['.lens-title', '.hero-now', '.hero-now strong']) reads(selector, stage);
+});
+
 test("CLAUDE.md's scripts paragraph names every script the pages run", () => {
   const notes = read('CLAUDE.md');
   const start = notes.indexOf('Every page works with JavaScript off.');

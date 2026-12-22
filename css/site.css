@@ -99,12 +99,13 @@ a { color: inherit; }
 }
 .button:hover .icon { translate: 3px 0; }
 
-/* Hero: the page's one bold thing. A dark band with one soft gold light behind the stage, from edge to edge */
+/* Hero: the page's one bold thing. Dark linen (css/linen.svg) with one soft gold light behind the stage, edge to edge */
 .hero {
   display: flex; flex-direction: column;
   padding: calc(clamp(32px, 4vw, 52px) + 68px) 0 clamp(20px, 2.5vw, 28px);
   background:
     radial-gradient(60% 70% at 85% 30%, rgba(242, 193, 78, .12), transparent 70%),
+    url(linen.svg),
     #131316;
   color: #fff;
   position: relative; isolation: isolate;
@@ -190,7 +191,7 @@ h1 span { display: block; }
 }
 
 /* The picker: "What are you hiring for?" over one rounded track; a gold pill sits behind the current tab */
-.lens-title { margin: 0 0 10px 4px; color: #b3b0aa; font-size: .9rem; font-weight: 600; line-height: 1.2; }
+.lens-title { margin: 0 0 10px 4px; color: var(--ink-2); font-size: .9rem; font-weight: 600; line-height: 1.2; }
 .lens-options {
   display: flex; gap: 0; list-style: none; margin: 0; padding: 5px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .3);
@@ -235,7 +236,7 @@ h1 span { display: block; }
 .hero-dots i.is-done::before { transform: none; }
 .hero-now {
   grid-area: 1 / 1 / 2 / 3; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0;
-  color: #b3b0aa; font-size: .95rem; white-space: nowrap;
+  color: var(--ink-2); font-size: .95rem; white-space: nowrap;
 }
 .hero-now-lead, .hero-now-kind { flex: none; }
 .hero-now strong { min-width: 0; margin-right: 4px; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 600; }

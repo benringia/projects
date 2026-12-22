@@ -47,6 +47,7 @@ the cards.
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and the page styles; the below-the-hero styles are in `css/enhance.css` |
 | `css/og.css` | the share cards' styles |
+| `css/linen.svg` | the hero's linen: two layers of white threads the browser draws from noise (`feTurbulence`), a 240 px tile; at most 600 bytes, since it counts toward the first screen |
 | `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the cards skip their first-load deal-in |
 | `js/site.js` | Copy email; loads `js/hero.js`, `js/deck.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
 | `js/page-rules.js` | `PILL_AT = 16`, `isPill(scrollY)` (the header turns into the pill past it) and `belowNow` (when the below-the-hero scripts load), free of the page so the tests can run them |
@@ -262,6 +263,9 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   hides content. A picture that plays by itself ends within 4.8 s and rests on its last frame. The one exception is the
   deck, which keeps turning, so it has Pause (WCAG 2.2.2). The tokens: `--paper #131316`, `--ink #f3f3f1`,
   `--on-light #19181c`, and the project colours `--motion`, `--shopify`, `--email`, `--ai #d23f7a` (pink); no purple.
+  The hero lies on a dark linen (Ben's call, 2026-12-22): `css/linen.svg`, white threads only, so it adds no colour.
+  Its threads are kept faint so the hero's text reads at 4.5:1 on their brightest point; brighten the text, not the
+  threads, if a label stops reading. The email page's first screen is within 100 bytes of 150 KB since then.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
   scrolling from 320 px up. The first screen is at most 150 KB.
@@ -278,7 +282,8 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
   throws), `pauseLabel`, `frontTourMs`; the drift and fan: `parallaxFor`, `fanFor`) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
   updated date).
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
-  stylesheet loading only the repo's own).
+  stylesheet loading only the repo's own), and the hero's linen (a small SVG of white threads with nothing that
+  runs or loads).
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
   hero (availability line, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
@@ -297,7 +302,8 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
 - `tests/night.test.mjs`: the Night look: the load order of the below-the-hero scripts (`js/site.js`, `js/below.js`) and
   the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, every text colour at 4.5:1 (3:1 for the
   large dim titles) on the page, the surface and under the lights, drawn as browsers draw them (sRGB source-over, layer
-  by layer: the pointer light, a timeline row's hover, the story stage, contact's glass), colour changes
+  by layer: the pointer light, a timeline row's hover, the story stage, contact's glass, the hero's text on the
+  linen's brightest threads), colour changes
   instant with reduced motion, every picture pass ending within 4.8 s, the scroll motion (every `animation-timeline`
   inside the one block, nothing outside it hiding content), and the test count.
 - `tests/palette.test.mjs`: the 60-30-10 rule: a project's colour only in a picture's rules, every other colour a

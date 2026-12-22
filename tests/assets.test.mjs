@@ -80,12 +80,25 @@ test('the font is one WOFF2 file, Instrument Sans, at most 80 KB, under the Open
   assert.match(read('fonts/OFL-InstrumentSans.txt'), /SIL OPEN FONT LICENSE/i);
 });
 
-test("the stylesheet's fonts are the repo's own", () => {
+test("the stylesheet loads only the repo's own files: Instrument Sans and the hero's linen", () => {
   const urls = [...read('css/site.css').matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]);
-  assert.deepEqual(urls, ['../fonts/instrument-sans-latin.woff2'], 'the stylesheet loads only Instrument Sans');
-  for (const url of urls) {
-    assert.match(url, /^\.\.\/fonts\/[\w.-]+\.woff2$/);
-    assert.ok(existsSync(join(ROOT, 'css', url)), `${url} exists`);
+  assert.deepEqual(urls, ['../fonts/instrument-sans-latin.woff2', 'linen.svg']);
+  for (const url of urls) assert.ok(existsSync(join(ROOT, 'css', url)), `${url} exists`);
+});
+
+// The hero's linen is drawn by the browser from two noise layers, so it costs a few hundred bytes of the first screen.
+// Its threads are white: no colour joins the palette.
+test("the hero's linen is a small SVG of white threads with nothing that runs or loads", () => {
+  const svg = read('css/linen.svg');
+  assert.ok(sizeOf('css/linen.svg') <= 600, `css/linen.svg is ${sizeOf('css/linen.svg')} bytes, at most 600`);
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="240" height="240">/);
+  assert.doesNotMatch(svg, /<script|<image|<foreignObject|<style|\son\w+=|href/i);
+  assert.doesNotMatch(svg, /fill=|flood-color|lighting-color|stop-color/, 'no colour but the threads');
+  const matrices = [...svg.matchAll(/<feColorMatrix values="([^"]+)"/g)].map((m) => m[1].trim().split(/\s+/).map(Number));
+  assert.equal(matrices.length, 2, 'two layers of threads');
+  for (const matrix of matrices) {
+    assert.deepEqual(matrix.slice(0, 15), [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 'white threads');
+    assert.equal(matrix.length, 20);
   }
 });
 
