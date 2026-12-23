@@ -289,6 +289,7 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 }
 /* Scenes: a computer and a phone drawn in HTML, so their screens can move. Sizes are in cqw of the scene, which is
    1200 units wide (1cqw = 12 units). Each project has its own backdrop and shadow colours, as r g b. */
+.scene[data-project="kyc"] { --from: 226 236 246; --to: 236 242 248; --shade: 27 58 92; }
 .scene[data-project="landing"] { --from: 252 232 222; --to: 250 240 222; --shade: 70 46 40; }
 .scene[data-project="kiln"] { --from: 240 232 220; --to: 226 234 236; --shade: 70 56 40; }
 .scene[data-project="ompEmail"] { --from: 228 236 244; --to: 252 236 220; --shade: 40 50 70; }
@@ -535,6 +536,7 @@ p { text-wrap: pretty; }
   ::view-transition-old(headline) { animation: .22s ease-in both rise-out; }
   ::view-transition-new(headline) { animation: .32s cubic-bezier(.2, .9, .3, 1.2) both rise-in; }
   .hero-card { view-transition-class: hero-card; }
+  .hero-card[data-project="kyc"] { view-transition-name: card-kyc; }
   .hero-card[data-project="landing"] { view-transition-name: card-landing; }
   .hero-card[data-project="kiln"] { view-transition-name: card-kiln; }
   .hero-card[data-project="ompEmail"] { view-transition-name: card-ompEmail; }

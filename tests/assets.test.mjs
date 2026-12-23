@@ -104,7 +104,7 @@ test("the hero's linen is a small SVG of white threads with nothing that runs or
 
 // Live screens: each scene's still screens, and what plays when someone points at it.
 const SCENES = {
-  fish: 'views', foofash: 'tour', ilivfit: 'tour', 'kiln-and-tide': 'tour',
+  fish: 'views', foofash: 'tour', ilivfit: 'tour', 'kiln-and-tide': 'tour', kyc: 'tour',
   landing: 'clip', 'one-more-pack-email': 'tour', testemp: 'tour',
 };
 const STILLS = [['desk', 800, 505, 40], ['desk-400', 400, 253, 14], ['phone', 300, 649, 20], ['phone-150', 150, 325, 8]];

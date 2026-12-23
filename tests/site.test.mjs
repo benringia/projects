@@ -38,9 +38,9 @@ test('safeUrl refuses every other scheme, and disguised ones', () => {
   }
 });
 const FEATURED = [
-  { id: 'all', featured: ['game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
+  { id: 'all', featured: ['kyc', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
   { id: 'shopify', featured: ['foofash', 'devStore', 'testemp'] }, { id: 'email', featured: ['kiln', 'ompEmail'] },
-  { id: 'ai', featured: ['game', 'fish', 'ilivfit'] },
+  { id: 'ai', featured: ['kyc', 'game', 'fish', 'ilivfit'] },
 ];
 test('pages live at the root and in a folder per role', () => {
   assert.equal(pagePath('all'), 'index.html');
@@ -59,9 +59,9 @@ test('links are relative to the page they sit on', () => {
 });
 test("More than shows each other area's first project the page does not feature", () => {
   assert.deepEqual(othersFor('email', FEATURED), [
-    { roleId: 'motion', projectId: 'landing' }, { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'ai', projectId: 'game' }]);
+    { roleId: 'motion', projectId: 'landing' }, { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'ai', projectId: 'kyc' }]);
   assert.deepEqual(othersFor('motion', FEATURED), [
-    { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'email', projectId: 'kiln' }, { roleId: 'ai', projectId: 'fish' }]);
+    { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'email', projectId: 'kiln' }, { roleId: 'ai', projectId: 'kyc' }]);
   assert.deepEqual(othersFor('all', FEATURED), []);
 });
 test('a tour runs 0.75 s a screen, between 4 and 6 s, and not at all for a page that fits', () => {
@@ -202,8 +202,8 @@ test("sceneFiles names each screen's still, small still and moving part", () => 
 test("each project moves as the spec's table says", () => {
   const moves = Object.fromEntries(Object.entries(PROJECTS).map(([id, { picture }]) => [id, `${picture.scene ? 'scene' : 'flat'} ${picture.live}`]));
   assert.deepEqual(moves, {
-    landing: 'scene clip', kiln: 'scene tour', ompEmail: 'scene tour', foofash: 'scene tour', devStore: 'flat tilt',
-    testemp: 'scene tour', game: 'flat clip', fish: 'scene views', ilivfit: 'scene tour',
+    kyc: 'scene tour', landing: 'scene clip', kiln: 'scene tour', ompEmail: 'scene tour', foofash: 'scene tour',
+    devStore: 'flat tilt', testemp: 'scene tour', game: 'flat clip', fish: 'scene views', ilivfit: 'scene tour',
   });
 });
 
@@ -321,11 +321,11 @@ test('every featured project has its short line', () => {
 test('the hero cards are the featured projects, topped up with the first More than pick', () => {
   const cards = Object.fromEntries(data.ROLES.map((role) => [role.id, heroCards(role.id, data.ROLES).map((card) => card.projectId)]));
   assert.deepEqual(cards, {
-    all: ['game', 'foofash', 'landing'],
+    all: ['kyc', 'game', 'foofash'],
     motion: ['landing', 'game', 'foofash'],
     shopify: ['foofash', 'devStore', 'testemp'],
     email: ['kiln', 'ompEmail', 'landing'],
-    ai: ['game', 'fish', 'ilivfit'],
+    ai: ['kyc', 'game', 'fish'],
   });
   assert.throws(() => heroCards('nope', data.ROLES), /Unknown page: nope/);
 });
@@ -333,8 +333,8 @@ test('the hero cards are the featured projects, topped up with the first More th
 test('every project has a short kind of two words at most for its hero card label', () => {
   const shorts = Object.fromEntries(Object.entries(data.PROJECTS).map(([id, project]) => [id, project.short]));
   assert.deepEqual(shorts, {
-    landing: 'Motion page', kiln: 'HTML email', ompEmail: 'HTML email', foofash: 'Shopify theme', devStore: 'Shopify theme',
-    testemp: 'Client store', game: 'Roblox game', fish: 'AI tool', ilivfit: 'Client platform',
+    kyc: 'React app', landing: 'Motion page', kiln: 'HTML email', ompEmail: 'HTML email', foofash: 'Shopify theme',
+    devStore: 'Shopify theme', testemp: 'Client store', game: 'Roblox game', fish: 'AI tool', ilivfit: 'Client platform',
   });
   for (const short of Object.values(shorts)) assert.ok(short.split(' ').length <= 2, short);
 });

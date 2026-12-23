@@ -14,7 +14,7 @@ export const SITE = {
   github: 'https://github.com/benringia',
   code: 'https://github.com/benringia/projects',
   behance: 'https://www.behance.net/maxmaaxx',
-  updated: '2026-12-22',
+  updated: '2026-12-23',
 };
 
 // The five pages. A headline is two halves: the hero shows the first above its cards and the second below them.
@@ -27,7 +27,7 @@ export const ROLES = [
     description: 'Remote frontend developer with 9+ years. GSAP motion pages, Shopify themes, HTML emails for Mailchimp and Klaviyo, and web tools and a Roblox game built with Claude Code.',
     headline: ['I build pages,', 'stores and emails.'],
     also: null,
-    featured: ['game', 'foofash', 'landing', 'kiln'],
+    featured: ['kyc', 'game', 'foofash', 'landing', 'kiln'],
     skill: null,
     moreThan: null,
     see: null,
@@ -79,7 +79,7 @@ export const ROLES = [
     description: 'A Roblox game and web tools built with Claude Code and checked with tests, from a frontend developer who also builds motion pages, Shopify themes and HTML emails.',
     headline: ['I build', 'with Claude Code.'],
     also: 'I also build motion pages, Shopify themes and HTML emails.',
-    featured: ['game', 'fish', 'ilivfit'],
+    featured: ['kyc', 'game', 'fish', 'ilivfit'],
     skill: 'Claude Code',
     moreThan: 'More than AI and games',
     see: 'See the AI and game work',
@@ -87,6 +87,30 @@ export const ROLES = [
 ];
 
 export const PROJECTS = {
+  kyc: {
+    hue: 'ai',
+    kind: 'KYC onboarding demo in React',
+    short: 'React app',
+    name: 'Filigrane, a KYC onboarding demo',
+    summary: 'The frontend of a made-up European identity-verification product. A person or a business applies step by step, a mock API in the browser answers, and the status page stamps the result like a passport.',
+    facts: [
+      '925 automated tests, accessibility checked with axe',
+      'The mock API runs in the browser: nothing leaves the device',
+      'The save button becomes its own thin progress bar',
+    ],
+    part: 'Idea, design and code, with Claude Code',
+    builtWith: 'React, TypeScript, Zod, TanStack Query, MSW, Playwright',
+    links: [
+      { label: 'Open the demo', href: 'https://benringia.github.io/kyc-onboarding-demo/', icon: 'external' },
+      { label: 'Code', href: 'https://github.com/benringia/kyc-onboarding-demo', icon: 'code' },
+    ],
+    note: null,
+    line: 'KYC onboarding in React and TypeScript, with a mock API in the browser.',
+    picture: {
+      scene: 'kyc', live: 'tour',
+      alt: "The Filigrane KYC demo's details form on a computer and a phone.",
+    },
+  },
   landing: {
     hue: 'motion',
     kind: 'Motion landing page',
@@ -287,6 +311,11 @@ export const PROJECTS = {
 };
 
 export const MORE_WORK = [
+  {
+    name: 'Filigrane', kind: 'KYC demo', builtWith: 'React, TypeScript',
+    label: 'App', href: 'https://benringia.github.io/kyc-onboarding-demo/', hue: 'ai',
+    picture: { src: 'img/scenes/kyc-desk.webp', width: 800, height: 505, small: 'img/scenes/kyc-desk-400.webp', smallWidth: 400 },
+  },
   {
     name: 'One More Pack landing page', kind: 'Motion page', builtWith: 'GSAP, ScrollTrigger, Flip',
     label: 'Site', href: 'https://benringia.github.io/one-more-pack-landing/', hue: 'motion',

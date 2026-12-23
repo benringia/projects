@@ -17,6 +17,7 @@ from PIL import Image
 # scene name, what plays when someone points at it: "tour" (the tall screenshots), "views" (a second view),
 # "clip" (recordings, made by tools/make-clips.py; this tool makes only their stills)
 SCENES = [
+    ("kyc", "tour"),
     ("foofash", "tour"),
     ("ilivfit", "tour"),
     ("testemp", "tour"),
