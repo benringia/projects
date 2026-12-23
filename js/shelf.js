@@ -1,6 +1,6 @@
 // The hero shelf's show: every 4.5 s the spotlight moves to the next tile, which rises and plays its project on the
-// phone while its computer floats in above (the desk window). Pointing at a tile, or tabbing to it, takes the
-// spotlight there at once and holds it; leaving hands it back. It runs only from 901 px up, only while the page is
+// phone. Pointing at a tile, or tabbing to it, takes the spotlight there at once and holds it, and only then its
+// computer floats in above (the desk window); leaving hands the walk back and the window goes. It runs only from 901 px up, only while the page is
 // clear (deckRuns in js/hero-rules.js), and Pause holds it for the visit. Never with reduced motion or Data Saver:
 // then, as without this script, the still shelf shows. The tiles never reorder; only classes change, so the tab
 // order and what a screen reader reads stay the same.
@@ -48,6 +48,8 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
   let pointerInside = hovered();
   const keyboardFocusIn = () => (FOCUS_VISIBLE ? stage.querySelector(':focus-visible') !== null : stage.contains(document.activeElement));
   let focusInside = keyboardFocusIn();
+  // A hand on a tile itself (not the bar): the pointer anywhere on the shelf, or keyboard focus on a tile.
+  const tileHeld = () => (FOCUS_VISIBLE ? shelf.querySelector('.tile:focus-visible') !== null : shelf.contains(document.activeElement));
   let heroRatio = 'IntersectionObserver' in window ? 0 : 1;
   let hidden = document.visibilityState === 'hidden';
   // The moving pictures wait for the page to load, so they never slow the first screen.
@@ -56,6 +58,9 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
   // holding a tile stops the walk but lets the held tile play; Pause, a hidden tab or the shelf off screen stop both.
   let walking = false;
   let showing = false;
+  // Held: a pointer rests on the shelf or keyboard focus stands on a tile. Only a held spot opens its desk window
+  // (and may dim the headline): the walk's spotlight plays the tile alone.
+  let held = false;
   // Where the walk stands, the spotlit slot (none before the show's first turn), the one timer, and the moving
   // animations of the spotlit tile and its desk window.
   let at = -1;
@@ -213,11 +218,11 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
     }
   };
 
-  // The desk window over a centre tile reaches up into the headline; then the lights go down on its first half.
+  // The held desk window over a centre tile reaches up into the headline; then the lights go down on its first half.
   const overcast = () => {
-    if (active < 0) return hero.classList.remove('is-overcast');
+    if (!held || active < 0) return hero.classList.remove('is-overcast');
     requestAnimationFrame(() => {
-      if (active < 0) return;
+      if (!held || active < 0) return;
       const desk = deskOf(active).getBoundingClientRect();
       const line = headline.getBoundingClientRect();
       const overlaps = desk.width > 0 && desk.top < line.bottom - 8 && desk.bottom > line.top && desk.left < line.right && desk.right > line.left;
@@ -267,6 +272,12 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
     const may = loaded && wide.matches && !reducedMotion.matches;
     const walks = may && deckRuns({ paused, pointerInside, focusInside, heroRatio, hidden });
     const shows = may && !paused && !hidden && heroRatio >= 0.5;
+    const holds = wide.matches && (pointerInside || tileHeld());
+    if (holds !== held) {
+      held = holds;
+      shelf.classList.toggle('is-held', held);
+      overcast();
+    }
     if (shows !== showing) {
       showing = shows;
       if (showing) {

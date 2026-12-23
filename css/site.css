@@ -194,7 +194,8 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
   mask-image: linear-gradient(rgba(255, 255, 255, .5), transparent 78%);
 }
 .mirror img { display: block; width: 100%; height: calc(var(--h) * var(--su)); object-fit: cover; object-position: top; transform: scaleY(-1); }
-/* The desk window: the spotlit project on a computer, floating over the row; the edge spots nudge theirs inward */
+/* The desk window: the held project on a computer, floating over the row (only a pointer or keyboard hold opens it,
+   never the walk); the edge spots nudge theirs inward */
 .shelf-desk {
   position: absolute; bottom: calc(100% + 18px); left: 50%; width: calc(400 * var(--su)); aspect-ratio: 16 / 10;
   margin-left: calc((var(--nudge) - 200) * var(--su)); border-radius: 10px; overflow: hidden;
@@ -203,7 +204,7 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
   transform: translateY(14px) scale(.96);
 }
 .shelf-desk img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.spot.is-on .shelf-desk { opacity: 1; visibility: visible; transform: none; }
+.shelf.is-held .spot.is-on .shelf-desk { opacity: 1; visibility: visible; transform: none; }
 .desk-badge {
   position: absolute; top: 8px; left: 8px; z-index: 1; padding: 5px 10px; border-radius: 999px;
   background: rgba(19, 19, 22, .85); color: var(--ink-2);
@@ -619,7 +620,7 @@ p { text-wrap: pretty; }
   .shelf.is-live .spot:not(.is-on) .tile > img { opacity: .6; }
   .shelf.is-live .spot:not(.is-on) .tile > :is(.hero-view, .hero-clip) { opacity: 0; }
   .shelf-desk { transition: opacity .5s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s linear .5s; }
-  .spot.is-on .shelf-desk { transition: opacity .6s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s; }
+  .shelf.is-held .spot.is-on .shelf-desk { transition: opacity .6s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s; }
   /* When the desk window reaches up into the headline, the lights go down on its first half (js/shelf.js) */
   .hero h1 > span:first-child { transition: opacity .7s; }
   .hero.is-overcast h1 > span:first-child { opacity: .14; }

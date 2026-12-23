@@ -13,8 +13,8 @@ built-ins only.
 Every page works with JavaScript off. The scripts only add small things: `js/site.js` shows Copy email, and
 `js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/hero.js` moves the gold light with
 a mouse or pen and centres the current tab in the picker. `js/shelf.js` runs the shelf's show from 901 px up: every
-4.5 s the spotlight moves to the next tile, which rises and plays while its desk window floats in above; pointing at
-a tile or tabbing to it takes the spotlight there and holds it, and the show stops on the shelf leaving the screen, a
+4.5 s the spotlight moves to the next tile, which rises and plays; pointing at a tile or tabbing to it takes the
+spotlight there, holds it and floats its desk window in above, and the show stops on the shelf leaving the screen, a
 hidden tab or Pause; below 901 px it only centres the lead tile in the scrolling row; without it the still shelf
 shows, and tiles still lift and glow on hover. `js/live.js` brings the project
 screens to life when pointed at or tabbed to, and the big ones by themselves once they are on screen, each ending within

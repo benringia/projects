@@ -1014,6 +1014,18 @@ test("the show's pause is a real button whose label says what it will do", () =>
   assert.doesNotMatch(source, /aria-pressed|ariaPressed/);
 });
 
+test('the desk window and the headline dim answer only a hand on a tile, never the walk', () => {
+  const css = siteCss();
+  // The walk's spotlight plays the tile alone; only a pointer on a tile, or keyboard focus on one, opens the desk
+  // window above it (js/shelf.js marks the shelf is-held).
+  assert.match(css, /\.shelf\.is-held \.spot\.is-on \.shelf-desk\s*\{[^}]*opacity:\s*1/, 'a held spot shows its desk');
+  const others = css.replace(/\.shelf\.is-held \.spot\.is-on \.shelf-desk[^{]*\{[^}]*\}/g, '');
+  assert.doesNotMatch(others, /\.spot\.is-on \.shelf-desk\s*\{[^}]*opacity:\s*1/, 'the walk alone never shows it');
+  const source = shelfSource();
+  assert.match(source, /classList\.toggle\('is-held', held\)/, 'the script marks the held shelf');
+  assert.match(source, /if \(!held \|\| active < 0\) return hero\.classList\.remove\('is-overcast'\);/, 'the headline dims only under a held desk window');
+});
+
 test('a rested spot shows only its dimmed still: its spent view and clip layers stay hidden out of the light', () => {
   const css = siteCss();
   // The dim rule outweighs the layers' plain opacity-0 rest, so without this exception a once-lit second view
