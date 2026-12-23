@@ -11,8 +11,8 @@ const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 // Innermost rules only: a rule inside @media or @supports still comes out as its own selector and body
 const rules = (css) => [...strip(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
 const declarations = (body) => [...body.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map(([, property, value]) => [property, value.trim()]);
-// Where a project's colour may show: its picture's stage, a hero card, More work's follow picture and row picture
-const PICTURE = /figure|\.hero-card|\.peek|\.row-pic/;
+// Where a project's colour may show: its picture's stage, its shelf tile's glow, More work's follow picture and row picture
+const PICTURE = /figure|\.tile-glow|\.peek|\.row-pic/;
 const isPicture = (selector) => selector.split(',').every((part) => PICTURE.test(part));
 const KIND = /var\(--(hue|motion|shopify|email|ai)\b/;
 const COLOUR_PROPERTIES = /^(color|background|background-color|background-image|border|border-[\w-]*color|border-(top|right|bottom|left)|outline|outline-color|box-shadow|text-shadow|fill|stroke|text-decoration-color)$/;

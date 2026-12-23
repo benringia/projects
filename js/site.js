@@ -1,5 +1,5 @@
 import './hero.js';
-import './deck.js';
+import './shelf.js';
 import './header.js';
 import { belowNow } from './page-rules.js';
 

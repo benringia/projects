@@ -134,63 +134,84 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 .lede { max-width: 62ch; margin: 20px auto 22px; color: rgba(255, 255, 255, .78); font-size: 1.2rem; line-height: 1.5; }
 .hero-links { justify-content: center; gap: 12px; }
 
-/* The hero cards: three projects fanned out, each a link to its project further down (js/hero.js leans them) */
+/* The shelf: all nine projects as phones on one row, the page's lead centre and tallest, turned a little toward the
+   middle. Each tile links to its project further down. The spot never moves: it is the hover target, so the pointer
+   never fights the tile's motion. js/shelf.js walks a spotlight along the row; the spotlit tile rises and plays, its
+   computer floats in above (.shelf-desk), and its mirror stands under it on the dark floor. */
 .hero { overflow-x: clip; }
-.hero-cards { position: relative; aspect-ratio: 10 / 5.4; }
-.hero-card {
-  --rx: 0deg; --ry: 0deg; --s: 1; --lift: 0px;
-  position: absolute; display: block; overflow: hidden; border-radius: 16px; color: #fff; text-decoration: none;
-  transform: perspective(1100px)
-    translate(calc(var(--px, 0) * var(--depth) * 1px + var(--sp, 0) * var(--fan) * 1px), calc(var(--py, 0) * var(--depth) * 1px))
-    translateY(var(--lift)) rotate(var(--rot)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .1);
-  --glow: 0 50px 90px -30px color-mix(in oklab, var(--hue) 90%, transparent), 0 0 0 2px color-mix(in oklab, var(--hue) 65%, #fff);
+.shelf {
+  --su: min(1px, (100cqw - 16px) / 1420);
+  display: flex; align-items: flex-end; justify-content: center; gap: calc(14 * var(--su));
+  perspective: 1500px; padding-bottom: calc(56 * var(--su));
 }
-.hero-card[data-slot="0"] { --depth: 14; --fan: 0; --rot: 1.5deg; z-index: 3; width: 70%; aspect-ratio: 16 / 9; bottom: 0; right: 3%; }
-.hero-card[data-slot="1"] { --depth: 8; --fan: 26; --rot: 4deg; z-index: 2; width: 58%; aspect-ratio: 16 / 10; top: 0; right: 0; }
-.hero-card[data-slot="2"] { --depth: 5; --fan: -26; --rot: -5deg; z-index: 1; width: 58%; aspect-ratio: 16 / 10; top: 30%; left: 0; }
-.hero-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-/* The front card's moving picture (js/deck.js), over its still and under its label: a whole page that scrolls, a second
-   view or a clip, both faded in by the script */
-.hero-card > .hero-tour, .hero-card > .hero-view, .hero-card > .hero-clip {
+.spot { position: relative; flex: none; height: calc(var(--h) * var(--su)); aspect-ratio: 300 / 649; z-index: calc(20 - var(--ad)); }
+.spot[data-slot="0"] { --h: 300; --d: -4; --ad: 4; --nudge: 132; }
+.spot[data-slot="1"] { --h: 330; --d: -3; --ad: 3; --nudge: 66; }
+.spot[data-slot="2"] { --h: 362; --d: -2; --ad: 2; --nudge: 0; }
+.spot[data-slot="3"] { --h: 396; --d: -1; --ad: 1; --nudge: 0; }
+.spot[data-slot="4"] { --h: 432; --d: 0; --ad: 0; --nudge: 0; }
+.spot[data-slot="5"] { --h: 396; --d: 1; --ad: 1; --nudge: 0; }
+.spot[data-slot="6"] { --h: 362; --d: 2; --ad: 2; --nudge: 0; }
+.spot[data-slot="7"] { --h: 330; --d: 3; --ad: 3; --nudge: -66; }
+.spot[data-slot="8"] { --h: 300; --d: 4; --ad: 4; --nudge: -132; }
+.spot.is-on { z-index: 30; }
+.tile {
+  position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 12px; color: #fff; text-decoration: none;
+  z-index: 1; background: var(--surface);
+  transform: rotateY(calc(var(--d) * 6.5deg)) translateZ(calc(var(--ad) * -40px));
+  box-shadow: 0 24px 50px -22px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.spot.is-on .tile { transform: translateY(-16px) scale(1.055); }
+.tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* The spotlit tile's moving picture (js/shelf.js), over its still and under its label, and the desk window's over its
+   own still: a whole page that scrolls, a second view or a clip, both faded in by the script */
+:is(.tile, .shelf-desk) > :is(.hero-tour, .hero-view, .hero-clip) {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: top;
 }
-.hero-card > .hero-tour { height: auto; }
-.hero-card > .hero-view, .hero-card > .hero-clip { opacity: 0; }
-.hero-card::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background: radial-gradient(55% 55% at var(--lx, 50%) var(--ly, 0%), rgba(255, 255, 255, .3), transparent 65%);
+:is(.tile, .shelf-desk) > .hero-tour { height: auto; }
+:is(.tile, .shelf-desk) > .hero-view, :is(.tile, .shelf-desk) > .hero-clip { opacity: 0; }
+.tile:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.spot:has(.tile:focus-visible) { z-index: 31; }
+/* The name plate along the tile's foot */
+.tile-tag {
+  position: absolute; inset: auto 0 0 0; z-index: 1; padding: 26px 8px 10px; text-align: center;
+  background: linear-gradient(transparent, rgba(19, 19, 22, .92) 62%);
+  color: #fff; font: 600 .82rem/1.3 var(--body);
 }
-.hero-card:focus-visible { z-index: 5; box-shadow: var(--glow); outline: 3px solid #fff; outline-offset: 5px; }
-.hero-tag {
-  position: absolute; left: 14px; bottom: 14px; z-index: 1;
-  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
-  background: rgba(19, 19, 22, .85); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
-  color: rgba(255, 255, 255, .8); font: 500 .92rem/1 var(--body); white-space: nowrap;
-  opacity: 0; transform: translateY(10px);
+.tile-tag strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.tile-kind { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: .74rem; font-weight: 400; }
+/* The glow is its own layer in the project's colour, behind the tile: only its opacity (and the rise it shares with
+   the tile) ever animates, so the spotlight never repaints a shadow */
+.tile-glow {
+  position: absolute; inset: 0; border-radius: 12px; opacity: 0; pointer-events: none;
+  box-shadow: 0 40px 80px -28px color-mix(in oklab, var(--hue) 85%, transparent), 0 0 0 2px color-mix(in oklab, var(--hue) 55%, #fff);
 }
-.hero-tag strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #fff; font-weight: 700; }
-.hero-tag .icon { width: 16px; height: 16px; }
-.hero-card:focus-visible .hero-tag { opacity: 1; transform: none; }
-/* Hover only where a pointer can hover: a phone keeps :hover on a tapped card */
-@media (hover: hover) {
-  .hero-card:hover { z-index: 5; box-shadow: var(--glow); }
-  .hero-card:hover .hero-tag { opacity: 1; transform: none; }
+.spot.is-on .tile-glow, .spot:has(.tile:focus-visible) .tile-glow { opacity: 1; transform: translateY(-16px) scale(1.055); }
+/* The mirror: the tile's bottom, flipped under it and fading into the floor */
+.mirror {
+  position: absolute; top: calc(100% + 8 * var(--su)); left: 0; right: 0; height: calc(64 * var(--su));
+  overflow: hidden; pointer-events: none; opacity: .45;
+  mask-image: linear-gradient(rgba(255, 255, 255, .5), transparent 78%);
 }
-/* Touch and narrow screens: every label shows, at its card's top left, so no card hides another's */
-@media (max-width: 900px), (hover: none) {
-  .hero-tag {
-    top: 10px; left: 10px; bottom: auto; max-width: calc(100% - 20px); gap: 6px; padding: 7px 9px;
-    font-size: .85rem; opacity: 1; transform: none;
-  }
+.mirror img { display: block; width: 100%; height: calc(var(--h) * var(--su)); object-fit: cover; object-position: top; transform: scaleY(-1); }
+/* The desk window: the spotlit project on a computer, floating over the row; the edge spots nudge theirs inward */
+.shelf-desk {
+  position: absolute; bottom: calc(100% + 18px); left: 50%; width: calc(400 * var(--su)); aspect-ratio: 16 / 10;
+  margin-left: calc((var(--nudge) - 200) * var(--su)); border-radius: 10px; overflow: hidden;
+  background: var(--surface); opacity: 0; visibility: hidden; pointer-events: none; z-index: 40;
+  box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .14);
+  transform: translateY(14px) scale(.96);
 }
-/* "See project" needs room the cards only have from 1140 px; the label and arrow say it there */
-@media (max-width: 1140px), (hover: none) {
-  .hero-tag .go { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shelf-desk img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.spot.is-on .shelf-desk { opacity: 1; visibility: visible; transform: none; }
+.desk-badge {
+  position: absolute; top: 8px; left: 8px; z-index: 1; padding: 5px 10px; border-radius: 999px;
+  background: rgba(19, 19, 22, .85); color: var(--ink-2);
+  font: 600 .7rem/1 var(--body); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
 }
 
-/* The stage: the cards and the deck bar, drawn over the h1's empty middle row */
-.hero-stage { position: relative; z-index: 1; container-type: inline-size; width: min(600px, 100%); min-width: 0; margin: 30px 0 12px; }
+/* The stage: the shelf and its bar, drawn over the h1's empty middle row */
+.hero-stage { position: relative; z-index: 1; container-type: inline-size; width: min(1360px, 100%); min-width: 0; margin: 30px 0 12px; }
 
 /* The picker: "What are you hiring for?" over one rounded track; a gold pill sits behind the current tab */
 .lens { width: min(760px, 100%); margin-top: 28px; container-type: inline-size; }
@@ -535,17 +556,16 @@ p { text-wrap: pretty; }
   @view-transition { navigation: auto; }
   ::view-transition-old(headline) { animation: .22s ease-in both rise-out; }
   ::view-transition-new(headline) { animation: .32s cubic-bezier(.2, .9, .3, 1.2) both rise-in; }
-  .hero-card { view-transition-class: hero-card; }
-  .hero-card[data-project="kyc"] { view-transition-name: card-kyc; }
-  .hero-card[data-project="landing"] { view-transition-name: card-landing; }
-  .hero-card[data-project="kiln"] { view-transition-name: card-kiln; }
-  .hero-card[data-project="ompEmail"] { view-transition-name: card-ompEmail; }
-  .hero-card[data-project="foofash"] { view-transition-name: card-foofash; }
-  .hero-card[data-project="devStore"] { view-transition-name: card-devStore; }
-  .hero-card[data-project="testemp"] { view-transition-name: card-testemp; }
-  .hero-card[data-project="game"] { view-transition-name: card-game; }
-  .hero-card[data-project="fish"] { view-transition-name: card-fish; }
-  .hero-card[data-project="ilivfit"] { view-transition-name: card-ilivfit; }
+  .spot { view-transition-class: hero-card; }
+  .spot[data-project="kyc"] { view-transition-name: card-kyc; }
+  .spot[data-project="landing"] { view-transition-name: card-landing; }
+  .spot[data-project="kiln"] { view-transition-name: card-kiln; }
+  .spot[data-project="ompEmail"] { view-transition-name: card-ompEmail; }
+  .spot[data-project="foofash"] { view-transition-name: card-foofash; }
+  .spot[data-project="testemp"] { view-transition-name: card-testemp; }
+  .spot[data-project="game"] { view-transition-name: card-game; }
+  .spot[data-project="fish"] { view-transition-name: card-fish; }
+  .spot[data-project="ilivfit"] { view-transition-name: card-ilivfit; }
   .lens-pill { view-transition-name: lens-pill; }
   .lens-label { view-transition-class: tab; }
   .lens a[data-hue="all"] .lens-label { view-transition-name: tab-all; }
@@ -584,20 +604,24 @@ p { text-wrap: pretty; }
   .button .icon { transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
   .button:active { transition: translate .12s; }
 }
-/* The hero cards deal in, lift toward the pointer and dim the others; a card's project rings when you land on it */
+/* The shelf deals in from the centre out, the spotlight rises smoothly, and the tiles out of the light step back.
+   Transform and opacity are the only things that ever move, so the show never repaints a shadow or a filter. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-card {
-    transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s, opacity .35s, filter .35s;
-    animation: hero-deal .9s cubic-bezier(.2, .7, .2, 1) backwards;
-  }
-  .hero-card[data-slot="0"] { animation-delay: .4s; }
-  .hero-card[data-slot="1"] { animation-delay: .1s; }
-  .hero-card[data-slot="2"] { animation-delay: .25s; }
-  /* A page that arrives by a slide skips the deal-in, which would empty its cards (js/arrive.js) */
-  .is-arriving .hero-card { animation: none; }
-  .hero-card:focus-visible { --rot: 0deg; --s: 1.06; --lift: -8px; }
-  .hero-cards:has(.hero-card:focus-visible) .hero-card:not(:hover, :focus-visible) { opacity: .45; filter: saturate(.6); --s: .97; }
-  .hero-card::after { transition: opacity .3s; }
+  .spot { animation: hero-deal .9s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(.1s + var(--ad) * .07s); }
+  /* A page that arrives by a slide skips the deal-in, which would empty its tiles (js/arrive.js) */
+  .is-arriving .spot { animation: none; }
+  .tile { transition: transform .9s cubic-bezier(.215, .61, .355, 1); }
+  .tile img { transition: opacity .45s; }
+  .tile-glow { transition: opacity .9s, transform .9s cubic-bezier(.215, .61, .355, 1); }
+  /* While the show runs, the stills out of the spotlight step back (their name plates stay readable) */
+  .shelf.is-live .spot:not(.is-on) .tile > img { opacity: .6; }
+  .shelf-desk { transition: opacity .5s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s linear .5s; }
+  .spot.is-on .shelf-desk { transition: opacity .6s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s; }
+  /* When the desk window reaches up into the headline, the lights go down on its first half (js/shelf.js) */
+  .hero h1 > span:first-child { transition: opacity .7s; }
+  .hero.is-overcast h1 > span:first-child { opacity: .14; }
+  /* Pointing or tabbing lifts a tile the same way before the script takes over */
+  .tile:focus-visible { transform: translateY(-16px) scale(1.055); }
   /* The light follows the pointer (js/hero.js); its box clips it to the hero, the light inside is 620px round */
   .hero-glow { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .4s; }
   .hero-glow::before {
@@ -605,16 +629,15 @@ p { text-wrap: pretty; }
     translate: calc(var(--gx, 0px) - 310px) calc(var(--gy, 0px) - 310px);
     background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 50%, transparent), transparent);
   }
-  .hero-glow.is-lit { opacity: calc(.9 * (1 - var(--sp, 0))); }
-  .hero-tag { transition: opacity .3s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .hero-glow.is-lit { opacity: .9; }
   .spread:target > figure, .other:target > figure { animation: hero-ping 1.6s ease-out .5s; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .hero-card:hover { --rot: 0deg; --s: 1.06; --lift: -8px; }
-  .hero-cards:has(.hero-card:hover) .hero-card:not(:hover, :focus-visible) { opacity: .45; filter: saturate(.6); --s: .97; }
-  .hero-card:hover::after { opacity: 1; }
+  .spot:hover .tile { transform: translateY(-16px) scale(1.055); }
+  .spot:hover .tile-glow { opacity: 1; transform: translateY(-16px) scale(1.055); }
+  .spot:hover { z-index: 31; }
 }
-/* The front card's dot fills over its turn (js/deck.js sets --turn) and holds still while the deck is stopped */
+/* The spotlit tile's dot fills over its turn (js/shelf.js sets --turn) and holds still while the show is stopped */
 @media (prefers-reduced-motion: no-preference) {
   .hero-dots i.is-now::before { animation: hero-dot var(--turn) linear both; }
   .hero-stage:not(.is-turning) .hero-dots i.is-now::before { animation-play-state: paused; }
@@ -635,7 +658,6 @@ p { text-wrap: pretty; }
   .site-nav { display: none; }
   .site-header.is-pill .wrap { padding-left: 16px; gap: 12px; }
   .spread, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
-  .hero-cards { height: auto; aspect-ratio: 10 / 8.2; }
   .hero-facts { grid-template-columns: 1fr 1fr; }
   .hero-facts li:nth-child(3) { padding-left: 0; border-left: 0; }
   .work { padding-top: 20px; }
@@ -650,12 +672,17 @@ p { text-wrap: pretty; }
   .row-open { grid-column: 3; grid-row: 1 / span 3; }
   .timeline li { grid-template-columns: 1fr; gap: 4px; }
 }
-/* A stage as wide as the screen: bigger back cards leave no empty corner, a flatter area keeps the whole stage on a
-   900 x 900 screen. Phones keep the first sizes and the taller area, so the left card's label stays clear */
-@media (min-width: 601px) and (max-width: 900px) {
-  .hero-cards { aspect-ratio: 10 / 7; }
-  .hero-card[data-slot="1"], .hero-card[data-slot="2"] { width: 66%; }
-  .hero-card[data-slot="2"] { top: 26%; }
+/* Up to 900 px the shelf is a straight row that scrolls sideways inside the hero: no mirror, no desk window, no
+   spotlight (js/shelf.js stays out), every tile the same height, the page's lead centred by the script */
+@media (max-width: 900px) {
+  .shelf {
+    --su: 1px; justify-content: flex-start; gap: 12px; perspective: none;
+    overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .shelf::-webkit-scrollbar { display: none; }
+  .spot { height: 330px; scroll-snap-align: center; }
+  .tile { transform: none; }
+  .mirror, .shelf-desk { display: none; }
 }
 @media (max-width: 480px) {
   .hire-facts { padding: 20px; }

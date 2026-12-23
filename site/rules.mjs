@@ -46,14 +46,56 @@ export const othersFor = (id, roles) => {
     });
 };
 
-// The hero's three cards: the page's featured projects in order (the first in front), topped up with its first More
-// than pick when it features only two.
-export const heroCards = (id, roles) => {
+// The shelf's base order: all nine projects with a live page or cover art, hues mixed so neighbours differ.
+// devStore stays off the shelf: it has no live page and only landscape art.
+export const SHELF = ['ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp'];
+const CENTRE = (SHELF.length - 1) / 2;
+
+// A page's shelf: the base order turned so the page's lead project stands centre (slot 4). A turn, not a shuffle,
+// so neighbours stay neighbours and the tiles glide to their new slots when the page changes.
+export const shelfOrder = (id, roles) => {
   const page = roles.find((role) => role.id === id);
   if (!page) throw new Error(`Unknown page: ${id}`);
-  const picks = [...page.featured];
-  for (const { projectId } of othersFor(id, roles)) if (picks.length < 3 && !picks.includes(projectId)) picks.push(projectId);
-  return picks.slice(0, 3).map((projectId) => ({ projectId }));
+  const lead = page.featured.find((projectId) => SHELF.includes(projectId));
+  const at = SHELF.indexOf(lead);
+  return SHELF.map((_, i) => SHELF[(i + at - CENTRE + SHELF.length) % SHELF.length]);
+};
+
+// Where a shelf tile takes a click: its project on this page, or, for a project this page doesn't lay out, the same
+// project on its own role's page (the tile glides there in the page slide).
+export const shelfHref = (id, projectId, hue, roles) => {
+  const page = roles.find((role) => role.id === id);
+  const onPage = page.featured.includes(projectId) || othersFor(id, roles).some((other) => other.projectId === projectId);
+  if (onPage) return `#project-${projectId}`;
+  const home = roles.find((role) => role.id === hue);
+  if (!home || !home.featured.includes(projectId)) throw new Error(`${projectId} is laid out neither on ${id} nor on its own page`);
+  return `${hrefTo(id, hue)}#project-${projectId}`;
+};
+
+// What a shelf tile shows and plays: the phone side of a scene, or a flat picture's small copy, which stays still
+// (its moving file belongs to the desk window).
+export const shelfTile = (picture) => {
+  if (picture.scene) {
+    const { phone } = sceneFiles(picture.scene, picture.live);
+    const { src, small, width, height, smallWidth, live } = phone;
+    return { src, small, width, height, smallWidth, live: picture.live, liveSrc: live };
+  }
+  const { small } = picture;
+  if (!small) throw new Error(`${picture.src} has no small copy for a shelf tile`);
+  return { src: small.src, small: null, width: small.width, height: small.height, smallWidth: null, live: null, liveSrc: null };
+};
+
+// The desk window over the spotlit tile: the computer side of a scene, or the flat picture itself; what moves in it
+// comes from heroLive.
+export const shelfDesk = (picture) => {
+  const { live, src: liveSrc } = heroLive(picture);
+  if (picture.scene) {
+    const { desk } = sceneFiles(picture.scene, picture.live);
+    const { src, small, width, height, smallWidth } = desk;
+    return { src, small, width, height, smallWidth, live, liveSrc };
+  }
+  const { small } = picture;
+  return { src: picture.src, small: small?.src ?? null, width: picture.width, height: picture.height, smallWidth: small?.width ?? null, live, liveSrc };
 };
 
 export const briefName = (name) => name.split(',')[0].trim();

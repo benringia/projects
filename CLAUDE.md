@@ -11,11 +11,12 @@ files are committed, because Pages serves them as they are. No npm packages: the
 built-ins only.
 
 Every page works with JavaScript off. The scripts only add small things: `js/site.js` shows Copy email, and
-`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/hero.js` drifts the hero cards
-toward a mouse or pen, moves the gold light with it, fans the cards as you scroll and centres the current tab in the
-picker; without it they still lift and glow. `js/deck.js` turns the deck every 4 s, plays the front card's project, and
-holds on hover (a fine pointer only), keyboard focus, the hero leaving the screen, a hidden tab or Pause; without it the
-three cards stay as built. `js/live.js` brings the project
+`js/old-links.js` (start page only) sends old `#tab` links to their new pages. `js/hero.js` moves the gold light with
+a mouse or pen and centres the current tab in the picker. `js/shelf.js` runs the shelf's show from 901 px up: every
+4.5 s the spotlight moves to the next tile, which rises and plays while its desk window floats in above; pointing at
+a tile or tabbing to it takes the spotlight there and holds it, and the show stops on the shelf leaving the screen, a
+hidden tab or Pause; below 901 px it only centres the lead tile in the scrolling row; without it the still shelf
+shows, and tiles still lift and glow on hover. `js/live.js` brings the project
 screens to life when pointed at or tabbed to, and the big ones by themselves once they are on screen, each ending within
 4.8 s on its last frame; without it the still screens show. `js/header.js` turns the header into the glass pill once
 the page scrolls. `js/below.js` loads everything below the hero on the first scroll: `js/how.js` plays How I work's

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as data from '../site/data.mjs';
 import { buildSite } from '../site/render.mjs';
-import { hrefTo, pageUrl, rootHref, othersFor, heroCards, heroLive, briefName } from '../site/rules.mjs';
+import { hrefTo, pageUrl, rootHref, othersFor, SHELF, shelfOrder, shelfTile, shelfDesk, shelfHref, briefName } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
 import { safeUrl } from '../site/html.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -162,9 +162,9 @@ test('a scene reads as one picture: one label, its screens decorative; a flat pi
       assert.equal(attr(tag, 'role'), 'img', `${id}: scene role`);
       assert.ok(attr(tag, 'aria-label'), `${id}: scene label`);
     }
-    // The hero cards' pictures are decorative too: each card's link text names its project (tested below).
+    // The shelf's pictures are decorative too: each tile's link text names its project (tested below).
     // So are the More work rows' (tested in night.test.mjs).
-    const body = page.replace(/<div class="hero-cards">[\s\S]*?<\/div>/, '').replace(/<ul class="work-list">[\s\S]*?<\/ul>/, '');
+    const body = page.replace(/<div class="shelf">[\s\S]*?<\/div>/, '').replace(/<ul class="work-list">[\s\S]*?<\/ul>/, '');
     for (const [tag] of body.matchAll(/<img\b[^>]*>/g)) {
       assert.equal(attr(tag, 'alt') === '', /img\/(scenes|how)\//.test(attr(tag, 'src')), `${id}: ${attr(tag, 'src')} alt`);
       assert.ok(Number(attr(tag, 'width')) > 0 && Number(attr(tag, 'height')) > 0, `${id}: ${attr(tag, 'src')} size`);
@@ -172,38 +172,40 @@ test('a scene reads as one picture: one label, its screens decorative; a flat pi
   }
 });
 
-const heroCardLinks = (page) => [...page.matchAll(/<a class="hero-card"[^>]*>[\s\S]*?<\/a>/g)].map(([markup]) => markup);
+const spotBlocks = (page) => [...page.matchAll(/<span class="spot"[^>]*>[\s\S]*?\n            <\/span>/g)].map(([markup]) => markup);
+const tileLinks = (page) => [...page.matchAll(/<a class="tile"[^>]*>[\s\S]*?<\/a>/g)].map(([markup]) => markup);
 
-test('each page has three hero cards, each a link to its project further down that page', () => {
+test('each page has nine shelf tiles, each a link to its project further down that page', () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
-    const cards = heroCardLinks(page);
-    const expected = heroCards(id, data.ROLES).map((card) => card.projectId);
-    assert.equal(cards.length, 3, `${id}: three cards`);
-    cards.forEach((markup, i) => {
+    const tiles = tileLinks(page);
+    const expected = shelfOrder(id, data.ROLES);
+    assert.equal(tiles.length, 9, `${id}: nine tiles`);
+    tiles.forEach((markup, i) => {
       const project = data.PROJECTS[expected[i]];
       const href = attr(markup.match(/<a\b[^>]*>/)[0], 'href');
-      assert.equal(href, `#project-${expected[i]}`, `${id}: card ${i} links its project`);
-      assert.ok(page.includes(`id="project-${expected[i]}"`), `${id}: ${href} is on the page`);
-      assert.equal(textOf(markup.match(/<strong>([\s\S]*?)<\/strong>/)[1]), project.short, `${id}: card ${i} label`);
-      assert.ok(textOf(markup).includes(project.name), `${id}: card ${i} names ${project.name}`);
-      assert.equal(attr(markup.match(/<img\b[^>]*>/)[0], 'alt'), '', `${id}: card ${i} picture is decorative`);
-      assert.equal(markup.match(/<svg\b[^>]*>/g)?.length, 1, `${id}: card ${i} arrow`);
+      assert.equal(href, shelfHref(id, expected[i], project.hue, data.ROLES), `${id}: tile ${i} links its project`);
+      const target = href.startsWith('#') ? page : pageHtml(project.hue);
+      assert.ok(target.includes(`id="project-${expected[i]}"`), `${id}: ${href} reaches its project`);
+      assert.equal(textOf(markup.match(/<strong>([\s\S]*?)<\/strong>/)[1]), briefName(project.name), `${id}: tile ${i} name`);
+      assert.equal(textOf(markup.match(/<span class="tile-kind">([\s\S]*?)<\/span>/)[1]), project.short, `${id}: tile ${i} kind`);
+      assert.ok(textOf(markup).includes(project.name), `${id}: tile ${i} names ${project.name}`);
+      assert.equal(attr(markup.match(/<img\b[^>]*>/)[0], 'alt'), '', `${id}: tile ${i} picture is decorative`);
     });
-    assert.equal(new Set(cards.map((markup) => textOf(markup))).size, 3, `${id}: three different link names`);
+    assert.equal(new Set(tiles.map((markup) => textOf(markup))).size, 9, `${id}: nine different link names`);
   }
 });
 
-test("only the hero cards' pictures load with the page, the front one first; every other picture waits", () => {
+test("only the three centre tiles' phones load with the page, the lead first; every other picture waits", () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
-    const cardImgs = heroCardLinks(page).map((markup) => markup.match(/<img\b[^>]*>/)[0]);
-    const all = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag);
-    assert.deepEqual(all.slice(0, 3), cardImgs, `${id}: the cards' pictures come first`);
-    all.forEach((tag, i) => {
-      assert.equal(attr(tag, 'loading'), i < 3 ? undefined : 'lazy', `${id}: picture ${i} loading`);
-      assert.equal(attr(tag, 'fetchpriority'), i === 0 ? 'high' : undefined, `${id}: picture ${i} priority`);
-    });
+    const eager = spotBlocks(page).slice(3, 6).map((markup) => markup.match(/<img\b[^>]*>/)[0]);
+    assert.equal(eager.length, 3, `${id}: three centre tiles`);
+    for (const [tag] of page.matchAll(/<img\b[^>]*>/g)) {
+      const want = eager.includes(tag) ? undefined : 'lazy';
+      assert.equal(attr(tag, 'loading'), want, `${id}: ${attr(tag, 'src')} loading`);
+      assert.equal(attr(tag, 'fetchpriority'), tag === eager[1] ? 'high' : undefined, `${id}: ${attr(tag, 'src')} priority`);
+    }
   }
 });
 
@@ -390,58 +392,49 @@ test('focus rings are white, dark on the white pill', () => {
   assert.ok(!/\.hero :focus-visible, \.contact :focus-visible/.test(css), 'no hero and contact override');
 });
 
-test("each page's first screen is at most 151 KB", () => {
+test("each page's first screen is at most 150 KB", () => {
   for (const { id, path } of PAGES) {
     const bytes = firstScreenBytes(path);
-    assert.ok(bytes <= 151 * 1024, `${id}: first screen is ${(bytes / 1024).toFixed(1)} KB, the limit is 151 KB`);
+    assert.ok(bytes <= 150 * 1024, `${id}: first screen is ${(bytes / 1024).toFixed(1)} KB, the limit is 150 KB`);
   }
 });
 
 test('the first screen counts the modules the page scripts import', () => {
   const gz = (path) => gzipSync(readFileSync(join(ROOT, path))).length;
-  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/hero.js') + gz('js/hero-rules.js') + gz('js/deck.js') + gz('js/live-rules.js') + gz('js/page-rules.js') + gz('js/header.js'));
+  assert.equal(scriptBytes('js/site.js'), gz('js/site.js') + gz('js/hero.js') + gz('js/shelf.js') + gz('js/live-rules.js') + gz('js/hero-rules.js') + gz('js/page-rules.js') + gz('js/header.js'));
 });
 
-test('the hero cards lean only for a mouse or pen, never with reduced motion, using the live screens\' tiltFor', () => {
+test("the hero's light follows a mouse or pen only, never touch or reduced motion", () => {
   const source = read('js/hero.js');
-  assert.match(source, /import \{[^}]*\btiltFor\b[^}]*\} from '\.\/live-rules\.js';/);
-  assert.match(source, /pointerType === 'touch'/);
-  assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
-  assert.match(read('js/site.js'), /^import '\.\/hero\.js';$/m);
-});
-
-test('the hero follows a mouse or pen only, never touch or reduced motion', () => {
-  const source = read('js/hero.js');
-  assert.match(source, /import \{[^}]*\bparallaxFor\b[^}]*\bfanFor\b[^}]*\} from '\.\/hero-rules\.js';|import \{[^}]*\bfanFor\b[^}]*\bparallaxFor\b[^}]*\} from '\.\/hero-rules\.js';/);
-  assert.match(source, /import \{[^}]*\btiltFor\b[^}]*\} from '\.\/live-rules\.js';/);
   assert.match(source, /pointerType === 'touch'/);
   assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(source, /matchMedia\('\(pointer: fine\)'\)/);
-  assert.match(source, /'scroll', [^)]*passive: true/);
   assert.doesNotMatch(source, /scrollIntoView/);
+  assert.match(read('js/site.js'), /^import '\.\/hero\.js';$/m);
 });
 
 // A box read after a write makes the browser work the style out again in the middle of the frame.
-test('the drift reads both boxes before it writes, so a pointer frame works the style out once', () => {
+test('the light reads its box before it writes, so a pointer frame works the style out once', () => {
   const body = /const follow = \(\) => \{([\s\S]*?)\n  \};/.exec(read('js/hero.js'))?.[1];
   assert.ok(body, 'follow() in js/hero.js');
   const reads = [...body.matchAll(/getBoundingClientRect\(\)/g)].map((match) => match.index);
   const writes = [...body.matchAll(/\.setProperty\(|\.classList\.(add|remove|toggle)\(/g)].map((match) => match.index);
-  assert.equal(reads.length, 2, "the cards' box and the hero's");
+  assert.equal(reads.length, 1, "the hero's box, once");
   assert.ok(writes.length > 0, 'it writes');
   assert.ok(Math.max(...reads) < Math.min(...writes), 'every read comes before the first write');
 });
 
-test("the cards drift and fan by their slot's depth, and the light moves, only for people who allow motion", () => {
+test("the shelf is an arc: the centre tile tallest, each slot turned by its distance, and the light's one gradient gold", () => {
   const css = siteCss();
-  const depth = (slot) => Number(css.match(new RegExp(`\\[data-slot="${slot}"\\][^{]*\\{[^}]*--depth:\\s*(\\d+)`))?.[1]);
-  assert.ok(depth(0) > depth(1) && depth(1) > depth(2) && depth(2) > 0, 'deeper slots drift less');
-  assert.match(css, /\[data-slot="1"\][^{]*\{[^}]*--fan:\s*26;/);
-  assert.match(css, /\[data-slot="2"\][^{]*\{[^}]*--fan:\s*-26;/);
-  assert.match(css, /\[data-slot="0"\][^{]*\{[^}]*--fan:\s*0;/);
-  const card = css.match(/\.hero-card \{[^}]*\}/)[0];
-  assert.match(card, /transform:[^;]*var\(--px[^;]*var\(--sp/);
-  assert.doesNotMatch(card, /(^|[\s;])(translate|scale)\s*:/);
+  const slotVar = (slot, name) => Number(css.match(new RegExp(`\\.spot\\[data-slot="${slot}"\\]\\s*\\{[^}]*${name}:\\s*(-?\\d+)`))?.[1]);
+  const heights = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((slot) => slotVar(slot, '--h'));
+  assert.deepEqual(heights, [300, 330, 362, 396, 432, 396, 362, 330, 300], 'the arc rises to the centre and falls away');
+  for (const slot of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+    assert.equal(slotVar(slot, '--d'), slot - 4, `slot ${slot} distance`);
+    assert.equal(slotVar(slot, '--ad'), Math.abs(slot - 4), `slot ${slot} depth`);
+  }
+  const tile = css.match(/\.tile \{[^}]*\}/)[0];
+  assert.match(tile, /transform:\s*rotateY\(calc\(var\(--d\)[^;]*translateZ\(calc\(var\(--ad\)/, 'the turn and the depth come from the slot');
   const blocks = noPreferenceBlocks(css);
   let glows = 0;
   for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -459,23 +452,22 @@ test("the cards drift and fan by their slot's depth, and the light moves, only f
   assert.equal(glows, 1, 'the light has one gradient');
 });
 
-test('the hero cards slide, lean and pulse only for people who allow motion', () => {
+test('the shelf rises, fades and deals in only for people who allow motion, and never moves a shadow or a filter', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const blocks = noPreferenceBlocks(css);
   const inside = (index) => blocks.some(([start, end]) => index > start && index < end);
   let moving = 0;
   for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const [, selector, body] = match;
-    if (!/\.hero-card|:target/.test(selector)) continue;
-    // Moving: an animation or a transition, or a hover, focus or target state that lifts, grows, turns or fades a card.
-    // The fan's resting turn is a still picture, and the label showing on hover isn't motion.
-    const state = /:hover|:focus-visible|:target/.test(selector) && !selector.includes('.hero-tag');
-    if (/animation\s*:|transition\s*:/.test(body) || (state && /--lift|--s\s*:|--rot\s*:|opacity|filter/.test(body))) {
+    if (!/\.tile|\.spot|\.shelf-desk|\.mirror|:target/.test(selector)) continue;
+    // Moving: an animation or a transition. The spotlight's placed states (.is-on) are stills the script sets.
+    if (/animation\s*:|transition\s*:/.test(body)) {
       moving++;
       assert.ok(inside(match.index), selector.trim());
+      assert.doesNotMatch(body, /transition\s*:[^;]*(box-shadow|filter)/, `no shadow or filter moves: ${selector.trim()}`);
     }
   }
-  assert.ok(moving > 0, 'the cards move somewhere');
+  assert.ok(moving > 0, 'the shelf moves somewhere');
 });
 
 // Every @media block: its condition and where its braces start and end.
@@ -519,62 +511,39 @@ test('each headline is two halves of one sentence in the h1, shown above and bel
   assert.match(topRules(css, '.hero-stage').join(';'), /position:\s*relative;\s*z-index:\s*1/, "the stage is drawn over the h1's empty middle, so its cards take the clicks");
 });
 
-test('a card lifts on hover only where a pointer can hover, so a tapped card does not stay lifted on a phone', () => {
+test('a tile lifts on hover only where a pointer can hover, so a tapped tile does not stay lifted on a phone', () => {
   const css = siteCss();
   const hoverBlocks = mediaBlocks(css).filter(({ header }) => header.includes('(hover: hover)'));
   let hovers = 0;
   for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!/\.hero-card/.test(match[1]) || !/:hover/.test(match[1].replace(/:not\([^)]*\)/g, ''))) continue;
+    if (!/\.spot|\.tile/.test(match[1]) || !/:hover/.test(match[1].replace(/:not\([^)]*\)/g, ''))) continue;
     hovers++;
     assert.ok(hoverBlocks.some(({ start, end }) => match.index > start && match.index < end), match[1].trim());
   }
-  assert.ok(hovers > 0, 'the cards answer a hover somewhere');
+  assert.ok(hovers > 0, 'the tiles answer a hover somewhere');
 });
 
-test('on touch screens and narrow ones every card shows its label at its top left, inside the card', () => {
+test("every tile wears its name plate along its foot, on the plate's own dark gradient", () => {
   const css = siteCss();
-  const block = mediaBlocks(css).find(({ header }) => header.includes('(max-width: 900px)') && header.includes('(hover: none)'));
-  assert.ok(block, 'one block for narrow and touch screens');
-  const tag = css.slice(block.start, block.end).match(/\.hero-tag\s*\{([^}]*)\}/);
-  assert.ok(tag, 'the label is placed there');
-  for (const property of [/top:/, /left:/, /opacity:\s*1/, /max-width:/]) assert.match(tag[1], property);
+  const tag = topRules(css, '.tile-tag').join(';');
+  assert.match(tag, /position:\s*absolute/, 'on the tile');
+  assert.match(tag, /linear-gradient\(transparent, rgba\(19, 19, 22, \.92\)/, "the plate's gradient is the paper colour");
+  assert.match(topRules(css, '.tile-tag strong').join(';'), /text-overflow:\s*ellipsis/, 'a long name ellipsizes');
+  assert.match(topRules(css, '.tile-kind').join(';'), /text-overflow:\s*ellipsis/, 'a long kind ellipsizes');
 });
 
-// From 601 to 900 px the stage is one column as wide as the screen. Master's back cards (66 % wide, the left one 26 %
-// down) leave no corner of the card area empty, and a card area at most 7.25 tall to 10 wide keeps the whole stage,
-// picker and deck bar included, under the header on a 900 x 900 screen. A phone's stage fits its screen anyway, and
-// there the wider back cards would cover the left card's label: phones keep the cards and the taller area they had.
-test('from 601 to 900 px the back cards fill the card area and the stage fits the screen; phones keep every label clear', () => {
+// Up to 900 px there is no room for the desk window or the arc: the shelf is a straight row of equal tiles that
+// scrolls sideways inside the hero (the page itself never scrolls sideways), and the mirror and desk window are gone.
+test('up to 900 px the shelf is a scrolling row of equal tiles with no mirror and no desk window', () => {
   const css = siteCss();
-  const blocks = mediaBlocks(css);
-  const rulesIn = ({ start, end }) => [...css.slice(css.indexOf('{', start) + 1, end).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .map(([, selector, body]) => ({ selectors: selector.split(',').map((s) => s.trim()), body }));
-  const bodyOf = (block, selector) => rulesIn(block).filter((rule) => rule.selectors.includes(selector)).map((rule) => rule.body).join(';');
-  const ratioOf = (body) => {
-    const match = /aspect-ratio:\s*([\d.]+)\s*\/\s*([\d.]+)/.exec(body);
-    return match ? Number(match[2]) / Number(match[1]) : NaN;
-  };
-  const wide = blocks.find(({ header }) => header.trim() === '(min-width: 601px) and (max-width: 900px)');
-  assert.ok(wide, 'a block for 601 to 900 px');
-  for (const slot of [1, 2]) assert.match(bodyOf(wide, `.hero-card[data-slot="${slot}"]`), /(^|[;\s])width:\s*66%/, `slot ${slot} is 66% wide`);
-  assert.match(bodyOf(wide, '.hero-card[data-slot="2"]'), /(^|[;\s])top:\s*26%/, 'the left card sits 26% down');
-  assert.ok(ratioOf(bodyOf(wide, '.hero-cards')) <= 0.725, 'the card area is at most 7.25 tall to 10 wide');
-  const narrow = blocks.find(({ header, start, end }) => header.trim() === '(max-width: 900px)' && /\.hero-cards\s*\{/.test(css.slice(start, end)));
-  assert.ok(narrow && wide.start > narrow.start, 'after the narrow block, so it wins there');
-  assert.ok(ratioOf(bodyOf(narrow, '.hero-cards')) >= 0.8, 'phones keep a card area at least 8 tall to 10 wide');
-  for (const block of blocks.filter((entry) => entry !== wide)) {
-    assert.doesNotMatch(css.slice(block.start, block.end), /\.hero-card\[data-slot="[12]"\][^{]*\{[^}]*(width|top):/, `no other block moves the back cards (${block.header.trim()})`);
-  }
-});
-
-test('"See project" hides wherever the cards are too narrow for it: up to 1140 px and on touch screens', () => {
-  const css = siteCss();
-  const block = mediaBlocks(css).find(({ header, start, end }) => {
-    const width = header.match(/\(max-width: (\d+)px\)/);
-    return width && Number(width[1]) >= 1140 && header.includes('(hover: none)')
-      && /\.hero-tag \.go\s*\{[^}]*clip-path:\s*inset\(50%\)/.test(css.slice(start, end));
-  });
-  assert.ok(block);
+  const block = mediaBlocks(css).find(({ header, start, end }) => header.trim() === '(max-width: 900px)' && /\.shelf\s*\{/.test(css.slice(start, end)));
+  assert.ok(block, 'a narrow block styles the shelf');
+  const body = css.slice(block.start, block.end);
+  assert.match(body, /\.shelf\s*\{[^}]*overflow-x:\s*auto/, 'the row scrolls');
+  assert.match(body, /\.shelf\s*\{[^}]*scroll-snap-type:\s*x/, 'and snaps');
+  assert.match(body, /\.spot\s*\{[^}]*height:\s*330px/, 'equal tiles');
+  assert.match(body, /\.mirror, \.shelf-desk\s*\{\s*display:\s*none/, 'no mirror, no desk window');
+  assert.match(body, /\.tile\s*\{\s*transform:\s*none/, 'no turn');
 });
 
 test('live screens stay still with reduced motion, and nothing plays by itself on Data Saver', () => {
@@ -815,10 +784,10 @@ test('no purple is left: none of the old purple values in the stylesheets or the
 
 const heroOf = (page) => page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
 
-test('the h1, then the stage with the three cards and the deck bar, then the lede, the buttons and the picker', () => {
+test('the h1, then the stage with the shelf and its bar, then the lede, the buttons and the picker', () => {
   for (const { id } of PAGES) {
     const hero = heroOf(pageHtml(id));
-    const order = ['<h1 id="headline">', 'class="hero-stage"', 'class="hero-cards"', 'class="hero-deck"', 'class="lede"', 'class="links hero-links"', 'aria-labelledby="lens-title"'];
+    const order = ['<h1 id="headline">', 'class="hero-stage"', 'class="shelf"', 'class="hero-deck"', 'class="lede"', 'class="links hero-links"', 'aria-labelledby="lens-title"'];
     const at = order.map((needle) => hero.indexOf(needle));
     assert.ok(at.every((n) => n >= 0) && at.every((n, i) => i === 0 || n > at[i - 1]), `${id}: hero order ${at}`);
     const picker = hero.match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
@@ -830,32 +799,43 @@ test('the h1, then the stage with the three cards and the deck bar, then the led
   }
 });
 
-test('each hero card names its project, its slot and what it plays', () => {
+test('each spot names its project, its slot and what its phone and its desk window play', () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
-    const cards = heroCardLinks(page);
-    heroCards(id, data.ROLES).forEach(({ projectId }, i) => {
-      const tag = cards[i].match(/<a\b[^>]*>/)[0];
-      const live = heroLive(data.PROJECTS[projectId].picture);
-      assert.equal(attr(tag, 'data-project'), projectId, `${id}: card ${i} project`);
-      assert.equal(attr(tag, 'data-slot'), String(i), `${id}: card ${i} slot`);
-      assert.equal(attr(tag, 'data-deck'), live.live, `${id}: card ${i} kind`);
-      assert.equal(textOf(attr(tag, 'data-name') ?? ''), briefName(data.PROJECTS[projectId].name), `${id}: card ${i} brief name`);
-      assert.equal(attr(tag, 'data-live-src'), live.src ? rootHref(id, live.src) : undefined, `${id}: card ${i} file`);
-      assert.ok(!/\sdata-live=/.test(tag), `${id}: card ${i} has no data-live`);
+    const spots = spotBlocks(page);
+    shelfOrder(id, data.ROLES).forEach((projectId, i) => {
+      const spot = spots[i].match(/<span class="spot"[^>]*>/)[0];
+      const project = data.PROJECTS[projectId];
+      assert.equal(attr(spot, 'data-project'), projectId, `${id}: spot ${i} project`);
+      assert.equal(attr(spot, 'data-slot'), String(i), `${id}: spot ${i} slot`);
+      assert.equal(attr(spot, 'data-hue'), project.hue, `${id}: spot ${i} hue`);
+      const tag = spots[i].match(/<a class="tile"[^>]*>/)[0];
+      const tile = shelfTile(project.picture);
+      assert.equal(textOf(attr(tag, 'data-name') ?? ''), briefName(project.name), `${id}: tile ${i} brief name`);
+      assert.equal(attr(tag, 'data-deck'), tile.live ?? undefined, `${id}: tile ${i} kind`);
+      assert.equal(attr(tag, 'data-live-src'), tile.liveSrc ? rootHref(id, tile.liveSrc) : undefined, `${id}: tile ${i} file`);
+      const deskTag = spots[i].match(/<span class="shelf-desk"[^>]*>/)[0];
+      const desk = shelfDesk(project.picture);
+      assert.equal(attr(deskTag, 'aria-hidden'), 'true', `${id}: desk ${i} is decorative`);
+      assert.equal(attr(deskTag, 'data-deck'), desk.live === 'tilt' ? undefined : desk.live, `${id}: desk ${i} kind`);
+      assert.equal(attr(deskTag, 'data-live-src'), desk.liveSrc ? rootHref(id, desk.liveSrc) : undefined, `${id}: desk ${i} file`);
+      assert.ok(!/\sdata-live=/.test(tag) && !/\sdata-live=/.test(deskTag), `${id}: spot ${i} has no data-live`);
+      const mirror = spots[i].match(/<span class="mirror"[^>]*>/)[0];
+      assert.equal(attr(mirror, 'aria-hidden'), 'true', `${id}: mirror ${i} is decorative`);
     });
   }
 });
 
-test('the deck bar names the front card and hides its controls until the script shows them', () => {
+test("the shelf bar names the page's lead project and hides its controls until the script shows them", () => {
   for (const { id } of PAGES) {
     const hero = heroOf(pageHtml(id));
-    const front = heroCards(id, data.ROLES)[0].projectId;
+    const lead = shelfOrder(id, data.ROLES)[4];
     const deck = hero.match(/<div class="hero-deck">([\s\S]*?)<\/div>/)[1];
     const now = deck.match(/<p class="hero-now">([\s\S]*?)<\/p>/)[1];
-    assert.equal(textOf(now.match(/<strong>([\s\S]*?)<\/strong>/)[1]), briefName(data.PROJECTS[front].name), `${id}: now showing`);
-    assert.equal(attr(now.match(/<a\b[^>]*>/)[0], 'href'), `#project-${front}`, `${id}: now link`);
+    assert.equal(textOf(now.match(/<strong>([\s\S]*?)<\/strong>/)[1]), briefName(data.PROJECTS[lead].name), `${id}: now showing`);
+    assert.equal(attr(now.match(/<a\b[^>]*>/)[0], 'href'), `#project-${lead}`, `${id}: now link`);
     assert.ok(/<span class="hero-dots"[^>]*\shidden/.test(deck), `${id}: dots hidden`);
+    assert.equal(deck.match(/<i><\/i>/g)?.length, 9, `${id}: a dot per tile`);
     const button = deck.match(/<button class="hero-pause"[^>]*>([\s\S]*?)<\/button>/);
     assert.ok(/\shidden/.test(button[0]) && !button[0].includes('aria-pressed'), `${id}: pause hidden, no aria-pressed`);
     assert.equal(textOf(button[1]), 'Pause motion', id);
@@ -901,13 +881,13 @@ test('the current tab, white on its white pill, has a dark focus ring; the fade 
   assert.ok(/\.hero \.lens-options\s*\{[^}]*scroll-padding-inline:\s*18px[^}]*mask-image:[^}]*18px/.test(css), 'the fade is 18px and scroll padding matches');
 });
 
-test('every hero card has its own view transition name, one per project', () => {
+test('every spot has its own view transition name, one per shelf project, so the tiles glide between pages', () => {
   const css = read('css/site.css');
-  for (const id of Object.keys(data.PROJECTS)) {
-    assert.match(css, new RegExp(`\\.hero-card\\[data-project="${id}"\\]\\s*\\{\\s*view-transition-name:\\s*card-${id};`), id);
+  for (const id of SHELF) {
+    assert.match(css, new RegExp(`\\.spot\\[data-project="${id}"\\]\\s*\\{\\s*view-transition-name:\\s*card-${id};`), id);
   }
   const names = new Set([...css.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((match) => match[1]));
-  const expected = new Set(['headline', 'lens-pill', 'none', ...data.ROLES.map((r) => `tab-${r.id}`), ...Object.keys(data.PROJECTS).map((id) => `card-${id}`)]);
+  const expected = new Set(['headline', 'lens-pill', 'none', ...data.ROLES.map((r) => `tab-${r.id}`), ...SHELF.map((id) => `card-${id}`)]);
   assert.deepEqual(names, expected);
 });
 
@@ -943,8 +923,8 @@ test('a page that arrives by a slide skips the first-load deal-in, so its cards 
   assert.match(source, /addEventListener\('pagereveal', \(event\) => \{\s*if \(event\.viewTransition\) document\.documentElement\.classList\.add\('is-arriving'\);\s*\}\);/);
   assert.doesNotMatch(source, /^\s*(import|export)\b/m, 'no module syntax');
   const css = siteCss();
-  const deal = /(?:^|[}\s])\.hero-card\s*\{[^}]*animation:\s*hero-deal\b/.exec(css);
-  const off = /\.is-arriving \.hero-card\s*\{\s*animation:\s*none;?\s*\}/.exec(css);
+  const deal = /(?:^|[}\s])\.spot\s*\{[^}]*animation:\s*hero-deal\b/.exec(css);
+  const off = /\.is-arriving \.spot\s*\{\s*animation:\s*none;?\s*\}/.exec(css);
   assert.ok(deal && off, 'the deal-in, and the rule that turns it off');
   assert.ok(off.index > deal.index, 'the rule comes after the deal-in');
   const blocks = noPreferenceBlocks(css);
@@ -968,47 +948,48 @@ test('each tab label is its own layer after the pill, and the track hands its na
   assert.ok(blocks.some(([start, end]) => rule.index > start && rule.index < end), 'and in the no-preference block');
 });
 
-// js/deck.js without its comments, so a word in a comment proves nothing.
-const deckSource = () => read('js/deck.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
+// js/shelf.js without its comments, so a word in a comment proves nothing.
+const shelfSource = () => read('js/shelf.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
 
-// A tap leaves :hover stuck on a phone, and the deck ignores touch leave events: trusted, a tab tapped before Back would
-// hold the deck for the rest of the visit. Only a pointer that really hovers may say it rests on the stage.
-test('the deck trusts :hover only for a pointer that hovers', () => {
-  const source = deckSource();
+// A tap leaves :hover stuck on a phone, and the show ignores touch leave events: trusted, a tab tapped before Back
+// would hold the show for the rest of the visit. Only a pointer that really hovers may say it rests on the shelf.
+test('the show trusts :hover only for a pointer that hovers', () => {
+  const source = shelfSource();
   const gate = /const (\w+) = matchMedia\('\(hover: hover\) and \(pointer: fine\)'\);/.exec(source)?.[1];
   assert.ok(gate, 'a hover-capable fine-pointer media query');
   const reads = [...source.matchAll(/[^\n;]*\.matches\(':hover'\)/g)].map(([line]) => line);
-  assert.ok(reads.length > 0, 'the deck reads :hover');
+  assert.ok(reads.length > 0, 'the show reads :hover');
   for (const line of reads) assert.match(line, new RegExp(`\\b${gate}\\.matches && \\w+\\.matches\\(':hover'\\)`), line.trim());
 });
 
-test('the deck runs only for people who allow motion and never on Data Saver', () => {
-  const source = deckSource();
-  for (const name of ['deckAllowed', 'deckRuns', 'nextOrder', 'readPaused', 'TURN_MS']) {
+test('the show runs only for people who allow motion, never on Data Saver, and only where the desk window fits', () => {
+  const source = shelfSource();
+  for (const name of ['deckAllowed', 'deckRuns', 'spotlightSlots', 'readPaused', 'SHELF_MS']) {
     assert.match(source, new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '\\./hero-rules\\.js';`), name);
   }
   assert.match(source, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(source, /navigator\.connection\?\.saveData/);
+  assert.match(source, /matchMedia\('\(min-width: 901px\)'\)/, 'the show needs room for the desk window');
   // Blocked storage throws: sessionStorage is read only through readPaused, which catches, and written only in a try.
   const uses = source.match(/sessionStorage/g)?.length ?? 0;
   const reads = source.match(/readPaused\(\(key\) => sessionStorage\.getItem\(key\)\)/g)?.length ?? 0;
   const writes = source.match(/try \{\s*sessionStorage\.setItem\(PAUSE_KEY, [^;]*\);\s*\} catch/g)?.length ?? 0;
   assert.ok(reads === 1 && writes === 1, `read ${reads}, guarded writes ${writes}`);
   assert.equal(uses, reads + writes, 'no other use of sessionStorage');
-  assert.match(read('js/site.js'), /^import '\.\/deck\.js';$/m);
-  assert.ok(read('js/site.js').indexOf("import './deck.js';") > read('js/site.js').indexOf("import './hero.js';"), 'after hero.js');
+  assert.match(read('js/site.js'), /^import '\.\/shelf\.js';$/m);
+  assert.ok(read('js/site.js').indexOf("import './shelf.js';") > read('js/site.js').indexOf("import './hero.js';"), 'after hero.js');
 });
 
-test('the deck never moves the cards in the markup', () => {
-  const source = deckSource();
-  assert.match(source, /dataset\.slot\s*=/);
+test('the show never moves or reslots the tiles in the markup: only classes change', () => {
+  const source = shelfSource();
+  assert.doesNotMatch(source, /dataset\.slot\s*=/);
   for (const move of ['insertBefore', 'prepend(', '.before(', '.after(', 'replaceChildren', 'insertAdjacent']) {
     assert.ok(!source.includes(move), move);
   }
 });
 
-test("the deck's pause is a real button whose label says what it will do", () => {
-  const source = deckSource();
+test("the show's pause is a real button whose label says what it will do", () => {
+  const source = shelfSource();
   assert.match(source, /import \{[^}]*\bpauseLabel\b[^}]*\} from '\.\/hero-rules\.js';/);
   assert.match(source, /\.textContent = pauseLabel\(paused\)/);
   assert.doesNotMatch(source, /aria-pressed|ariaPressed/);
@@ -1082,11 +1063,11 @@ test('the bar keeps room for Pause\'s row wherever the deck can run, so nothing 
   assert.match(body, /\.hero-deck\s*\{[^}]*grid-template-rows:\s*auto minmax\(48px, auto\)/);
 });
 
-// The running deck's second row (dots and Pause) is kept from the first paint, as the test above checks; the cards
-// keep their shape around it instead of giving that row their height.
-test('where the deck runs, the cards keep their shape', () => {
+// The running show's second row (dots and Pause) is kept from the first paint, as the test above checks; the shelf
+// keeps its shape around it instead of giving that row its height.
+test('where the show runs, the shelf keeps its shape', () => {
   const css = siteCss();
   const block = mediaBlocks(css).find(({ header }) => /\(scripting: enabled\)/.test(header) && /\(prefers-reduced-motion: no-preference\)/.test(header));
-  assert.doesNotMatch(css.slice(block.start, block.end), /\.hero-cards\s*\{/, 'the running deck takes no height from the cards');
-  assert.match(topRules(css, '.hero-cards').join(';'), /aspect-ratio:\s*10 \/ 5\.4/, 'the card area keeps its shape');
+  assert.doesNotMatch(css.slice(block.start, block.end), /\.shelf\s*\{|\.spot\b[^{]*\{/, 'the running show takes no height from the shelf');
+  assert.match(topRules(css, '.spot').join(';'), /height:\s*calc\(var\(--h\) \* var\(--su\)\)/, 'the tiles keep their heights');
 });

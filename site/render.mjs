@@ -1,5 +1,5 @@
 import { html, raw, safeUrl } from './html.mjs';
-import { briefName, heroCards, heroLive, hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles } from './rules.mjs';
+import { briefName, hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles, shelfDesk, shelfHref, shelfOrder, shelfTile } from './rules.mjs';
 import { icon } from './icons.mjs';
 
 const CSP =
@@ -68,41 +68,40 @@ const renderPicker = (id, { ROLES }) => html`<nav class="lens" aria-labelledby="
           </ul>
         </nav>`;
 
-// A hero card's picture: a scene's computer still, or a flat picture's small copy, cut to the card from the top.
-const HERO_SIZES = ['(max-width: 900px) 72vw, min(450px, 33vw)', '(max-width: 900px) 62vw, min(390px, 28vw)'];
-const heroShot = (picture) => {
-  if (picture.scene) {
-    const { src, small, width, height, smallWidth } = sceneFiles(picture.scene, picture.live).desk;
-    return { src, width, height, srcset: [[small, smallWidth], [src, width]] };
-  }
-  const { small } = picture;
-  if (!small) throw new Error(`${picture.src} has no small copy for a hero card`);
-  return { src: small.src, width: small.width, height: small.height, srcset: [[small.src, small.width], [picture.src, picture.width]] };
-};
-const heroPicture = (id, picture, i) => {
-  const shot = heroShot(picture);
-  const srcset = shot.srcset.map(([src, width]) => `${fileUrl(id, src)} ${width}w`).join(', ');
-  return html`<img src="${fileUrl(id, shot.src)}" srcset="${srcset}" sizes="${HERO_SIZES[i === 0 ? 0 : 1]}" width="${shot.width}" height="${shot.height}" alt=""${LOADING[i === 0 ? 'high' : 'eager']}>`;
+// A shelf tile's phone picture. The three centre tiles load with the page (the centre one first), the rest wait.
+const TILE_SIZES = '(max-width: 900px) 42vw, 200px';
+const tilePicture = (id, tile, slot) => {
+  const load = slot === 4 ? 'high' : slot === 3 || slot === 5 ? 'eager' : 'lazy';
+  const srcset = tile.small ? html` srcset="${raw([[tile.small, tile.smallWidth], [tile.src, tile.width]].map(([src, width]) => `${fileUrl(id, src)} ${width}w`).join(', '))}" sizes="${TILE_SIZES}"` : '';
+  return html`<img src="${fileUrl(id, tile.src)}"${srcset} width="${tile.width}" height="${tile.height}" alt=""${LOADING[load]}>`;
 };
 
-// Three projects in the stage, each a link to its project further down: slot 0 is the front one. What a card plays goes in
-// data-deck (never data-live, which js/live.js wires); data-live-src names its moving file. data-name is the brief name
-// js/deck.js shows under the cards when the card comes to the front.
-const renderHeroCards = (id, { ROLES, PROJECTS }) => html`<div class="hero-cards">
-            ${lines(heroCards(id, ROLES).map(({ projectId }, i) => {
+// The shelf: all nine projects as phones on one row, the page's lead centre and tallest, each tile a link to its
+// project further down. The spot never moves (it is the hover target); js/shelf.js spotlights one tile at a time.
+// What a tile plays goes in data-deck with data-live-src (never data-live, which js/live.js wires); the desk window
+// over the spotlit tile carries its own. The glow and the mirror are drawn layers; the desk window repeats the
+// project on a computer, so it says nothing new to a screen reader.
+const renderShelf = (id, { ROLES, PROJECTS }) => html`<div class="shelf">
+            ${lines(shelfOrder(id, ROLES).map((projectId, slot) => {
     const project = PROJECTS[projectId];
-    const { live, src } = heroLive(project.picture);
-    const file = src ? html` data-live-src="${fileUrl(id, src)}"` : '';
-    return html`<a class="hero-card" href="#project-${projectId}" data-hue="${project.hue}" data-project="${projectId}" data-name="${briefName(project.name)}" data-slot="${i}" data-deck="${live}"${file}>${heroPicture(id, project.picture, i)}<span class="hero-tag"><strong>${project.short}</strong> <span class="go">See project</span><span class="visually-hidden">: ${project.name}</span>${icon('arrow')}</span></a>`;
+    const tile = shelfTile(project.picture);
+    const desk = shelfDesk(project.picture);
+    const tileFile = tile.liveSrc ? html` data-deck="${tile.live}" data-live-src="${fileUrl(id, tile.liveSrc)}"` : '';
+    const deskFile = desk.liveSrc ? html` data-deck="${desk.live}" data-live-src="${fileUrl(id, desk.liveSrc)}"` : '';
+    const deskSrcset = desk.small ? html` srcset="${raw(`${fileUrl(id, desk.small)} ${desk.smallWidth}w, ${fileUrl(id, desk.src)} ${desk.width}w`)}" sizes="400px"` : '';
+    return html`<span class="spot" data-slot="${slot}" data-project="${projectId}" data-hue="${project.hue}">
+              <a class="tile" href="${safeUrl(shelfHref(id, projectId, project.hue, ROLES))}" data-name="${briefName(project.name)}"${tileFile}>${tilePicture(id, tile, slot)}<span class="tile-tag"><strong>${briefName(project.name)}</strong> <span class="tile-kind">${project.short}</span><span class="visually-hidden">. See project: ${project.name}</span></span></a><span class="tile-glow" aria-hidden="true"></span><span class="mirror" aria-hidden="true"><img src="${fileUrl(id, tile.src)}" width="${tile.width}" height="${tile.height}" alt="" loading="lazy"></span><span class="shelf-desk" aria-hidden="true"${deskFile}><img src="${fileUrl(id, desk.src)}"${deskSrcset} width="${desk.width}" height="${desk.height}" alt="" loading="lazy"><span class="desk-badge">On a computer</span></span>
+            </span>`;
   }), '            ')}
           </div>`;
 
-// Under the cards: which project is in front, and the script's dots and Pause (hidden until it shows them).
-const renderDeckBar = (id, { ROLES, PROJECTS }) => {
-  const { projectId } = heroCards(id, ROLES)[0];
+// Under the shelf: which project the spotlight is on, and the script's dots and Pause (hidden until it shows them).
+const renderShelfBar = (id, { ROLES, PROJECTS }) => {
+  const order = shelfOrder(id, ROLES);
+  const projectId = order[4];
   const project = PROJECTS[projectId];
   return html`<div class="hero-deck">
-            <span class="hero-dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+            <span class="hero-dots" aria-hidden="true" hidden>${raw('<i></i>'.repeat(order.length))}</span>
             <p class="hero-now"><span class="hero-now-lead">Now showing</span> <strong>${briefName(project.name)}</strong> <span class="hero-now-kind">${project.short}</span> <a href="#project-${projectId}">See project<span class="visually-hidden">: ${project.name}</span></a></p>
             <button class="hero-pause" type="button" hidden>Pause motion</button>
           </div>`;
@@ -120,8 +119,8 @@ const renderHero = (id, data) => {
         <p class="available">Available now for <span class="nowrap">full-time</span> remote work</p>
         <h1 id="headline">${lines(role.headline.map((line) => html`<span>${line}</span>`), '          ')}</h1>
         <div class="hero-stage">
-          ${renderHeroCards(id, data)}
-          ${renderDeckBar(id, data)}
+          ${renderShelf(id, data)}
+          ${renderShelfBar(id, data)}
         </div>
         <p class="lede">${data.LEDE}</p>
         <div class="links hero-links">

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { html, raw, escapeHtml, safeUrl } from '../site/html.mjs';
-import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles, heroCards, briefName, heroLive } from '../site/rules.mjs';
+import { pagePath, pageUrl, hrefTo, rootHref, othersFor, sceneFiles, SHELF, shelfOrder, shelfTile, shelfDesk, shelfHref, briefName, heroLive } from '../site/rules.mjs';
 import { oldLinkTarget } from '../js/old-links.js';
 import {
   PHONE_LAG, VIEW_DELAY, VIEW_MS, arrivedAt, autoPlays, intentWait, pointingAt, tiltFor, tourDuration, viewRestAt,
   viewTourDuration, visibleAction,
 } from '../js/live-rules.js';
 import {
-  PAUSE_KEY, TURN_MS, deckAllowed, deckRuns, fanFor, frontTourMs, nextOrder, parallaxFor, pauseLabel, readPaused,
+  PAUSE_KEY, SHELF_MS, deckAllowed, deckRuns, pauseLabel, readPaused, spotTourMs, spotlightSlots,
 } from '../js/hero-rules.js';
 import { parseContact } from '../site/contact.mjs';
 import { ICONS, icon } from '../site/icons.mjs';
@@ -318,19 +318,55 @@ test('every featured project has its short line', () => {
   }
 });
 
-test('the hero cards are the featured projects, topped up with the first More than pick', () => {
-  const cards = Object.fromEntries(data.ROLES.map((role) => [role.id, heroCards(role.id, data.ROLES).map((card) => card.projectId)]));
-  assert.deepEqual(cards, {
-    all: ['kyc', 'game', 'foofash'],
-    motion: ['landing', 'game', 'foofash'],
-    shopify: ['foofash', 'devStore', 'testemp'],
-    email: ['kiln', 'ompEmail', 'landing'],
-    ai: ['kyc', 'game', 'fish'],
-  });
-  assert.throws(() => heroCards('nope', data.ROLES), /Unknown page: nope/);
+test("the shelf is the base order turned so the page's lead project stands centre", () => {
+  assert.deepEqual(SHELF, ['ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp']);
+  const shelves = Object.fromEntries(data.ROLES.map((role) => [role.id, shelfOrder(role.id, data.ROLES)]));
+  // Every page shows all nine, each page's lead at slot 4, and neighbours stay neighbours (a turn, not a shuffle).
+  for (const [id, shelf] of Object.entries(shelves)) {
+    assert.deepEqual([...shelf].sort(), [...SHELF].sort(), `${id}: all nine projects`);
+    const lead = data.ROLES.find((role) => role.id === id).featured[0];
+    assert.equal(shelf[4], lead, `${id}: the lead stands centre`);
+  }
+  assert.deepEqual(shelves.all, SHELF);
+  assert.deepEqual(shelves.motion, ['kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp', 'ilivfit', 'ompEmail']);
+  assert.deepEqual(shelves.email, ['fish', 'testemp', 'ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing']);
+  assert.throws(() => shelfOrder('nope', data.ROLES), /Unknown page: nope/);
 });
 
-test('every project has a short kind of two words at most for its hero card label', () => {
+test("shelfHref: a project this page lays out gets its anchor; any other tile leads to its own role's page", () => {
+  assert.equal(shelfHref('all', 'kyc', 'ai', data.ROLES), '#project-kyc');
+  assert.equal(shelfHref('all', 'testemp', 'shopify', data.ROLES), 'shopify/#project-testemp');
+  assert.equal(shelfHref('email', 'testemp', 'shopify', data.ROLES), '../shopify/#project-testemp');
+  // More than lays out one project per other role, and its card carries the project's anchor too.
+  assert.equal(shelfHref('motion', 'kyc', 'ai', data.ROLES), '#project-kyc');
+  assert.throws(() => shelfHref('all', 'petfit', 'ai', data.ROLES), /laid out neither/);
+});
+
+test("shelfTile: a scene's phone side with its moving file, or a flat picture's small copy, still", () => {
+  const p = data.PROJECTS;
+  assert.deepEqual(shelfTile(p.kyc.picture), {
+    src: 'img/scenes/kyc-phone.webp', small: 'img/scenes/kyc-phone-150.webp', width: 300, height: 649, smallWidth: 150,
+    live: 'tour', liveSrc: 'img/scenes/kyc-phone-tour.webp',
+  });
+  assert.deepEqual(shelfTile(p.landing.picture).liveSrc, 'video/landing-phone.mp4');
+  assert.deepEqual(shelfTile(p.fish.picture).liveSrc, 'img/scenes/fish-phone-2.webp');
+  const game = shelfTile(p.game.picture);
+  assert.deepEqual([game.src, game.live, game.liveSrc], ['img/one-more-pack-s.webp', null, null]);
+  assert.throws(() => shelfTile({ src: 'x.webp', live: 'clip' }), /small copy/);
+});
+
+test("shelfDesk: a scene's computer side, or the flat picture itself; what moves comes from heroLive", () => {
+  const p = data.PROJECTS;
+  assert.deepEqual(shelfDesk(p.kyc.picture), {
+    src: 'img/scenes/kyc-desk.webp', small: 'img/scenes/kyc-desk-400.webp', width: 800, height: 505, smallWidth: 400,
+    live: 'tour', liveSrc: 'img/scenes/kyc-desk-tour.webp',
+  });
+  assert.deepEqual(shelfDesk(p.game.picture).liveSrc, 'video/one-more-pack.mp4');
+  assert.deepEqual(shelfDesk(p.landing.picture).liveSrc, 'video/landing-desk.mp4');
+  assert.deepEqual(shelfDesk(p.fish.picture).liveSrc, 'img/scenes/fish-desk-2.webp');
+});
+
+test('every project has a short kind of two words at most for its shelf label', () => {
   const shorts = Object.fromEntries(Object.entries(data.PROJECTS).map(([id, project]) => [id, project.short]));
   assert.deepEqual(shorts, {
     kyc: 'React app', landing: 'Motion page', kiln: 'HTML email', ompEmail: 'HTML email', foofash: 'Shopify theme',
@@ -365,11 +401,11 @@ test('heroLive: what each hero card plays', () => {
   assert.throws(() => heroLive({ src: 'x.webp', live: 'spin' }));
 });
 
-test('nextOrder sends the card in front to the back and never changes its input', () => {
-  const order = [0, 1, 2];
-  assert.deepStrictEqual(nextOrder(order), [1, 2, 0]);
-  assert.deepStrictEqual(nextOrder(nextOrder(nextOrder(order))), [0, 1, 2]);
-  assert.deepStrictEqual(order, [0, 1, 2]);
+test('spotlightSlots walks from the centre to the right, wraps, and ends at its left neighbour', () => {
+  assert.deepStrictEqual(spotlightSlots(9), [4, 5, 6, 7, 8, 0, 1, 2, 3]);
+  assert.deepStrictEqual(spotlightSlots(3), [1, 2, 0]);
+  assert.deepStrictEqual(spotlightSlots(1), [0]);
+  assert.deepStrictEqual(spotlightSlots(0), []);
 });
 test('deckAllowed is true only with no reduced motion and no Data Saver', () => {
   assert.equal(deckAllowed({ reducedMotion: false, saveData: false }), true);
@@ -398,23 +434,8 @@ test('pauseLabel names the button by what it does next', () => {
   assert.equal(pauseLabel(true), 'Play motion');
   assert.equal(pauseLabel(false), 'Pause motion');
 });
-test('frontTourMs caps a long tour under the turn and is 0 for a page that fits', () => {
-  assert.equal(TURN_MS, 4000);
-  assert.equal(frontTourMs(5000, 500), 3400);
-  assert.equal(frontTourMs(0, 500), 0);
-});
-test('parallaxFor maps the pointer to -1..1 in its box, clamped, and an empty box gives 0', () => {
-  const box = { left: 100, top: 50, width: 100, height: 100 };
-  assert.deepStrictEqual(parallaxFor(150, 100, box), { px: 0, py: 0 });
-  assert.deepStrictEqual(parallaxFor(200, 150, box), { px: 1, py: 1 });
-  assert.deepStrictEqual(parallaxFor(10000, 10000, box), { px: 1, py: 1 });
-  assert.deepStrictEqual(parallaxFor(-10000, -10000, box), { px: -1, py: -1 });
-  assert.deepStrictEqual(parallaxFor(150, 100, { ...box, width: 0 }), { px: 0, py: 0 });
-  assert.deepStrictEqual(parallaxFor(150, 100, { ...box, height: 0 }), { px: 0, py: 0 });
-});
-test('fanFor maps the scroll to 0..1 over 60% of the height, and a zero height gives 0', () => {
-  assert.equal(fanFor(0, 900), 0);
-  assert.equal(fanFor(270, 900), 0.5);
-  assert.equal(fanFor(5000, 900), 1);
-  assert.equal(fanFor(100, 0), 0);
+test('spotTourMs caps a long tour under the spotlight turn and is 0 for a page that fits', () => {
+  assert.equal(SHELF_MS, 4500);
+  assert.equal(spotTourMs(5000, 500), 3900);
+  assert.equal(spotTourMs(0, 500), 0);
 });
