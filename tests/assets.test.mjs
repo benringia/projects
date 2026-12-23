@@ -82,8 +82,11 @@ test('the font is one WOFF2 file, Instrument Sans, at most 80 KB, under the Open
 
 test("the stylesheet loads only the repo's own files: Instrument Sans and the hero's linen", () => {
   const urls = [...read('css/site.css').matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]);
-  assert.deepEqual(urls, ['../fonts/instrument-sans-latin.woff2', 'linen.svg']);
-  for (const url of urls) assert.ok(existsSync(join(ROOT, 'css', url)), `${url} exists`);
+  // A #fragment url points inside the page itself (the mirrors' water filter), not at a file.
+  const files = urls.filter((url) => !url.startsWith('#'));
+  assert.deepEqual(files, ['../fonts/instrument-sans-latin.woff2', 'linen.svg']);
+  assert.deepEqual(urls.filter((url) => url.startsWith('#')), ['#water']);
+  for (const url of files) assert.ok(existsSync(join(ROOT, 'css', url)), `${url} exists`);
 });
 
 // The hero's linen is drawn by the browser from two noise layers, so it costs a few hundred bytes of the first screen.

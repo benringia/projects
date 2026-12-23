@@ -1030,6 +1030,28 @@ test('the shelf stands on a lit gloss floor, and the mirrors read against it', (
   assert.match(css.slice(block.start, block.end), /\.shelf::after\s*\{\s*content:\s*none/, 'no floor under the row');
 });
 
+test('the reflections ripple like water, only while the show plays and only for people who allow motion', () => {
+  const css = siteCss();
+  // The wobble is an SVG turbulence filter on the mirror images. js/shelf.js marks the shelf is-rippling exactly
+  // while the show plays (visible, unpaused, wide, motion allowed), so a hidden tab, Pause, reduced motion or the
+  // shelf off screen all stop the repainting; without the script the mirrors stand still.
+  for (const { id, path } of PAGES) {
+    const page = read(path);
+    const svg = page.match(/<svg width="0" height="0" aria-hidden="true">\s*<filter id="water"[\s\S]*?<\/svg>/)?.[0] ?? '';
+    assert.ok(svg, `${id}: the water filter, in a hidden svg`);
+    assert.match(svg, /feTurbulence[^>]*type="fractalNoise"/, `${id}: turbulence`);
+    assert.match(svg, /<animate attributeName="baseFrequency"[^>]*repeatCount="indefinite"/, `${id}: the surface never settles`);
+    assert.match(svg, /feDisplacementMap/, `${id}: displacing the mirrors`);
+  }
+  const blocks = noPreferenceBlocks(css);
+  const ripple = /\.shelf\.is-rippling \.mirror img\s*\{\s*filter:\s*url\(#water\)/.exec(css);
+  assert.ok(ripple, 'the filter rides only the rippling shelf');
+  assert.ok(blocks.some(([start, end]) => ripple.index > start && ripple.index < end), 'and only with motion allowed');
+  const others = css.replace(ripple[0], '');
+  assert.doesNotMatch(others, /\.mirror[^{]*\{[^}]*filter:/, 'nowhere else');
+  assert.match(shelfSource(), /classList\.toggle\('is-rippling', showing\)/, 'the script ties it to the show');
+});
+
 test('the desk window and the headline dim answer only a hand on a tile, never the walk', () => {
   const css = siteCss();
   // The walk's spotlight plays the tile alone; only a pointer on a tile, or keyboard focus on one, opens the desk

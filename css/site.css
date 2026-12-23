@@ -625,6 +625,9 @@ p { text-wrap: pretty; }
   .tile { transition: transform .9s cubic-bezier(.215, .61, .355, 1); }
   .tile img { transition: opacity .45s; }
   .tile-glow { transition: opacity .9s, transform .9s cubic-bezier(.215, .61, .355, 1); }
+  /* While the show plays, the reflections wobble through the water filter (the svg in the page; js/shelf.js marks
+     the rippling shelf, so Pause, a hidden tab or the shelf off screen stop the repainting) */
+  .shelf.is-rippling .mirror img { filter: url(#water); }
   /* While the show runs, the stills out of the spotlight step back (their name plates stay readable). The dim
      outweighs the moving layers' plain opacity-0 rest, so the spent view and clip rest at nothing by name here */
   .shelf.is-live .spot:not(.is-on) .tile > img { opacity: .6; }

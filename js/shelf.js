@@ -280,6 +280,9 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
     }
     if (shows !== showing) {
       showing = shows;
+      // The water on the mirrors ripples exactly while the show plays, so Pause, a hidden tab, reduced motion or
+      // the shelf off screen all stop its repainting.
+      shelf.classList.toggle('is-rippling', showing);
       if (showing) {
         if (active < 0 && !walks) {
           // Nothing lit yet (the pointer landed before the first turn): light the centre now.

@@ -95,6 +95,10 @@ const renderShelf = (id, { ROLES, PROJECTS }) => html`<div class="shelf">
   }), '            ')}
           </div>`;
 
+// The water filter for the mirrors: a turbulence surface that never quite settles. The CSS applies it only on the
+// rippling shelf (js/shelf.js marks it while the show plays), and only for people who allow motion.
+const WATER = raw(`<svg width="0" height="0" aria-hidden="true"><filter id="water" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="3" result="noise"><animate attributeName="baseFrequency" dur="7s" values="0.012 0.09;0.016 0.12;0.012 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
+
 // Under the shelf: which project the spotlight is on, and the script's dots and Pause (hidden until it shows them).
 const renderShelfBar = (id, { ROLES, PROJECTS }) => {
   const order = shelfOrder(id, ROLES);
@@ -121,6 +125,7 @@ const renderHero = (id, data) => {
         <div class="hero-stage">
           ${renderShelf(id, data)}
           ${renderShelfBar(id, data)}
+          ${WATER}
         </div>
         <p class="lede">${data.LEDE}</p>
         <div class="links hero-links">

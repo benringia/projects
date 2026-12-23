@@ -88,7 +88,10 @@ export const firstScreenBytes = (pagePath) => {
     if (attr(tag, 'rel') !== 'stylesheet') continue;
     const sheet = fileAt(`${folder}/x`, attr(tag, 'href'));
     total += gzipSync(readFileSync(join(ROOT, sheet))).length;
-    for (const [, , ref] of read(sheet).matchAll(/url\((['"]?)([^'")]+)\1\)/g)) total += size(fileAt(sheet, ref));
+    // A #fragment url (the water filter) points inside the page, not at a file.
+    for (const [, , ref] of read(sheet).matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
+      if (!ref.startsWith('#')) total += size(fileAt(sheet, ref));
+    }
   }
   const scripts = new Set();
   for (const [tag] of markup.matchAll(/<script\b[^>]*>/g)) {
