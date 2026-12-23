@@ -141,8 +141,18 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 .hero { overflow-x: clip; }
 .shelf {
   --su: min(1px, (100cqw - 16px) / 1420);
+  position: relative;
   display: flex; align-items: flex-end; justify-content: center; gap: calc(14 * var(--su));
   perspective: 1500px; padding-bottom: calc(56 * var(--su));
+}
+/* The floor: from the tiles' baseline down, a smooth near-black band over the linen with a soft light pool centred
+   under the lead tile, so the mirrors read as standing on lit gloss. Still decoration: no motion, no pointer. */
+.shelf::after {
+  content: ""; position: absolute; left: 50%; top: calc(100% - 56 * var(--su));
+  width: 100vw; height: 200px; translate: -50% 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 150px at 50% 0, rgba(255, 255, 255, .12), transparent 74%),
+    linear-gradient(180deg, #0f0f12, rgba(19, 19, 22, 0) 94%);
 }
 .spot { position: relative; flex: none; height: calc(var(--h) * var(--su)); aspect-ratio: 300 / 649; z-index: calc(20 - var(--ad)); }
 .spot[data-slot="0"] { --h: 300; --d: -4; --ad: 4; --nudge: 132; }
@@ -190,8 +200,8 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 /* The mirror: the tile's bottom, flipped under it and fading into the floor */
 .mirror {
   position: absolute; top: calc(100% + 8 * var(--su)); left: 0; right: 0; height: calc(64 * var(--su));
-  overflow: hidden; pointer-events: none; opacity: .45;
-  mask-image: linear-gradient(rgba(255, 255, 255, .5), transparent 78%);
+  overflow: hidden; pointer-events: none; opacity: .62;
+  mask-image: linear-gradient(rgba(255, 255, 255, .65), transparent 94%);
 }
 .mirror img { display: block; width: 100%; height: calc(var(--h) * var(--su)); object-fit: cover; object-position: top; transform: scaleY(-1); }
 /* The desk window: the held project on a computer, floating over the row (only a pointer or keyboard hold opens it,
@@ -693,6 +703,7 @@ p { text-wrap: pretty; }
   .spot.is-on .tile, .tile:focus-visible { transform: none; }
   .tile-glow { display: none; }
   .mirror, .shelf-desk { display: none; }
+  .shelf::after { content: none; }
 }
 @media (max-width: 480px) {
   .hire-facts { padding: 20px; }

@@ -1014,6 +1014,22 @@ test("the show's pause is a real button whose label says what it will do", () =>
   assert.doesNotMatch(source, /aria-pressed|ariaPressed/);
 });
 
+test('the shelf stands on a lit gloss floor, and the mirrors read against it', () => {
+  const css = siteCss();
+  // The floor: a smooth near-black band over the linen from the tiles' baseline down, with a soft light pool
+  // centred under the lead tile. Still decoration, so it lives outside the motion blocks.
+  const floor = topRules(css, '.shelf::after').join(';');
+  assert.match(floor, /radial-gradient\([^)]*rgba\(255, 255, 255, \.12\)/, 'the light pool');
+  assert.match(floor, /linear-gradient\(180deg, #0f0f12/, 'on a smooth near-black band (a palette colour)');
+  assert.match(floor, /pointer-events:\s*none/);
+  const mirror = topRules(css, '.mirror').join(';');
+  assert.match(mirror, /opacity:\s*\.62/, 'the mirrors come up to read against the gloss');
+  assert.match(mirror, /mask-image:[^;]*transparent 94%/, 'and fade over their full height');
+  // The scrolling row has no mirrors, so it gets no floor either.
+  const block = mediaBlocks(css).find(({ header, start, end }) => header.trim() === '(max-width: 900px)' && /\.shelf\s*\{/.test(css.slice(start, end)));
+  assert.match(css.slice(block.start, block.end), /\.shelf::after\s*\{\s*content:\s*none/, 'no floor under the row');
+});
+
 test('the desk window and the headline dim answer only a hand on a tile, never the walk', () => {
   const css = siteCss();
   // The walk's spotlight plays the tile alone; only a pointer on a tile, or keyboard focus on one, opens the desk
