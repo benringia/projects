@@ -331,6 +331,8 @@ test("the shelf is the base order turned so the page's lead project stands centr
   assert.deepEqual(shelves.motion, ['kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp', 'ilivfit', 'ompEmail']);
   assert.deepEqual(shelves.email, ['fish', 'testemp', 'ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing']);
   assert.throws(() => shelfOrder('nope', data.ROLES), /Unknown page: nope/);
+  // A page whose featured list holds no shelf project would silently mis-rotate: it throws instead.
+  assert.throws(() => shelfOrder('all', [{ id: 'all', featured: ['petfit'] }]), /no shelf project/);
 });
 
 test("shelfHref: a project this page lays out gets its anchor; any other tile leads to its own role's page", () => {

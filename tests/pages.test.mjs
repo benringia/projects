@@ -544,6 +544,14 @@ test('up to 900 px the shelf is a scrolling row of equal tiles with no mirror an
   assert.match(body, /\.spot\s*\{[^}]*height:\s*330px/, 'equal tiles');
   assert.match(body, /\.mirror, \.shelf-desk\s*\{\s*display:\s*none/, 'no mirror, no desk window');
   assert.match(body, /\.tile\s*\{\s*transform:\s*none/, 'no turn');
+  // The lift and the glow belong to the wide arc: in the scrolling row they would rise out of the scrollport and be
+  // clipped, so the hover lift's own block runs only from 901px up, and the focus and is-on rules (which outweigh
+  // the plain .tile reset) are turned off here.
+  assert.ok(mediaBlocks(css).some(({ header }) => header.includes('(hover: hover)') && header.includes('(min-width: 901px)')), 'the hover lift runs only on the wide arc');
+  assert.match(body, /\.spot\.is-on \.tile, \.tile:focus-visible\s*\{\s*transform:\s*none/, 'no lift on the row');
+  assert.match(body, /\.tile-glow\s*\{\s*display:\s*none/, 'no glow on the row');
+  // A tile's focus ring stands 7px proud of it (3px ring, 4px off): the row's top padding keeps it in view.
+  assert.match(body, /\.shelf\s*\{[^}]*padding:\s*8px/, 'room above the tiles for the focus ring');
 });
 
 test('live screens stay still with reduced motion, and nothing plays by itself on Data Saver', () => {
@@ -988,11 +996,35 @@ test('the show never moves or reslots the tiles in the markup: only classes chan
   }
 });
 
+test('the walk keeps one timer, and focus anywhere on the stage holds it', () => {
+  const source = shelfSource();
+  // Starting the walk either turns at once (turn arms its own next tick) or re-arms the timer: never both, or a
+  // second orphan timer chain runs forever and the spotlight jumps two tiles a turn.
+  assert.doesNotMatch(source, /setTimeout\(turn, SHELF_MS\);\s*if \(active < 0\)/);
+  assert.match(source, /if \(active < 0\) turn\(\);\s*else \{\s*restartDot\(\);\s*timer = setTimeout\(turn, SHELF_MS\);\s*\}/);
+  // Focus on the bar (Pause, See project) holds the walk too, or showNow would rewrite the focused link under the
+  // reader every turn. The tiles' own focus handlers only add the takeover.
+  assert.match(source, /stage\.addEventListener\('focusin'/);
+});
+
 test("the show's pause is a real button whose label says what it will do", () => {
   const source = shelfSource();
   assert.match(source, /import \{[^}]*\bpauseLabel\b[^}]*\} from '\.\/hero-rules\.js';/);
   assert.match(source, /\.textContent = pauseLabel\(paused\)/);
   assert.doesNotMatch(source, /aria-pressed|ariaPressed/);
+});
+
+test('a rested spot shows only its dimmed still: its spent view and clip layers stay hidden out of the light', () => {
+  const css = siteCss();
+  // The dim rule outweighs the layers' plain opacity-0 rest, so without this exception a once-lit second view
+  // would sit ghosted over the still for the rest of the visit.
+  const dim = /\.shelf\.is-live \.spot:not\(\.is-on\) \.tile > img\s*\{[^}]*opacity:\s*\.6/.exec(css);
+  assert.ok(dim, 'the stills out of the light step back');
+  const off = /\.shelf\.is-live \.spot:not\(\.is-on\) \.tile > :is\(\.hero-view, \.hero-clip\)\s*\{\s*opacity:\s*0/.exec(css);
+  assert.ok(off, 'the spent moving layers rest at nothing');
+  const blocks = noPreferenceBlocks(css);
+  const inside = (index) => blocks.some(([start, end]) => index > start && index < end);
+  assert.ok(inside(dim.index) && inside(off.index), 'both in the no-preference block');
 });
 
 test('the dots fill only for people who allow motion', () => {
@@ -1059,6 +1091,8 @@ test('the bar keeps room for Pause\'s row wherever the deck can run, so nothing 
   const css = siteCss();
   const block = mediaBlocks(css).find(({ header }) => /\(scripting: enabled\)/.test(header) && /\(prefers-reduced-motion: no-preference\)/.test(header));
   assert.ok(block, 'a scripting-enabled, no-preference block');
+  // The script shows the dots and Pause only from 901px up: narrower, the row would be reserved and stay empty.
+  assert.match(block.header, /\(min-width: 901px\)/, 'only where the controls show');
   const body = css.slice(block.start, block.end);
   assert.match(body, /\.hero-deck\s*\{[^}]*grid-template-rows:\s*auto minmax\(48px, auto\)/);
 });

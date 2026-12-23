@@ -285,10 +285,14 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
       clearTimeout(timer);
       timer = 0;
       stage.classList.toggle('is-turning', walking);
+      // Either the first turn comes now (and arms its own next tick), or the walk picks up with a fresh timer:
+      // never both, or a second timer chain would run beside the first for good.
       if (walking) {
-        timer = setTimeout(turn, SHELF_MS);
         if (active < 0) turn();
-        else restartDot();
+        else {
+          restartDot();
+          timer = setTimeout(turn, SHELF_MS);
+        }
       }
     }
   };
@@ -329,6 +333,12 @@ if (ready && deckAllowed({ reducedMotion: reducedMotion.matches, saveData })) {
   shelf.addEventListener('pointerleave', (event) => {
     if (event.pointerType === 'touch') return;
     pointerInside = false;
+    update();
+  });
+  // Keyboard focus anywhere on the stage (a tile, Pause, See project) holds the walk: showNow must never rewrite
+  // the See-project link while a reader stands on it. The tiles' own focus handlers above add the takeover.
+  stage.addEventListener('focusin', () => {
+    focusInside = keyboardFocusIn();
     update();
   });
   stage.addEventListener('focusout', (event) => {

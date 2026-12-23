@@ -272,8 +272,9 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
    the name, kind and See project can't share a line (311 px at most; a 390 px phone's stage is 320) */
 @container (max-width: 27rem) { .hero-now-lead { display: none; } }
 @container (max-width: 19.75rem) { .hero-now-kind { display: none; } }
-/* Where the deck can run, the bar keeps Pause's row from the start, so nothing moves when the script shows it */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+/* Where the deck can run, the bar keeps Pause's row from the start, so nothing moves when the script shows it.
+   Below 901px the script never shows the controls, so the row is not reserved there */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 901px) {
   .hero-deck { grid-template-rows: auto minmax(48px, auto); }
 }
 
@@ -613,8 +614,10 @@ p { text-wrap: pretty; }
   .tile { transition: transform .9s cubic-bezier(.215, .61, .355, 1); }
   .tile img { transition: opacity .45s; }
   .tile-glow { transition: opacity .9s, transform .9s cubic-bezier(.215, .61, .355, 1); }
-  /* While the show runs, the stills out of the spotlight step back (their name plates stay readable) */
+  /* While the show runs, the stills out of the spotlight step back (their name plates stay readable). The dim
+     outweighs the moving layers' plain opacity-0 rest, so the spent view and clip rest at nothing by name here */
   .shelf.is-live .spot:not(.is-on) .tile > img { opacity: .6; }
+  .shelf.is-live .spot:not(.is-on) .tile > :is(.hero-view, .hero-clip) { opacity: 0; }
   .shelf-desk { transition: opacity .5s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s linear .5s; }
   .spot.is-on .shelf-desk { transition: opacity .6s, transform .8s cubic-bezier(.215, .61, .355, 1), visibility 0s; }
   /* When the desk window reaches up into the headline, the lights go down on its first half (js/shelf.js) */
@@ -632,7 +635,7 @@ p { text-wrap: pretty; }
   .hero-glow.is-lit { opacity: .9; }
   .spread:target > figure, .other:target > figure { animation: hero-ping 1.6s ease-out .5s; }
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 901px) {
   .spot:hover .tile { transform: translateY(-16px) scale(1.055); }
   .spot:hover .tile-glow { opacity: 1; transform: translateY(-16px) scale(1.055); }
   .spot:hover { z-index: 31; }
@@ -677,11 +680,17 @@ p { text-wrap: pretty; }
 @media (max-width: 900px) {
   .shelf {
     --su: 1px; justify-content: flex-start; gap: 12px; perspective: none;
-    overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x proximity; scrollbar-width: none;
+    overflow-x: auto; padding: 8px 16px 14px; scroll-snap-type: x proximity; scrollbar-width: none;
   }
   .shelf::-webkit-scrollbar { display: none; }
   .spot { height: 330px; scroll-snap-align: center; }
   .tile { transform: none; }
+  /* The lift and the glow belong to the wide arc: here they would rise out of the scrollport and be clipped. The
+     hover lift's own block runs only from 901px up; these selectors outweigh the plain reset above, which the
+     focus and is-on rules would otherwise beat at any width. The row's top padding (8px) keeps the focus ring
+     (3px, 4px off) in view. */
+  .spot.is-on .tile, .tile:focus-visible { transform: none; }
+  .tile-glow { display: none; }
   .mirror, .shelf-desk { display: none; }
 }
 @media (max-width: 480px) {

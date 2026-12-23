@@ -57,6 +57,7 @@ export const shelfOrder = (id, roles) => {
   const page = roles.find((role) => role.id === id);
   if (!page) throw new Error(`Unknown page: ${id}`);
   const lead = page.featured.find((projectId) => SHELF.includes(projectId));
+  if (!lead) throw new Error(`${id}: no shelf project among its featured, so the shelf has no centre`);
   const at = SHELF.indexOf(lead);
   return SHELF.map((_, i) => SHELF[(i + at - CENTRE + SHELF.length) % SHELF.length]);
 };

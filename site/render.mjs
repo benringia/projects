@@ -72,7 +72,7 @@ const renderPicker = (id, { ROLES }) => html`<nav class="lens" aria-labelledby="
 const TILE_SIZES = '(max-width: 900px) 42vw, 200px';
 const tilePicture = (id, tile, slot) => {
   const load = slot === 4 ? 'high' : slot === 3 || slot === 5 ? 'eager' : 'lazy';
-  const srcset = tile.small ? html` srcset="${raw([[tile.small, tile.smallWidth], [tile.src, tile.width]].map(([src, width]) => `${fileUrl(id, src)} ${width}w`).join(', '))}" sizes="${TILE_SIZES}"` : '';
+  const srcset = tile.small ? html` srcset="${[[tile.small, tile.smallWidth], [tile.src, tile.width]].map(([src, width]) => `${fileUrl(id, src)} ${width}w`).join(', ')}" sizes="${TILE_SIZES}"` : '';
   return html`<img src="${fileUrl(id, tile.src)}"${srcset} width="${tile.width}" height="${tile.height}" alt=""${LOADING[load]}>`;
 };
 
@@ -88,7 +88,7 @@ const renderShelf = (id, { ROLES, PROJECTS }) => html`<div class="shelf">
     const desk = shelfDesk(project.picture);
     const tileFile = tile.liveSrc ? html` data-deck="${tile.live}" data-live-src="${fileUrl(id, tile.liveSrc)}"` : '';
     const deskFile = desk.liveSrc ? html` data-deck="${desk.live}" data-live-src="${fileUrl(id, desk.liveSrc)}"` : '';
-    const deskSrcset = desk.small ? html` srcset="${raw(`${fileUrl(id, desk.small)} ${desk.smallWidth}w, ${fileUrl(id, desk.src)} ${desk.width}w`)}" sizes="400px"` : '';
+    const deskSrcset = desk.small ? html` srcset="${`${fileUrl(id, desk.small)} ${desk.smallWidth}w, ${fileUrl(id, desk.src)} ${desk.width}w`}" sizes="400px"` : '';
     return html`<span class="spot" data-slot="${slot}" data-project="${projectId}" data-hue="${project.hue}">
               <a class="tile" href="${safeUrl(shelfHref(id, projectId, project.hue, ROLES))}" data-name="${briefName(project.name)}"${tileFile}>${tilePicture(id, tile, slot)}<span class="tile-tag"><strong>${briefName(project.name)}</strong> <span class="tile-kind">${project.short}</span><span class="visually-hidden">. See project: ${project.name}</span></span></a><span class="tile-glow" aria-hidden="true"></span><span class="mirror" aria-hidden="true"><img src="${fileUrl(id, tile.src)}" width="${tile.width}" height="${tile.height}" alt="" loading="lazy"></span><span class="shelf-desk" aria-hidden="true"${deskFile}><img src="${fileUrl(id, desk.src)}"${deskSrcset} width="${desk.width}" height="${desk.height}" alt="" loading="lazy"><span class="desk-badge">On a computer</span></span>
             </span>`;
