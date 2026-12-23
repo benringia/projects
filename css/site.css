@@ -99,14 +99,14 @@ a { color: inherit; }
 }
 .button:hover .icon { translate: 3px 0; }
 
-/* Hero: the page's one bold thing. Dark linen (css/linen.svg) with one soft gold light behind the cards, edge to edge */
+/* Hero: the page's one bold thing. A smooth dark studio, brightest where the shelf stands and falling off to
+   near-black at the edges, with one soft gold light behind the shelf; the water on the floor is the only texture */
 .hero {
   display: flex; flex-direction: column;
   padding: calc(clamp(32px, 4vw, 52px) + 68px) 0 clamp(20px, 2.5vw, 28px);
   background:
     radial-gradient(42% 40% at 50% 40%, rgba(242, 193, 78, .1), transparent 70%),
-    url(linen.svg),
-    #131316;
+    radial-gradient(90% 70% at 50% 28%, #1c1c21, #0e0e11 82%);
   color: #fff;
   position: relative; isolation: isolate;
 }
@@ -145,8 +145,8 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
   display: flex; align-items: flex-end; justify-content: center; gap: calc(14 * var(--su));
   perspective: 1500px; padding-bottom: calc(56 * var(--su));
 }
-/* The floor: from the tiles' baseline down, a smooth near-black band over the linen with a soft light pool centred
-   under the lead tile, so the mirrors read as standing on lit gloss. Still decoration: no motion, no pointer. */
+/* The floor: from the tiles' baseline down, a smooth near-black band with a soft light pool centred under the
+   lead tile, so the mirrors read as standing on lit gloss. Still decoration: no motion, no pointer. */
 .shelf::after {
   content: ""; position: absolute; left: 50%; top: calc(100% - 56 * var(--su));
   width: 100vw; height: 200px; translate: -50% 0; z-index: 0; pointer-events: none;

@@ -1016,7 +1016,7 @@ test("the show's pause is a real button whose label says what it will do", () =>
 
 test('the shelf stands on a lit gloss floor, and the mirrors read against it', () => {
   const css = siteCss();
-  // The floor: a smooth near-black band over the linen from the tiles' baseline down, with a soft light pool
+  // The floor: a smooth near-black band from the tiles' baseline down, with a soft light pool
   // centred under the lead tile. Still decoration, so it lives outside the motion blocks.
   const floor = topRules(css, '.shelf::after').join(';');
   assert.match(floor, /radial-gradient\([^)]*rgba\(255, 255, 255, \.12\)/, 'the light pool');

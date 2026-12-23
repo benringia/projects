@@ -122,15 +122,13 @@ test('every text colour reads on the page, the surface and under the lights', ()
   assert.equal(colorOf('.more > summary'), ink);
 });
 
-// The hero's linen (css/linen.svg) is two layers of white threads; a layer's alpha is a * noise + b, and the noise is at
-// most 1, so a + b is its brightest thread. The hero's text is read on both layers at that peak, under the hero's gold
-// light at its own peak (rgba(242, 193, 78) is --gold): wherever the light falls, the text still reads.
-test("the hero's text reads on the linen's brightest threads under the hero's gold light", () => {
-  const threads = [...read('css/linen.svg').matchAll(/<feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 (\.\d+) 0 0 0 (-\.\d+)"/g)]
-    .map(([, a, b]) => [WHITE, Number(a) + Number(b)]);
-  assert.equal(threads.length, 2, 'two layers of white threads');
-  assert.match(CSS, /\n\.hero \{[^}]*url\(linen\.svg\),\s*#131316;/, 'the linen lies on the paper, under the gold light');
-  const hero = over(PAPER, [...threads, [GOLD, strength(CSS, /\n\.hero \{[^}]*radial-gradient\([^,]*, rgba\(242, 193, 78, (\.\d+)\)/)]]);
+// The hero is a smooth dark room, brightest where the shelf stands. Its text is read on that brightest spot, under
+// the hero's gold light at its own peak (rgba(242, 193, 78) is --gold): wherever the light falls, the text still reads.
+test("the hero's text reads on the room's brightest spot under the hero's gold light", () => {
+  const room = CSS.match(/\n\.hero \{[^}]*radial-gradient\(90% 70% at 50% 28%, (#[0-9a-f]{6}), #[0-9a-f]{6} 82%\)/);
+  assert.ok(room, 'the studio room: one radial from its brightest to its darkest, with no texture');
+  assert.doesNotMatch(CSS, /linen/, 'the linen is gone');
+  const hero = over(room[1], [[GOLD, strength(CSS, /\n\.hero \{[^}]*radial-gradient\([^,]*, rgba\(242, 193, 78, (\.\d+)\)/)]]);
   // A translucent white text colour is drawn over what is under it, like a light
   const drawn = (color, bg) => {
     const alpha = color.match(/^rgba\(255, 255, 255, (\.\d+)\)$/)?.[1];

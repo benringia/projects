@@ -48,9 +48,8 @@ the cards.
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and the page styles; the below-the-hero styles are in `css/enhance.css` |
 | `css/og.css` | the share cards' styles |
-| `css/linen.svg` | the hero's linen: two layers of white threads the browser draws from noise (`feTurbulence`), a 240 px tile; at most 600 bytes, since it counts toward the first screen |
-| `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the cards skip their first-load deal-in |
-| `js/site.js` | Copy email; loads `js/hero.js`, `js/deck.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
+| `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the tiles skip their first-load deal-in |
+| `js/site.js` | Copy email; loads `js/hero.js`, `js/shelf.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
 | `js/page-rules.js` | `PILL_AT = 16`, `isPill(scrollY)` (the header turns into the pill past it) and `belowNow` (when the below-the-hero scripts load), free of the page so the tests can run them |
 | `js/header.js` | toggles `is-pill` on `.site-header` from `isPill(scrollY)`: a passive scroll listener, one update per frame |
 | `js/below.js` | everything below the hero, loaded with a dynamic import so none of it counts toward the first screen's 150 KB: it imports `js/live.js`, appends `css/enhance.css`, then loads `js/how.js`, `js/list.js` and `js/stage.js` |
@@ -265,12 +264,13 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
   deck, which keeps turning, so it has Pause (WCAG 2.2.2). The tokens: `--paper #131316`, `--ink #f3f3f1`,
   `--on-light #19181c`, and the project colours `--motion`, `--shopify`, `--email`, `--ai #d23f7a` (pink); no purple.
   The hero is one centred column (Ben's call, 2026-12-22): each page's headline is two short halves in `site/data.mjs`,
-  the first above the three cards and the second below them, in letters up to 7rem. The h1 stays one sentence in the
-  markup, before the cards; the styles place its halves (subgrid) and draw the cards over its empty middle row, so they
-  take the clicks. A half wider than the AI page's "with Claude Code." needs measuring (`LONGEST_HEADLINE`).
-  The hero lies on a dark linen (Ben's call, 2026-12-22): `css/linen.svg`, white threads only, so it adds no colour.
-  Its threads are kept faint so the hero's text reads at 4.5:1 on their brightest point; brighten the text, not the
-  threads, if a label stops reading. The email page's first screen is within 100 bytes of 150 KB since then.
+  the first above the shelf and the second below it, in letters up to 7rem. The h1 stays one sentence in the
+  markup, before the tiles; the styles place its halves (subgrid) and draw the stage over its empty middle row, so the
+  tiles take the clicks. A half wider than the AI page's "with Claude Code." needs measuring (`LONGEST_HEADLINE`).
+  The hero lies in a smooth dark studio (Ben's call, 2026-12-23, replacing the linen): one radial from `#1c1c21`
+  behind the shelf down to `#0e0e11` at the edges, no texture, so the floor's light pool and the water on the
+  mirrors are the only dressing. The hero's text must read at 4.5:1 on the room's brightest spot under the gold
+  light; brighten the text, not the room, if a label stops reading.
 - Every page: one `h1`, a picker `nav` with `aria-current="page"` on its current link, visible focus, tap targets of at
   least 48 px, text contrast of at least 4.5:1, alt text on every picture, reduced motion respected, no sideways
   scrolling from 320 px up. The first screen is at most 150 KB.
@@ -282,24 +282,25 @@ there (each project's picture stays in `img/`). Their local copies sit in `C:/Us
 `node --test "tests/*.test.mjs"` from the root (or `npm test`). Run them before every commit. After adding or removing a
 test, run `node build.mjs` before reading the results: the pages show the suite's test count.
 - `tests/site.test.mjs`: the pure modules (`html`, `safeUrl`, page paths and links, the More than picks, the old tab
-  links, the hero cards' picks, the live screens' timings and tilt; the picker's short labels, the fact row,
-  `briefName`, `heroLive`; the deck's rules: `nextOrder`, `deckAllowed`, `deckRuns`, `readPaused` (false when storage
-  throws), `pauseLabel`, `frontTourMs`; the drift and fan: `parallaxFor`, `fanFor`) and the data (the five pages, their projects, pictures, links, the contact address, More work's rows, the
-  updated date).
+  links, the shelf's order and pieces (`shelfOrder`, `shelfHref`, `shelfTile`, `shelfDesk`), the live screens' timings
+  and tilt; the picker's short labels, the fact row, `briefName`, `heroLive`; the show's rules: `spotlightSlots`,
+  `deckAllowed`, `deckRuns`, `readPaused` (false when storage throws), `pauseLabel`, `spotTourMs`) and the data (the
+  five pages, their projects, pictures, links, the contact address, More work's rows, the updated date).
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
-  stylesheet loading only the repo's own), and the hero's linen (a small SVG of white threads with nothing that
-  runs or loads).
+  stylesheet loading only the repo's own).
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
-  hero (availability line, lede, links, picker, three cards that link to their projects, only their pictures loading eagerly), the
+  hero (availability line, lede, links, picker, nine tiles that link to their projects, only the three centre stills loading eagerly), the
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
-  Copy email, motion and focus rules, the hero's order (the h1, the stage with the cards and the deck bar, the lede,
-  the buttons, the picker), the headline's two halves on either side of the cards, the fact row, the deck bar's two
-  rows with room kept for Pause, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
-  view transition names (one per card, the tab labels their own layers, the slide only with motion allowed), the
-  deal-in skipped on a page that arrives by a slide (`js/arrive.js` in every head), the back cards from 601 to 900 px and
-  the phones' card area, the deck bar dropping the lead before the kind, the drift reading its boxes before it writes, the deck
+  Copy email, motion and focus rules, the hero's order (the h1, the stage with the shelf and its bar, the lede,
+  the buttons, the picker), the headline's two halves on either side of the shelf, the fact row, the bar's two
+  rows with room kept for Pause from 901 px up, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
+  view transition names (one per tile, the tab labels their own layers, the slide only with motion allowed), the
+  deal-in skipped on a page that arrives by a slide (`js/arrive.js` in every head), the scrolling row up to 900 px
+  (no lift, glow, mirror, desk window or floor), the bar dropping the lead before the kind, the light reading its box before it writes, the show
   (allowed only with motion and no Data Saver, `:hover` trusted only for a pointer that hovers, a real Pause button,
-  the markup never reordered), no purple left, the first screen's weight, the share pictures and cards, the old site's files
+  the markup never reordered, one walk timer, focus anywhere on the stage holding the walk, the desk window and
+  headline dim only for a hand on a tile, the floor and mirrors, the water rippling only while the show plays),
+  no purple left, the first screen's weight, the share pictures and cards, the old site's files
   gone, and no Markdown file that could break the Pages build.
 - `tests/portfolio.test.mjs`: `emails/` sends visitors on to the new sites, and the resume page offers its PDF.
 - `tests/privacy.test.mjs`: no file holds a term listed in `~/.private-terms` (outside every repo, since the terms are
@@ -309,7 +310,7 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
   the header's pill, the rules in `js/night-rules.js` and `js/page-rules.js`, every text colour at 4.5:1 (3:1 for the
   large dim titles) on the page, the surface and under the lights, drawn as browsers draw them (sRGB source-over, layer
   by layer: the pointer light, a timeline row's hover, the story stage, contact's glass, the hero's text on the
-  linen's brightest threads under the hero's gold light), colour changes
+  room's brightest spot under the hero's gold light), colour changes
   instant with reduced motion, every picture pass ending within 4.8 s, the scroll motion (every `animation-timeline`
   inside the one block, nothing outside it hiding content), and the test count.
 - `tests/palette.test.mjs`: the 60-30-10 rule: a project's colour only in a picture's rules, every other colour a
