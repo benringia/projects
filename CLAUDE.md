@@ -82,7 +82,7 @@ the cards.
 | `vault-starter/` | a notes starter kit, not part of the site |
 
 The page ids, in picker order: `all` (the start page), `motion`, `shopify`, `email`, `ai`.
-The project ids: `landing`, `kiln`, `ompEmail`, `foofash`, `devStore`, `testemp`, `game`, `fish`, `ilivfit`.
+The project ids: `landing`, `kiln`, `ompEmail`, `foofash`, `devStore`, `testemp`, `game`, `fish`, `triage`, `ilivfit`.
 
 ## Changing content
 
@@ -144,13 +144,14 @@ raw captures, which are kept outside this repo in the `captures/` folder beside 
 (PNGs and MP4s, never committed).
 
 What `img/scenes/` holds for each scene (`landing`, `kiln-and-tide`, `one-more-pack-email`, `foofash`, `testemp`, `fish`,
-`ilivfit`):
+`ilivfit`, `inbox-triage`):
 
 - stills, the top of the page in the screen's shape: `<scene>-desk.webp` 800 x 505 (40 KB at most), `-desk-400`
   400 x 253 (14 KB), `-phone` 300 x 649 (20 KB) and `-phone-150` 150 x 325 (8 KB);
 - tours, the whole page for the scroll on hover: `-desk-tour` 800 wide and `-phone-tour` 300 wide, 256 KB at most, cut
   at 16383 px tall (WebP's limit); every scene but `fish` and `landing`;
-- second views, Fish only: `fish-desk-2` and `fish-phone-2` (its AI Pipeline tab), at the stills' sizes.
+- second views, Fish and Inbox Triage: `fish-desk-2` and `fish-phone-2` (its AI Pipeline tab), `inbox-triage-desk-2` and
+  `-phone-2` (its Report card), at the stills' sizes.
 
 The clips are silent H.264 MP4s that can start before they have loaded (`+faststart`), 1 MiB at most:
 `landing-desk.mp4` 800 x 506, `landing-phone.mp4` 300 x 650 and `one-more-pack.mp4` 960 x 540. The game clip loops, so
@@ -171,6 +172,8 @@ view). Each site's quirks:
 - The two emails: the computer capture in a 1000 x 632 viewport; the phone context with `colorScheme: 'dark'`, so the
   phones show the emails' dark mode.
 - Fish: the first view as it opens, the second after picking its AI Pipeline tab.
+- Inbox Triage: viewport shots (no full page: the phone's bottom bar is fixed), the first of `#/approve`, the second of
+  `#/report`.
 - The landing page: its stills are its first screen 2.5 s after load (the intro done), scrollbars hidden. Its pinned
   section only moves in a recording, so it has clips instead of tours. Record a 1425 x 900 computer context and a
   390 x 844 phone context (`deviceScaleFactor: 2`, `isMobile`), both with `bypassCSP: true` and scrollbars hidden: wait

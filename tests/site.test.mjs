@@ -40,7 +40,7 @@ test('safeUrl refuses every other scheme, and disguised ones', () => {
 const FEATURED = [
   { id: 'all', featured: ['kyc', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
   { id: 'shopify', featured: ['foofash', 'devStore', 'testemp'] }, { id: 'email', featured: ['kiln', 'ompEmail'] },
-  { id: 'ai', featured: ['kyc', 'game', 'fish', 'ilivfit'] },
+  { id: 'ai', featured: ['kyc', 'triage', 'game', 'fish', 'ilivfit'] },
 ];
 test('pages live at the root and in a folder per role', () => {
   assert.equal(pagePath('all'), 'index.html');
@@ -203,7 +203,7 @@ test("each project moves as the spec's table says", () => {
   const moves = Object.fromEntries(Object.entries(PROJECTS).map(([id, { picture }]) => [id, `${picture.scene ? 'scene' : 'flat'} ${picture.live}`]));
   assert.deepEqual(moves, {
     kyc: 'scene tour', landing: 'scene clip', kiln: 'scene tour', ompEmail: 'scene tour', foofash: 'scene tour',
-    devStore: 'flat tilt', testemp: 'scene tour', game: 'flat clip', fish: 'scene views', ilivfit: 'scene tour',
+    devStore: 'flat tilt', testemp: 'scene tour', game: 'flat clip', fish: 'scene views', ilivfit: 'scene tour', triage: 'scene views',
   });
 });
 
@@ -372,7 +372,7 @@ test('every project has a short kind of two words at most for its shelf label', 
   const shorts = Object.fromEntries(Object.entries(data.PROJECTS).map(([id, project]) => [id, project.short]));
   assert.deepEqual(shorts, {
     kyc: 'React app', landing: 'Motion page', kiln: 'HTML email', ompEmail: 'HTML email', foofash: 'Shopify theme',
-    devStore: 'Shopify theme', testemp: 'Client store', game: 'Roblox game', fish: 'AI tool', ilivfit: 'Client platform',
+    devStore: 'Shopify theme', testemp: 'Client store', game: 'Roblox game', fish: 'AI tool', ilivfit: 'Client platform', triage: 'AI tool',
   });
   for (const short of Object.values(shorts)) assert.ok(short.split(' ').length <= 2, short);
 });

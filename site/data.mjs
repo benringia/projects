@@ -14,7 +14,7 @@ export const SITE = {
   github: 'https://github.com/benringia',
   code: 'https://github.com/benringia/projects',
   behance: 'https://www.behance.net/maxmaaxx',
-  updated: '2026-12-23',
+  updated: '2026-12-29',
 };
 
 // The five pages. A headline is two halves: the hero shows the first above its cards and the second below them.
@@ -79,7 +79,7 @@ export const ROLES = [
     description: 'A Roblox game and web tools built with Claude Code and checked with tests, from a frontend developer who also builds motion pages, Shopify themes and HTML emails.',
     headline: ['I build', 'with Claude Code.'],
     also: 'I also build motion pages, Shopify themes and HTML emails.',
-    featured: ['kyc', 'game', 'fish', 'ilivfit'],
+    featured: ['kyc', 'triage', 'game', 'fish', 'ilivfit'],
     skill: 'Claude Code',
     moreThan: 'More than AI and games',
     see: 'See the AI and game work',
@@ -289,6 +289,30 @@ export const PROJECTS = {
       alt: "Fish's workflow builder on a computer and a phone: a box for the task and four steps, Generate Feature, Debug, Refactor and Explain Code.",
     },
   },
+  triage: {
+    hue: 'ai',
+    kind: 'AI inbox bot with a dashboard',
+    short: 'AI tool',
+    name: 'Inbox Triage, an AI email assistant',
+    summary: "An AI sorts a small shop's inbox and drafts the replies, and a person approves each one before anything goes out. The demo runs on made-up emails for a made-up ceramics shop.",
+    facts: [
+      'A reply that mentions a discount or refund is flagged first',
+      'On 36 test emails the local model got 24 right, plain keyword rules 23',
+      '91 automated tests',
+    ],
+    part: 'Idea, design and code, with Claude Code',
+    builtWith: 'TypeScript, Node.js, Zod, Ollama, Supabase, Vue 3',
+    links: [
+      { label: 'Open the demo', href: 'https://benringia.github.io/inbox-triage/', icon: 'external' },
+      { label: 'Code', href: 'https://github.com/benringia/inbox-triage', icon: 'code' },
+    ],
+    note: null,
+    line: 'An AI sorts emails and drafts replies, and a person approves every one.',
+    picture: {
+      scene: 'inbox-triage', live: 'views',
+      alt: "Inbox Triage on a computer and a phone: a customer's email, and the AI's reply waiting for approval with its discount promise highlighted.",
+    },
+  },
   ilivfit: {
     hue: 'ai',
     kind: 'Client platform',
@@ -311,6 +335,11 @@ export const PROJECTS = {
 };
 
 export const MORE_WORK = [
+  {
+    name: 'Inbox Triage', kind: 'AI tool', builtWith: 'TypeScript, Vue 3, Ollama',
+    label: 'App', href: 'https://benringia.github.io/inbox-triage/', hue: 'ai',
+    picture: { src: 'img/scenes/inbox-triage-desk.webp', width: 800, height: 505, small: 'img/scenes/inbox-triage-desk-400.webp', smallWidth: 400 },
+  },
   {
     name: 'Filigrane', kind: 'KYC demo', builtWith: 'React, TypeScript',
     label: 'App', href: 'https://benringia.github.io/kyc-onboarding-demo/', hue: 'ai',

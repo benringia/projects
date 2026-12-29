@@ -543,6 +543,7 @@ test('below.js loads how.js', () => {
 const moreOf = (id) => pageHtml(id).match(/<section id="more"[\s\S]*?<\/section>/)[0];
 const rowsOf = (id) => [...moreOf(id).matchAll(/<li class="work-row"[^>]*>[\s\S]*?<\/li>/g)].map(([row]) => row);
 const KIND_HUES = {
+  'Inbox Triage': 'ai',
   Filigrane: 'ai',
   'One More Pack landing page': 'motion',
   'One More Pack': 'ai',

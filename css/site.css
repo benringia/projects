@@ -329,6 +329,7 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 .scene[data-project="foofash"] { --from: 222 240 232; --to: 250 230 212; --shade: 38 70 56; }
 .scene[data-project="testemp"] { --from: 226 234 246; --to: 246 232 232; --shade: 40 50 80; }
 .scene[data-project="fish"] { --from: 250 228 236; --to: 236 236 240; --shade: 70 40 56; }
+.scene[data-project="triage"] { --from: 228 232 250; --to: 250 242 214; --shade: 30 36 80; }
 .scene[data-project="ilivfit"] { --from: 250 239 212; --to: 224 236 244; --shade: 40 44 60; }
 .scene {
   position: relative; aspect-ratio: 1200 / 675; container-type: inline-size; border-radius: 10px;

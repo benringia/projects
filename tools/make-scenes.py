@@ -24,6 +24,7 @@ SCENES = [
     ("kiln-and-tide", "tour"),
     ("one-more-pack-email", "tour"),
     ("fish", "views"),
+    ("inbox-triage", "views"),
     ("landing", "clip"),
 ]
 SHAPES = {"desk": (1425, 900), "phone": (390, 844)}  # each screen's width to height
