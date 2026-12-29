@@ -482,7 +482,7 @@ const mediaBlocks = (css) => [...css.matchAll(/@media([^{]*)\{/g)].map((match) =
 const siteCss = () => read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
 // The widest headline half in ems of the h1's own font (Instrument Sans 700 at -0.035em), measured in Chromium: the AI
-// page's "with Claude Code." ("stores and emails." has a character more but measures 7.93em). A half with more
+// page's "with Claude Code.". A half with more
 // characters needs measuring again.
 const LONGEST_HEADLINE = { characters: 18, em: 8.08 };
 

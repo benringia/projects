@@ -38,7 +38,7 @@ test('safeUrl refuses every other scheme, and disguised ones', () => {
   }
 });
 const FEATURED = [
-  { id: 'all', featured: ['kyc', 'triage', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
+  { id: 'all', featured: ['triage', 'kyc', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
   { id: 'shopify', featured: ['foofash', 'devStore', 'testemp'] }, { id: 'email', featured: ['kiln', 'ompEmail'] },
   { id: 'ai', featured: ['kyc', 'game', 'fish', 'ilivfit'] },
   { id: 'automation', featured: ['triage'] },
@@ -328,7 +328,7 @@ test("the shelf is the base order turned so the page's lead project stands centr
     const lead = data.ROLES.find((role) => role.id === id).featured[0];
     assert.equal(shelf[4], lead, `${id}: the lead stands centre`);
   }
-  assert.deepEqual(shelves.all, SHELF);
+  assert.deepEqual(shelves.all, ['kyc', 'foofash', 'landing', 'fish', 'triage', 'ilivfit', 'ompEmail', 'kiln', 'game']);
   assert.deepEqual(shelves.motion, ['kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'triage', 'ilivfit', 'ompEmail']);
   assert.deepEqual(shelves.email, ['fish', 'triage', 'ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing']);
   assert.throws(() => shelfOrder('nope', data.ROLES), /Unknown page: nope/);
@@ -380,6 +380,13 @@ test('every project has a short kind of two words at most for its shelf label', 
 
 test('the picker tabs have short labels, in picker order', () => {
   assert.deepEqual(data.ROLES.map((r) => r.tab), ['All', 'Motion', 'Shopify', 'Email', 'AI and games', 'AI automation']);
+});
+test('the start page says automation in its headline, title and description, and centres Inbox Triage', () => {
+  const start = data.ROLES.find((role) => role.id === 'all');
+  assert.deepEqual(start.headline, ['I build pages', 'and automations.']);
+  assert.match(start.title, /AI automation/);
+  assert.match(start.description, /AI automation/);
+  assert.equal(shelfOrder('all', data.ROLES)[4], 'triage');
 });
 test('the hero fact row: four facts, in order', () => {
   assert.deepEqual(data.HERO_FACTS, [
