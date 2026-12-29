@@ -95,9 +95,9 @@ test('only the start page loads the old-links script', () => {
 test('the sitemap lists the six pages with the updated date', () => {
   const sitemap = read('sitemap.xml');
   assert.ok(sitemap.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
-  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc), PAGES.map(({ id }) => pageUrl(id)));
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc), [...PAGES.map(({ id }) => pageUrl(id)), `${pageUrl('all')}automation/inbox-triage/`]);
   const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(([, date]) => date);
-  assert.deepEqual(dates, PAGES.map(() => data.SITE.updated));
+  assert.deepEqual(dates, Array(PAGES.length + 1).fill(data.SITE.updated));
 });
 
 const CSP =

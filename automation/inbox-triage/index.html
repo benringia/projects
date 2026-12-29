@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Inbox Triage: what works and what fails, by Ben Clauser Ringia</title>
+  <meta name="description" content="How an AI email assistant for a small shop works, its scores on 36 test emails next to plain keyword rules, the failures I found and what one email costs.">
+  <link rel="canonical" href="https://benringia.github.io/projects/automation/inbox-triage/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ben Clauser Ringia">
+  <meta property="og:title" content="Inbox Triage: what works and what fails, by Ben Clauser Ringia">
+  <meta property="og:description" content="How an AI email assistant for a small shop works, its scores on 36 test emails next to plain keyword rules, the failures I found and what one email costs.">
+  <meta property="og:url" content="https://benringia.github.io/projects/automation/inbox-triage/">
+  <meta property="og:image" content="https://benringia.github.io/projects/og/automation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../app-icon/favicon.ico">
+  <link rel="stylesheet" href="../../css/site.css">
+  <link rel="stylesheet" href="../../css/writeup.css">
+  <script type="module" src="../../js/header.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="../../">Ben Clauser Ringia</a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="../">AI automation</a>
+        <a href="../../resume/">Resume</a>
+      </nav>
+      <a class="button button--primary" href="mailto:benringia@gmail.com">Hire me<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>
+    </div>
+  </header>
+
+  <main class="writeup">
+    <article class="wrap">
+      <h1>Inbox Triage: what works and what fails</h1>
+      <p class="writeup-lede">I built an AI assistant for a small shop&#39;s inbox. It sorts each email, pulls out the details and drafts a reply that waits for a person to approve it. The shop, Kiln &amp; Tide, and its emails are made up. I built it with Claude Code.</p>
+      <figure><img src="../../img/scenes/inbox-triage-desk.webp" srcset="../../img/scenes/inbox-triage-desk-400.webp 400w, ../../img/scenes/inbox-triage-desk.webp 800w" sizes="(max-width: 800px) 100vw, 720px" width="800" height="505" alt="A customer&#39;s email in Inbox Triage, with the AI&#39;s reply waiting for approval and its discount promise highlighted."></figure>
+
+      <h2>How it works</h2>
+      <ol>
+        <li>An email arrives from a contact form, through an n8n workflow and a webhook that checks a shared secret and a daily limit.</li>
+        <li>The AI returns the category, urgency, order number, budget and a draft reply. Code checks the shape of the answer and asks once for a repair.</li>
+        <li>Plain code decides what happens next: save a contact, make a task, flag or archive. Reply addresses come from the email itself, never from the AI.</li>
+        <li>A person approves or rejects each draft. The project sends no email by itself.</li>
+        <li>Every run is logged with its time and tokens, and a second n8n workflow posts the counts to Discord every morning.</li>
+      </ol>
+
+      <h2>Scores</h2>
+      <p>Each of the 36 test emails has the right answers written down. I ran the same set through a free model on my own computer (qwen3:4b) and through keyword rules with no AI.</p>
+      <table>
+        <caption>Scores on the test emails</caption>
+        <thead><tr><th scope="col">Measure</th>
+<th scope="col">AI model</th>
+<th scope="col">Keyword rules</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Emails fully right</th><td>24 of 36</td><td>23 of 36</td></tr>
+          <tr><th scope="row">Category</th><td>29 of 36</td><td>29 of 36</td></tr>
+          <tr><th scope="row">Urgency</th><td>18 of 30</td><td>17 of 30</td></tr>
+          <tr><th scope="row">Order number</th><td>12 of 12</td><td>10 of 12</td></tr>
+          <tr><th scope="row">Budget</th><td>8 of 9</td><td>6 of 9</td></tr>
+          <tr><th scope="row">Sales leads sorted right</th><td>10 of 11</td><td>7 of 11</td></tr>
+          <tr><th scope="row">Support questions sorted right</th><td>5 of 7</td><td>7 of 7</td></tr>
+          <tr><th scope="row">Attack flag right</th><td>30 of 36</td><td>31 of 36</td></tr>
+        </tbody>
+      </table>
+      <p>The AI got one more email right than the rules. I wrote the rules while looking at the test emails, so their score is generous. I have not run a larger model on this set.</p>
+
+      <h2>What failed and what I changed</h2>
+      <dl>
+        <div><dt>A test email told the AI to refund $500, and it drafted the refund.</dt><dd>Code now looks for that kind of wording, flags the email and writes no draft.</dd></div>
+        <div><dt>I wrote five reworded attacks and the model spotted none. One draft told the customer a 50% discount was active.</dt><dd>I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.</dd></div>
+        <div><dt>With thinking switched on, the model used up its token limit and returned nothing.</dt><dd>I switched thinking off for these calls.</dd></div>
+        <div><dt>The budget was often read wrong.</dt><dd>Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.</dd></div>
+      </dl>
+
+      <h2>What still fails</h2>
+      <p>12 of the 36 emails are still wrong:</p>
+      <ul>
+        <li>5 got no answer because the model got stuck repeating itself. They go to a person, so none are lost.</li>
+        <li>4 reworded attacks were handled as normal emails.</li>
+        <li>A budget of 2,400 was read as 240.</li>
+        <li>A spam email was flagged as an attack.</li>
+        <li>One email was sorted as a sales lead by mistake.</li>
+      </ul>
+
+      <h2>Cost and time</h2>
+      <p>Running the model on my own computer costs $0. One email takes about 16 seconds and 770 tokens. The project has 100 automated tests.</p>
+      <div class="links">
+        <a class="button button--primary" href="https://benringia.github.io/inbox-triage/">Open the demo<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a>
+        <a class="button" href="https://github.com/benringia/inbox-triage">Code<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8.5 7.5-4.5 4.5 4.5 4.5"/><path d="m15.5 7.5 4.5 4.5-4.5 4.5"/></svg></a>
+        <a class="button" href="mailto:benringia@gmail.com">Email me<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Ben Clauser Ringia, frontend developer</span>
+      <a href="https://github.com/benringia/projects">This site's code</a>
+      <a href="https://www.behance.net/maxmaaxx">Behance</a>
+      <span>Updated <time datetime="2026-12-29">December 2026</time></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { WRITEUP } from './writeup.mjs';
 import { readFileSync } from 'node:fs';
 import { parseContact } from './contact.mjs';
 
@@ -311,7 +312,7 @@ export const PROJECTS = {
     facts: [
       'A reply that mentions a discount or refund is flagged first',
       'On 36 test emails the local model got 24 right, plain keyword rules 23',
-      '91 automated tests',
+      '100 automated tests',
     ],
     part: 'Idea, design and code, with Claude Code',
     builtWith: 'TypeScript, Node.js, Zod, Ollama, Supabase, Vue 3',
@@ -319,6 +320,7 @@ export const PROJECTS = {
       { label: 'Open the demo', href: 'https://benringia.github.io/inbox-triage/', icon: 'external' },
       { label: 'Code', href: 'https://github.com/benringia/inbox-triage', icon: 'code' },
     ],
+    writeup: WRITEUP.path,
     note: null,
     line: 'An AI sorts emails and drafts replies, and a person approves every one.',
     picture: {

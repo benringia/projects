@@ -1,6 +1,7 @@
 import { html, raw, safeUrl } from './html.mjs';
 import { briefName, hrefTo, othersFor, pagePath, pageUrl, rootHref, sceneFiles, shelfDesk, shelfHref, shelfOrder, shelfTile } from './rules.mjs';
 import { icon } from './icons.mjs';
+import { WRITEUP } from './writeup.mjs';
 
 const CSP =
   "default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -186,6 +187,11 @@ const renderPicture = (id, projectId, project, options) => (project.picture.scen
   ? renderScene(id, projectId, project.picture, options)
   : renderFlat(id, projectId, project.picture, options));
 
+// A project's buttons; a write-up, a page of this site, goes after the first one.
+const projectLinks = (id, { links, writeup }) => (writeup
+  ? [links[0], { label: 'Read the write-up', href: rootHref(id, writeup), icon: 'document' }, ...links.slice(1)]
+  : links);
+
 const renderSpread = (id, projectId, { PROJECTS }) => {
   const project = PROJECTS[projectId];
   return html`<article class="spread" id="project-${projectId}" data-hue="${project.hue}" data-project="${projectId}">
@@ -208,7 +214,7 @@ const renderSpread = (id, projectId, { PROJECTS }) => {
               <div><dt>Built with</dt><dd>${project.builtWith}</dd></div>
             </dl>
             <div class="links">
-              ${lines(project.links.map((link, i) => renderButton(link, { primary: i === 0 })), '              ')}
+              ${lines(projectLinks(id, project).map((link, i) => renderButton(link, { primary: i === 0 })), '              ')}
             </div>${project.note ? html`
             <p class="note">${project.note}</p>` : ''}
           </div>
@@ -373,11 +379,95 @@ ${renderHead(id, data)}
 </html>
 `;
 
+// The write-up sits two folders down, so its own links climb two levels.
+const up = (path) => `../../${path}`;
+
+export const renderWriteup = ({ SITE }) => {
+  const url = `${pageUrl('all')}${WRITEUP.path}`;
+  const { picture, scores, stillFailing } = WRITEUP;
+  const page = html`<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="${raw(CSP)}">
+  <title>${WRITEUP.title}</title>
+  <meta name="description" content="${WRITEUP.description}">
+  <link rel="canonical" href="${safeUrl(url)}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="${SITE.name}">
+  <meta property="og:title" content="${WRITEUP.title}">
+  <meta property="og:description" content="${WRITEUP.description}">
+  <meta property="og:url" content="${safeUrl(url)}">
+  <meta property="og:image" content="${safeUrl(`${SITE.base}og/automation.png`)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="${safeUrl(up('app-icon/favicon.ico'))}">
+  <link rel="stylesheet" href="${safeUrl(up('css/site.css'))}">
+  <link rel="stylesheet" href="${safeUrl(up('css/writeup.css'))}">
+  <script type="module" src="${safeUrl(up('js/header.js'))}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="../../">${SITE.name}</a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="../">AI automation</a>
+        <a href="${safeUrl(up('resume/'))}">Resume</a>
+      </nav>
+      ${renderButton({ label: 'Hire me', href: `mailto:${SITE.email}`, icon: 'mail' }, { primary: true })}
+    </div>
+  </header>
+
+  <main class="writeup">
+    <article class="wrap">
+      <h1>${WRITEUP.headline}</h1>
+      <p class="writeup-lede">${WRITEUP.lede}</p>
+      <figure><img src="${safeUrl(up(picture.src))}" srcset="${safeUrl(up(picture.small))} ${picture.smallWidth}w, ${safeUrl(up(picture.src))} ${picture.width}w" sizes="(max-width: 800px) 100vw, 720px" width="${picture.width}" height="${picture.height}" alt="${picture.alt}"></figure>
+
+      <h2>How it works</h2>
+      <ol>
+        ${lines(WRITEUP.steps.map((step) => html`<li>${step}</li>`), '        ')}
+      </ol>
+
+      <h2>Scores</h2>
+      <p>${scores.intro}</p>
+      <table>
+        <caption>${scores.caption}</caption>
+        <thead><tr>${lines(scores.columns.map((column) => html`<th scope="col">${column}</th>`))}</tr></thead>
+        <tbody>
+          ${lines(scores.rows.map(([measure, model, rules]) => html`<tr><th scope="row">${measure}</th><td>${model}</td><td>${rules}</td></tr>`), '          ')}
+        </tbody>
+      </table>
+      <p>${scores.note}</p>
+
+      <h2>What failed and what I changed</h2>
+      <dl>
+        ${lines(WRITEUP.fixed.map(([failure, change]) => html`<div><dt>${failure}</dt><dd>${change}</dd></div>`), '        ')}
+      </dl>
+
+      <h2>What still fails</h2>
+      <p>${stillFailing.intro}</p>
+      <ul>
+        ${lines(stillFailing.items.map((item) => html`<li>${item}</li>`), '        ')}
+      </ul>
+
+      <h2>Cost and time</h2>
+      <p>${WRITEUP.cost}</p>
+      <div class="links">
+        ${lines(WRITEUP.links.map((link, i) => renderButton({ ...link, href: link.href ?? `mailto:${SITE.email}` }, { primary: i === 0 })), '        ')}
+      </div>
+    </article>
+  </main>
+
+  ${renderFooter({ SITE })}
+</body>`;
+  return `<!doctype html>\n<html lang="en">\n${page}\n</html>\n`;
+};
+
 export const renderSitemap = ({ ROLES, SITE }) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${ROLES.map(
-  (role) => `  <url>
-    <loc>${pageUrl(role.id)}</loc>
+${[...ROLES.map((role) => pageUrl(role.id)), `${pageUrl('all')}${WRITEUP.path}`].map(
+  (url) => `  <url>
+    <loc>${url}</loc>
     <lastmod>${SITE.updated}</lastmod>
   </url>
 `,
@@ -412,6 +502,7 @@ ${html`<head>
 
 export const buildSite = (data) => {
   const files = new Map(data.ROLES.map((role) => [pagePath(role.id), renderPage(role.id, data)]));
+  files.set(`${WRITEUP.path}index.html`, renderWriteup(data));
   files.set('sitemap.xml', renderSitemap(data));
   for (const role of data.ROLES) files.set(`tools/og/${role.id}.html`, renderOgCard(role.id, data));
   return files;

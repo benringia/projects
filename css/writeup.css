@@ -1,0 +1,20 @@
+/* The write-up: one column of text under the header. Every colour is one of css/site.css's. */
+.writeup { padding: calc(68px + clamp(32px, 6vw, 72px)) 0 clamp(56px, 8vw, 104px); }
+.writeup article { max-width: 46rem; }
+.writeup h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.02; text-wrap: balance; }
+.writeup h2 { margin: 2.2em 0 .6em; font: 700 clamp(1.6rem, 3vw, 2.1rem)/1.15 var(--display); letter-spacing: -0.02em; }
+.writeup p, .writeup ul, .writeup ol, .writeup dl { margin: 0 0 1em; }
+.writeup li { margin-bottom: .5em; }
+.writeup .writeup-lede { margin-top: 24px; font-size: 1.25rem; color: var(--ink-2); }
+.writeup figure { margin: 32px 0 0; }
+.writeup figure img { width: 100%; border: 1px solid var(--line); border-radius: 14px; }
+.writeup table { width: 100%; margin: 0 0 1em; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.writeup caption { text-align: left; padding-bottom: 8px; color: var(--ink-2); font-weight: 700; }
+.writeup th, .writeup td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.writeup thead th { color: var(--ink-2); }
+.writeup td { white-space: nowrap; }
+.writeup tbody th { font-weight: 400; }
+.writeup dl div { padding: 14px 0; border-top: 1px solid var(--line); }
+.writeup dt { font-weight: 700; }
+.writeup dd { margin: 6px 0 0; color: var(--ink-2); }
+.writeup .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2em; }

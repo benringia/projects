@@ -34,7 +34,8 @@ the cards.
 
 | File | Job |
 |---|---|
-| `site/data.mjs` | every word, link and picture of the site |
+| `site/data.mjs` | every word, link and picture of the site, except the write-up's |
+| `site/writeup.mjs` | the words and numbers of the Inbox Triage write-up (`automation/inbox-triage/`, built by `renderWriteup`, styled by `css/writeup.css`); update its scores when the project's eval changes. A project with `writeup` set gets a Read the write-up button |
 | `site/contact.json` | Ben's email address, written by Ben |
 | `site/contact.mjs` | checks the text of `contact.json`; its errors never show the address |
 | `site/html.mjs` | the `html` tag (escapes text), `raw`, `escapeHtml`, `safeUrl` |
