@@ -47,8 +47,8 @@ export const othersFor = (id, roles) => {
 };
 
 // The shelf's base order: all nine projects with a live page or cover art, hues mixed so neighbours differ.
-// devStore stays off the shelf: it has no live page and only landscape art.
-export const SHELF = ['ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp'];
+// devStore stays off the shelf (no live page, only landscape art), and so does testemp, an older client store.
+export const SHELF = ['ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'triage'];
 const CENTRE = (SHELF.length - 1) / 2;
 
 // A page's shelf: the base order turned so the page's lead project stands centre (slot 4). A turn, not a shuffle,

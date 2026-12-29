@@ -14,7 +14,7 @@ const declarations = (body) => [...body.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map
 // Where a project's colour may show: its picture's stage, its shelf tile's glow, More work's follow picture and row picture
 const PICTURE = /figure|\.tile-glow|\.peek|\.row-pic/;
 const isPicture = (selector) => selector.split(',').every((part) => PICTURE.test(part));
-const KIND = /var\(--(hue|motion|shopify|email|ai)\b/;
+const KIND = /var\(--(hue|motion|shopify|email|ai|automation)\b/;
 const COLOUR_PROPERTIES = /^(color|background|background-color|background-image|border|border-[\w-]*color|border-(top|right|bottom|left)|outline|outline-color|box-shadow|text-shadow|fill|stroke|text-decoration-color)$/;
 const literals = (value) => [...value.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/gi)].map((m) => {
   if (m[2] !== undefined) return [m[2], m[3], m[4]].map(Number);

@@ -48,7 +48,7 @@ test('each page has one h1, its headline', () => {
   }
 });
 
-test('the picker lists the five pages on every page and marks only the page itself current', () => {
+test('the picker lists the six pages on every page and marks only the page itself current', () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
     const picker = page.match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
@@ -60,7 +60,7 @@ test('the picker lists the five pages on every page and marks only the page itse
   }
 });
 
-test("Ben's first rule, part 1: role pages carry the also-line naming the other three skills; the start page has none", () => {
+test("Ben's first rule, part 1: role pages carry the also-line naming the other four skills; the start page has none", () => {
   for (const { id } of PAGES) {
     const also = pageHtml(id).match(/<p class="also">([\s\S]*?)<\/p>/);
     if (id === 'all') {
@@ -92,7 +92,7 @@ test('only the start page loads the old-links script', () => {
   }
 });
 
-test('the sitemap lists the five pages with the updated date', () => {
+test('the sitemap lists the six pages with the updated date', () => {
   const sitemap = read('sitemap.xml');
   assert.ok(sitemap.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc), PAGES.map(({ id }) => pageUrl(id)));
@@ -112,7 +112,7 @@ test('each page features exactly its projects, in order', () => {
   }
 });
 
-test("Ben's first rule, part 2: role pages show the other three areas and link their pages; the start page does not", () => {
+test("Ben's first rule, part 2: role pages show the other four areas and link their pages; the start page does not", () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
     const items = [...page.matchAll(/<li class="other"[^>]*>[\s\S]*?<\/li>/g)].map(([markup]) => markup);
@@ -874,7 +874,7 @@ test("the stage's controls are 48 px to tap", () => {
   }
 });
 
-test('the picker track scrolls at every width and fades its ends only where the picker is too narrow for five tabs', () => {
+test('the picker track scrolls at every width and fades its ends only where the picker is too narrow for six tabs', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const top = css.replace(/@(media|container)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   assert.ok(/\.hero \.lens-options\s*\{[^}]*overflow-x:\s*auto/.test(top), 'the track scrolls at every width');
@@ -950,8 +950,8 @@ test('each tab label is its own layer after the pill, and the track hands its na
   for (const { id } of data.ROLES) {
     assert.match(css, new RegExp(`\\.lens a\\[data-hue="${id}"\\] \\.lens-label\\s*\\{\\s*view-transition-name:\\s*tab-${id};`), id);
   }
-  const rule = css.match(/@container \(max-width: 490px\)\s*\{\s*\.lens-pill,[^{]*\.lens-label\s*\{\s*view-transition-name:\s*none;/);
-  assert.ok(rule, 'the none rule for pill and labels sits in the 490px container query');
+  const rule = css.match(/@container \(max-width: 575px\)\s*\{\s*\.lens-pill,[^{]*\.lens-label\s*\{\s*view-transition-name:\s*none;/);
+  assert.ok(rule, 'the none rule for pill and labels sits in the 575px container query');
   const blocks = noPreferenceBlocks(css);
   assert.ok(blocks.some(([start, end]) => rule.index > start && rule.index < end), 'and in the no-preference block');
 });

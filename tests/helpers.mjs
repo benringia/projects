@@ -27,7 +27,7 @@ export const pngSize = (b) => {
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
 };
 
-export const PAGES = ['all', 'motion', 'shopify', 'email', 'ai'].map((id) => ({
+export const PAGES = ['all', 'motion', 'shopify', 'email', 'ai', 'automation'].map((id) => ({
   id,
   path: id === 'all' ? 'index.html' : `${id}/index.html`,
 }));

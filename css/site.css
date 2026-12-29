@@ -24,6 +24,7 @@
   --shopify: #17885a;
   --email: #2b67d1;
   --ai: #d23f7a;
+  --automation: #12929e;
   --display: "Instrument Sans", system-ui, sans-serif;
   --body: "Instrument Sans", system-ui, sans-serif;
   --page: min(1200px, 100% - 2 * clamp(20px, 4vw, 48px));
@@ -234,7 +235,7 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 /* The tabs fill the track where they fit; where they can't, the track scrolls and fades at both ends */
 .hero .lens-options { overflow-x: auto; scrollbar-width: none; }
 .hero .lens-options::-webkit-scrollbar { display: none; }
-@container (max-width: 490px) {
+@container (max-width: 575px) {
   .hero .lens-options {
     padding-inline: 18px; scroll-padding-inline: 18px;
     mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
@@ -303,6 +304,7 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 [data-hue="shopify"] { --hue: var(--shopify); }
 [data-hue="email"] { --hue: var(--email); }
 [data-hue="ai"] { --hue: var(--ai); }
+[data-hue="automation"] { --hue: var(--automation); }
 [data-hue="client"] { --hue: var(--gold); }
 
 /* Featured work */
@@ -457,7 +459,7 @@ p { text-wrap: pretty; }
 .stat b span { font-size: inherit; line-height: inherit; color: inherit; }
 .more-than { padding: 8px 0 clamp(56px, 8vw, 104px); }
 .more-than h2 { margin: 0 0 calc(36px - .14em); padding-bottom: .14em; font: 700 clamp(2.6rem, 5.6vw, 4.6rem)/1 var(--display); letter-spacing: -0.035em; }
-.others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
+.others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
 .other { position: relative; }
 .other figure {
   margin: 0 0 16px; padding: 12px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .1);
@@ -468,6 +470,7 @@ p { text-wrap: pretty; }
 .other p:not(.kind) { margin: 0 0 12px; font-size: 1rem; color: var(--ink-2); }
 .other a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-wrap: balance; }
 .other a::after { content: ""; position: absolute; inset: 0; }
+@media (max-width: 999px) { .others { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .other:hover figure { background: radial-gradient(70% 80% at 16% 6%, color-mix(in oklab, var(--hue) 46%, transparent), transparent 70%), var(--surface); }
 @media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
@@ -575,7 +578,7 @@ p { text-wrap: pretty; }
   .spot[data-project="kiln"] { view-transition-name: card-kiln; }
   .spot[data-project="ompEmail"] { view-transition-name: card-ompEmail; }
   .spot[data-project="foofash"] { view-transition-name: card-foofash; }
-  .spot[data-project="testemp"] { view-transition-name: card-testemp; }
+  .spot[data-project="triage"] { view-transition-name: card-triage; }
   .spot[data-project="game"] { view-transition-name: card-game; }
   .spot[data-project="fish"] { view-transition-name: card-fish; }
   .spot[data-project="ilivfit"] { view-transition-name: card-ilivfit; }
@@ -586,7 +589,8 @@ p { text-wrap: pretty; }
   .lens a[data-hue="shopify"] .lens-label { view-transition-name: tab-shopify; }
   .lens a[data-hue="email"] .lens-label { view-transition-name: tab-email; }
   .lens a[data-hue="ai"] .lens-label { view-transition-name: tab-ai; }
-  @container (max-width: 490px) { .lens-pill, .lens a[data-hue] .lens-label { view-transition-name: none; } }
+  .lens a[data-hue="automation"] .lens-label { view-transition-name: tab-automation; }
+  @container (max-width: 575px) { .lens-pill, .lens a[data-hue] .lens-label { view-transition-name: none; } }
   ::view-transition-group(*.hero-card) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
   ::view-transition-group(*.tab) { z-index: 1; }
   ::view-transition-group(lens-pill) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }

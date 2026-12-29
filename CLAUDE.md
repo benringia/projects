@@ -4,8 +4,8 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 
 ## What the site is
 
-Ben's public portfolio, published with GitHub Pages at https://benringia.github.io/projects/. It is five static pages:
-a start page (`index.html`) and one page per kind of job (`motion/`, `shopify/`, `email/`, `ai/`). Every word, link and
+Ben's public portfolio, published with GitHub Pages at https://benringia.github.io/projects/. It is six static pages:
+a start page (`index.html`) and one page per kind of job (`motion/`, `shopify/`, `email/`, `ai/`, `automation/`). Every word, link and
 picture is in `site/data.mjs`. `node build.mjs` turns that into the pages, the sitemap and the share cards. The built
 files are committed, because Pages serves them as they are. No npm packages: the build and the tests use Node 22's
 built-ins only.
@@ -26,7 +26,7 @@ without them every section stays as built. `js/arrive.js`, a small classic scrip
 
 A tab changes the page with a slide, only for people who allow motion (`@view-transition` in `css/site.css`): the
 headline rises in, and the hero cards and the tab labels each have a view transition name, so a card on both pages
-slides to its new place and the gold pill moves to the new tab. On a picker too narrow for five tabs the tabs crossfade
+slides to its new place and the gold pill moves to the new tab. On a picker too narrow for six tabs the tabs crossfade
 instead. A page that arrives by a slide skips the cards' first-load deal-in, which would run under the slide and empty
 the cards.
 
@@ -48,7 +48,7 @@ the cards.
 | `og/<id>.png` | the share pictures (1200 x 630) |
 | `css/site.css` | `@font-face` and the page styles; the below-the-hero styles are in `css/enhance.css` |
 | `css/og.css` | the share cards' styles |
-| `js/arrive.js` | a classic script in the head of the five pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the tiles skip their first-load deal-in |
+| `js/arrive.js` | a classic script in the head of the six pages (it must listen before the first frame): when a page arrives by a slide (`pagereveal` with a view transition) it adds `is-arriving` to `<html>`, and the tiles skip their first-load deal-in |
 | `js/site.js` | Copy email; loads `js/hero.js`, `js/shelf.js` and `js/header.js`; loads `js/below.js` on the first scroll, or at once when the page opens scrolled or at a `#` link (`belowNow`) |
 | `js/page-rules.js` | `PILL_AT = 16`, `isPill(scrollY)` (the header turns into the pill past it) and `belowNow` (when the below-the-hero scripts load), free of the page so the tests can run them |
 | `js/header.js` | toggles `is-pill` on `.site-header` from `isPill(scrollY)`: a passive scroll listener, one update per frame |
@@ -81,7 +81,8 @@ the cards.
 | `app-icon/` | the favicon |
 | `vault-starter/` | a notes starter kit, not part of the site |
 
-The page ids, in picker order: `all` (the start page), `motion`, `shopify`, `email`, `ai`.
+The page ids, in picker order: `all` (the start page), `motion`, `shopify`, `email`, `ai`, `automation`.
+The `automation` page is for AI automation and agent projects: add new ones to its `featured`, with hue `automation`.
 The project ids: `landing`, `kiln`, `ompEmail`, `foofash`, `devStore`, `testemp`, `game`, `fish`, `triage`, `ilivfit`.
 
 ## Changing content
@@ -96,7 +97,7 @@ Never edit a built page by hand: the next build overwrites it.
 ## The email address
 
 Its source is `site/contact.json` (`{ "email": "..." }`), and Ben edits that file himself. `site/contact.mjs` checks the
-file and refuses a bad one with a fixed message. The build copies the address into all five built pages (the `mailto:` link
+file and refuses a bad one with a fixed message. The build copies the address into all six built pages (the `mailto:` link
 and `data-email`), so it is in the repo's public files too. Never open `site/contact.json`. Never type the address into a
 script, a test, a doc or a commit message. Tests that need a sample use `someone@example.com`. Never print a built page
 raw, and never print a `git diff` or `git show` of one: pipe it through
@@ -128,13 +129,13 @@ PNGs in `og/` are shot from them by hand.
 
 1. Serve the repo's root on port 8093, for example `python -m http.server 8093`.
 2. In Playwright, set a 1200 x 630 viewport with `deviceScaleFactor: 1`. For each id (`all`, `motion`, `shopify`,
-   `email`, `ai`) open `http://localhost:8093/tools/og/<id>.html`, wait for `document.fonts.ready`, and check that the
+   `email`, `ai`, `automation`) open `http://localhost:8093/tools/og/<id>.html`, wait for `document.fonts.ready`, and check that the
    card fits: `document.documentElement.scrollWidth <= 1200 && document.documentElement.scrollHeight <= 630`, with
    each headline item on one line. The AI page's "with Claude Code." is the widest line.
 3. Take a PNG screenshot to `og/<id>.png`.
 4. Re-save it smaller:
    `python -c "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).save(p, optimize=True)" og/<id>.png`
-5. Look at all five, run the tests (each PNG must be 1200 x 630 and at most 300 KB), then commit.
+5. Look at all six, run the tests (each PNG must be 1200 x 630 and at most 300 KB), then commit.
 
 ## Scene pictures and clips
 
@@ -288,7 +289,7 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
   links, the shelf's order and pieces (`shelfOrder`, `shelfHref`, `shelfTile`, `shelfDesk`), the live screens' timings
   and tilt; the picker's short labels, the fact row, `briefName`, `heroLive`; the show's rules: `spotlightSlots`,
   `deckAllowed`, `deckRuns`, `readPaused` (false when storage throws), `pauseLabel`, `spotTourMs`) and the data (the
-  five pages, their projects, pictures, links, the contact address, More work's rows, the updated date).
+  six pages, their projects, pictures, links, the contact address, More work's rows, the updated date).
 - `tests/assets.test.mjs`: the pictures (WebP, size limits, small copies) and the fonts (WOFF2, 80 KB, OFL texts, the
   stylesheet loading only the repo's own).
 - `tests/pages.test.mjs`: the built pages match the build; titles, descriptions, canonical addresses, one `h1`, the
@@ -324,6 +325,6 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
 
 ## Sitemap
 
-`sitemap.xml` is built: it lists the five pages with the `updated` date from `site/data.mjs`. Change that date when
+`sitemap.xml` is built: it lists the six pages with the `updated` date from `site/data.mjs`. Change that date when
 the content changes. A project site can't serve `robots.txt` (it must sit at the domain root), so the sitemap is
 submitted in Google Search Console. Each project repo has its own sitemap.

@@ -38,9 +38,10 @@ test('safeUrl refuses every other scheme, and disguised ones', () => {
   }
 });
 const FEATURED = [
-  { id: 'all', featured: ['kyc', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
+  { id: 'all', featured: ['kyc', 'triage', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
   { id: 'shopify', featured: ['foofash', 'devStore', 'testemp'] }, { id: 'email', featured: ['kiln', 'ompEmail'] },
-  { id: 'ai', featured: ['kyc', 'triage', 'game', 'fish', 'ilivfit'] },
+  { id: 'ai', featured: ['kyc', 'game', 'fish', 'ilivfit'] },
+  { id: 'automation', featured: ['triage'] },
 ];
 test('pages live at the root and in a folder per role', () => {
   assert.equal(pagePath('all'), 'index.html');
@@ -59,9 +60,9 @@ test('links are relative to the page they sit on', () => {
 });
 test("More than shows each other area's first project the page does not feature", () => {
   assert.deepEqual(othersFor('email', FEATURED), [
-    { roleId: 'motion', projectId: 'landing' }, { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'ai', projectId: 'kyc' }]);
+    { roleId: 'motion', projectId: 'landing' }, { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'ai', projectId: 'kyc' }, { roleId: 'automation', projectId: 'triage' }]);
   assert.deepEqual(othersFor('motion', FEATURED), [
-    { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'email', projectId: 'kiln' }, { roleId: 'ai', projectId: 'kyc' }]);
+    { roleId: 'shopify', projectId: 'foofash' }, { roleId: 'email', projectId: 'kiln' }, { roleId: 'ai', projectId: 'kyc' }, { roleId: 'automation', projectId: 'triage' }]);
   assert.deepEqual(othersFor('all', FEATURED), []);
 });
 test('a tour runs 0.75 s a screen, between 4 and 6 s, and not at all for a page that fits', () => {
@@ -167,8 +168,8 @@ const pictureFiles = ({ picture }) => (picture.scene
   ? Object.values(sceneFiles(picture.scene, picture.live)).flatMap(({ src, small, live }) => [src, small, live])
   : [picture.src, picture.small?.src, picture.clip].filter(Boolean));
 
-test('the five pages, in picker order', () => {
-  assert.deepEqual(ROLES.map((role) => role.id), ['all', 'motion', 'shopify', 'email', 'ai']);
+test('the six pages, in picker order', () => {
+  assert.deepEqual(ROLES.map((role) => role.id), ['all', 'motion', 'shopify', 'email', 'ai', 'automation']);
 });
 test('each page features the projects the design names, in order', () => {
   assert.deepEqual(ROLES.map(({ id, featured }) => ({ id, featured })), FEATURED);
@@ -319,7 +320,7 @@ test('every featured project has its short line', () => {
 });
 
 test("the shelf is the base order turned so the page's lead project stands centre", () => {
-  assert.deepEqual(SHELF, ['ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp']);
+  assert.deepEqual(SHELF, ['ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'triage']);
   const shelves = Object.fromEntries(data.ROLES.map((role) => [role.id, shelfOrder(role.id, data.ROLES)]));
   // Every page shows all nine, each page's lead at slot 4, and neighbours stay neighbours (a turn, not a shuffle).
   for (const [id, shelf] of Object.entries(shelves)) {
@@ -328,8 +329,8 @@ test("the shelf is the base order turned so the page's lead project stands centr
     assert.equal(shelf[4], lead, `${id}: the lead stands centre`);
   }
   assert.deepEqual(shelves.all, SHELF);
-  assert.deepEqual(shelves.motion, ['kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'testemp', 'ilivfit', 'ompEmail']);
-  assert.deepEqual(shelves.email, ['fish', 'testemp', 'ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing']);
+  assert.deepEqual(shelves.motion, ['kiln', 'game', 'kyc', 'foofash', 'landing', 'fish', 'triage', 'ilivfit', 'ompEmail']);
+  assert.deepEqual(shelves.email, ['fish', 'triage', 'ilivfit', 'ompEmail', 'kiln', 'game', 'kyc', 'foofash', 'landing']);
   assert.throws(() => shelfOrder('nope', data.ROLES), /Unknown page: nope/);
   // A page whose featured list holds no shelf project would silently mis-rotate: it throws instead.
   assert.throws(() => shelfOrder('all', [{ id: 'all', featured: ['petfit'] }]), /no shelf project/);
@@ -378,7 +379,7 @@ test('every project has a short kind of two words at most for its shelf label', 
 });
 
 test('the picker tabs have short labels, in picker order', () => {
-  assert.deepEqual(data.ROLES.map((r) => r.tab), ['All', 'Motion', 'Shopify', 'Email', 'AI and games']);
+  assert.deepEqual(data.ROLES.map((r) => r.tab), ['All', 'Motion', 'Shopify', 'Email', 'AI and games', 'AI automation']);
 });
 test('the hero fact row: four facts, in order', () => {
   assert.deepEqual(data.HERO_FACTS, [
