@@ -27,7 +27,7 @@ export const ROLES = [
     description: 'Remote frontend developer with 9+ years. AI automation, GSAP motion pages, Shopify themes, HTML emails for Mailchimp and Klaviyo, and web tools and a Roblox game built with Claude Code.',
     headline: ['I build pages', 'and automations.'],
     also: null,
-    featured: ['triage', 'kyc', 'game', 'foofash', 'landing', 'kiln'],
+    featured: ['triage', 'game', 'foofash', 'landing', 'kiln'],
     skill: null,
     moreThan: null,
     see: null,

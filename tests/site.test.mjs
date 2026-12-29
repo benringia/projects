@@ -38,7 +38,7 @@ test('safeUrl refuses every other scheme, and disguised ones', () => {
   }
 });
 const FEATURED = [
-  { id: 'all', featured: ['triage', 'kyc', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
+  { id: 'all', featured: ['triage', 'game', 'foofash', 'landing', 'kiln'] }, { id: 'motion', featured: ['landing', 'game'] },
   { id: 'shopify', featured: ['foofash', 'devStore', 'testemp'] }, { id: 'email', featured: ['kiln', 'ompEmail'] },
   { id: 'ai', featured: ['kyc', 'game', 'fish', 'ilivfit'] },
   { id: 'automation', featured: ['triage'] },
@@ -337,7 +337,7 @@ test("the shelf is the base order turned so the page's lead project stands centr
 });
 
 test("shelfHref: a project this page lays out gets its anchor; any other tile leads to its own role's page", () => {
-  assert.equal(shelfHref('all', 'kyc', 'ai', data.ROLES), '#project-kyc');
+  assert.equal(shelfHref('all', 'kyc', 'ai', data.ROLES), 'ai/#project-kyc');
   assert.equal(shelfHref('all', 'testemp', 'shopify', data.ROLES), 'shopify/#project-testemp');
   assert.equal(shelfHref('email', 'testemp', 'shopify', data.ROLES), '../shopify/#project-testemp');
   // More than lays out one project per other role, and its card carries the project's anchor too.

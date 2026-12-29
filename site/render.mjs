@@ -133,12 +133,14 @@ const renderHero = (id, data) => {
           ${renderButton({ label: 'Email me', href: `mailto:${data.SITE.email}`, icon: 'mail' })}
         </div>${role.also ? html`
         <p class="also">${role.also}</p>` : ''}
-        ${renderPicker(id, data)}
       </div>
       <ul class="wrap hero-facts">
         ${lines(data.HERO_FACTS.map(([title, detail]) => html`<li><strong>${title}</strong> <span>${detail}</span></li>`), '        ')}
       </ul>
-    </section>`;
+    </section>
+    <div class="lens-band wrap">
+        ${renderPicker(id, data)}
+    </div>`;
 };
 
 const renderFooter = ({ SITE }) => html`<footer class="site-footer">

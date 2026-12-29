@@ -41,7 +41,7 @@ if (hero && glow) {
 }
 
 // The current tab sits in the middle of the picker's track when the tabs scroll; where all five fit, the track stays at 0.
-const track = document.querySelector('.hero .lens-options');
+const track = document.querySelector('.lens-band .lens-options');
 const current = track?.querySelector('.lens a[aria-current="page"]');
 if (track && current) {
   const centre = () => {

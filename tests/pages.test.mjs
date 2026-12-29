@@ -743,11 +743,12 @@ test('the hero offers See my work and Email me', () => {
   }
 });
 
-test('the picker sits in the hero, its labels alone: no hint, no descriptions', () => {
+test('the picker sits in its own band right after the hero, its labels alone: no hint, no descriptions', () => {
   for (const { id } of PAGES) {
     const page = pageHtml(id);
     const hero = page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-    assert.ok(hero.includes('aria-labelledby="lens-title"'), `${id}: the picker is in the hero`);
+    assert.ok(!hero.includes('aria-labelledby="lens-title"'), `${id}: not in the hero`);
+    assert.match(page, /<section class="hero"[\s\S]*?<\/section>\s*<div class="lens-band wrap">\s*<nav class="lens" aria-labelledby="lens-title">/, `${id}: the band follows the hero`);
     assert.ok(!page.includes('lens-hint') && !page.includes('class="what"'), id);
   }
   for (const role of data.ROLES) assert.ok(!('what' in role), `${role.id}: no description`);
@@ -792,13 +793,13 @@ test('no purple is left: none of the old purple values in the stylesheets or the
 
 const heroOf = (page) => page.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
 
-test('the h1, then the stage with the shelf and its bar, then the lede, the buttons and the picker', () => {
+test('the h1, then the stage with the shelf and its bar, then the lede and the buttons; the picker follows', () => {
   for (const { id } of PAGES) {
     const hero = heroOf(pageHtml(id));
-    const order = ['<h1 id="headline">', 'class="hero-stage"', 'class="shelf"', 'class="hero-deck"', 'class="lede"', 'class="links hero-links"', 'aria-labelledby="lens-title"'];
+    const order = ['<h1 id="headline">', 'class="hero-stage"', 'class="shelf"', 'class="hero-deck"', 'class="lede"', 'class="links hero-links"'];
     const at = order.map((needle) => hero.indexOf(needle));
     assert.ok(at.every((n) => n >= 0) && at.every((n, i) => i === 0 || n > at[i - 1]), `${id}: hero order ${at}`);
-    const picker = hero.match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const picker = pageHtml(id).match(/<nav\b[^>]*aria-labelledby="lens-title"[^>]*>([\s\S]*?)<\/nav>/)[1];
     const links = [...picker.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(([markup]) => markup);
     assert.deepEqual(links.map((markup) => textOf(markup)), data.ROLES.map((r) => r.tab), `${id}: tabs`);
     const pills = links.filter((markup) => markup.includes('class="lens-pill"'));
@@ -877,16 +878,16 @@ test("the stage's controls are 48 px to tap", () => {
 test('the picker track scrolls at every width and fades its ends only where the picker is too narrow for six tabs', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const top = css.replace(/@(media|container)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
-  assert.ok(/\.hero \.lens-options\s*\{[^}]*overflow-x:\s*auto/.test(top), 'the track scrolls at every width');
-  assert.ok(!/\.hero \.lens-options\s*\{[^}]*mask-image/.test(top), 'no fade where the tabs fit');
-  assert.ok(/@container \(max-width: \d+px\)\s*\{\s*\.hero \.lens-options\s*\{[^}]*mask-image/.test(css), 'the fade is tied to the picker width');
+  assert.ok(/\.lens-band \.lens-options\s*\{[^}]*overflow-x:\s*auto/.test(top), 'the track scrolls at every width');
+  assert.ok(!/\.lens-band \.lens-options\s*\{[^}]*mask-image/.test(top), 'no fade where the tabs fit');
+  assert.ok(/@container \(max-width: \d+px\)\s*\{\s*\.lens-band \.lens-options\s*\{[^}]*mask-image/.test(css), 'the fade is tied to the picker width');
   assert.ok(/\.lens\s*\{[^}]*container-type:\s*inline-size/.test(css), 'the picker is its own container');
 });
 
 test('the current tab, white on its white pill, has a dark focus ring; the fade keeps clear of a focused tab', () => {
   const css = read('css/site.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(/\.lens a\[aria-current="page"\]:focus-visible\s*\{[^}]*outline-color:\s*var\(--on-light\)/.test(css), 'dark ring on the pill');
-  assert.ok(/\.hero \.lens-options\s*\{[^}]*scroll-padding-inline:\s*18px[^}]*mask-image:[^}]*18px/.test(css), 'the fade is 18px and scroll padding matches');
+  assert.ok(/\.lens-band \.lens-options\s*\{[^}]*scroll-padding-inline:\s*18px[^}]*mask-image:[^}]*18px/.test(css), 'the fade is 18px and scroll padding matches');
 });
 
 test('every spot has its own view transition name, one per shelf project, so the tiles glide between pages', () => {

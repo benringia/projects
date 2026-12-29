@@ -152,7 +152,7 @@ What `img/scenes/` holds for each scene (`landing`, `kiln-and-tide`, `one-more-p
 - tours, the whole page for the scroll on hover: `-desk-tour` 800 wide and `-phone-tour` 300 wide, 256 KB at most, cut
   at 16383 px tall (WebP's limit); every scene but `fish` and `landing`;
 - second views, Fish and Inbox Triage: `fish-desk-2` and `fish-phone-2` (its AI Pipeline tab), `inbox-triage-desk-2` and
-  `-phone-2` (its Report card), at the stills' sizes.
+  `-phone-2` (its All emails list), at the stills' sizes.
 
 The clips are silent H.264 MP4s that can start before they have loaded (`+faststart`), 1 MiB at most:
 `landing-desk.mp4` 800 x 506, `landing-phone.mp4` 300 x 650 and `one-more-pack.mp4` 960 x 540. The game clip loops, so
@@ -174,7 +174,7 @@ view). Each site's quirks:
   phones show the emails' dark mode.
 - Fish: the first view as it opens, the second after picking its AI Pipeline tab.
 - Inbox Triage: viewport shots (no full page: the phone's bottom bar is fixed), the first of `#/approve`, the second of
-  `#/report`.
+  `#/emails` (the inbox list).
 - The landing page: its stills are its first screen 2.5 s after load (the intro done), scrollbars hidden. Its pinned
   section only moves in a recording, so it has clips instead of tours. Record a 1425 x 900 computer context and a
   390 x 844 phone context (`deviceScaleFactor: 2`, `isMobile`), both with `bypassCSP: true` and scrollbars hidden: wait
@@ -296,7 +296,7 @@ test, run `node build.mjs` before reading the results: the pages show the suite'
   hero (availability line, lede, links, picker, nine tiles that link to their projects, only the three centre stills loading eagerly), the
   also-line, Read more, every button's one icon, the sections and links, alt text, the CSP and no inline code, the banned words, Email me and
   Copy email, motion and focus rules, the hero's order (the h1, the stage with the shelf and its bar, the lede,
-  the buttons, the picker), the headline's two halves on either side of the shelf, the fact row, the bar's two
+  the buttons; the picker in its own band after the hero), the headline's two halves on either side of the shelf, the fact row, the bar's two
   rows with room kept for Pause from 901 px up, 48 px controls, the picker track's scroll and fade, the current tab's focus ring), the
   view transition names (one per tile, the tab labels their own layers, the slide only with motion allowed), the
   deal-in skipped on a page that arrives by a slide (`js/arrive.js` in every head), the scrolling row up to 900 px

@@ -226,17 +226,18 @@ h1 span { display: block; max-width: 100%; text-wrap: balance; }
 .hero-stage { position: relative; z-index: 1; container-type: inline-size; width: min(1360px, 100%); min-width: 0; margin: 30px 0 12px; }
 
 /* The picker: "What are you hiring for?" over one rounded track; a gold pill sits behind the current tab */
-.lens { width: min(760px, 100%); margin-top: 28px; container-type: inline-size; }
+.lens-band { padding-block: 28px 8px; text-align: center; }
+.lens { width: min(760px, 100%); margin-inline: auto; container-type: inline-size; }
 .lens-title { margin: 0 0 10px; color: var(--ink-2); font-size: .9rem; font-weight: 600; line-height: 1.2; }
 .lens-options {
   display: flex; gap: 0; list-style: none; margin: 0; padding: 5px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .3);
 }
 /* The tabs fill the track where they fit; where they can't, the track scrolls and fades at both ends */
-.hero .lens-options { overflow-x: auto; scrollbar-width: none; }
-.hero .lens-options::-webkit-scrollbar { display: none; }
+.lens-band .lens-options { overflow-x: auto; scrollbar-width: none; }
+.lens-band .lens-options::-webkit-scrollbar { display: none; }
 @container (max-width: 575px) {
-  .hero .lens-options {
+  .lens-band .lens-options {
     padding-inline: 18px; scroll-padding-inline: 18px;
     mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
   }
