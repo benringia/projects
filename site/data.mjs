@@ -312,10 +312,10 @@ export const PROJECTS = {
     facts: [
       'A reply that mentions a discount or refund is flagged first',
       'On 52 test emails the local model got 41 right, plain keyword rules 28',
-      '102 automated tests',
+      '111 automated tests',
     ],
     part: 'Idea, design and code, with Claude Code',
-    builtWith: 'TypeScript, Node.js, Zod, Ollama, Supabase, Vue 3',
+    builtWith: 'TypeScript, Node.js, n8n, Ollama, Supabase, Vue 3',
     links: [
       { label: 'Open the demo', href: 'https://benringia.github.io/inbox-triage/', icon: 'external' },
       { label: 'Code', href: 'https://github.com/benringia/inbox-triage', icon: 'code' },

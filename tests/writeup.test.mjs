@@ -54,3 +54,8 @@ test('the Inbox Triage card links the write-up on the start and automation pages
 test("the write-up's first screen is at most 150 KB", () => {
   assert.ok(firstScreenBytes(PATH) <= 150 * 1024);
 });
+
+test('the write-up says Gmail is one of the ways in', () => {
+  const steps = textOf(page().match(/<h2>How it works<\/h2>\s*<ol>([\s\S]*?)<\/ol>/)[1]);
+  assert.match(steps, /Gmail/);
+});

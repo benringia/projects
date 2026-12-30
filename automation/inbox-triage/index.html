@@ -40,7 +40,7 @@
 
       <h2>How it works</h2>
       <ol>
-        <li>An email arrives from a contact form, through an n8n workflow and a webhook that checks a shared secret and a daily limit.</li>
+        <li>A message arrives from Gmail or a contact form. An n8n workflow passes it to a webhook that checks a shared secret and a daily limit, and the same email is never processed twice.</li>
         <li>The AI returns the category, urgency, order number, budget and a draft reply. Code checks the shape of the answer and asks once for a repair.</li>
         <li>Plain code decides what happens next: save a contact, make a task, flag or archive. Reply addresses come from the email itself, never from the AI.</li>
         <li>A person approves or rejects each draft. The project sends no email by itself.</li>
@@ -86,7 +86,7 @@
       </ul>
 
       <h2>Cost and time</h2>
-      <p>Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 102 automated tests.</p>
+      <p>Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 111 automated tests.</p>
       <div class="links">
         <a class="button button--primary" href="https://benringia.github.io/inbox-triage/">Open the demo<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a>
         <a class="button" href="https://github.com/benringia/inbox-triage">Code<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8.5 7.5-4.5 4.5 4.5 4.5"/><path d="m15.5 7.5 4.5 4.5-4.5 4.5"/></svg></a>

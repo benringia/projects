@@ -11,7 +11,7 @@ export const WRITEUP = {
     alt: "A customer's email in Inbox Triage, with the AI's reply waiting for approval and its discount promise highlighted.",
   },
   steps: [
-    'An email arrives from a contact form, through an n8n workflow and a webhook that checks a shared secret and a daily limit.',
+    'A message arrives from Gmail or a contact form. An n8n workflow passes it to a webhook that checks a shared secret and a daily limit, and the same email is never processed twice.',
     'The AI returns the category, urgency, order number, budget and a draft reply. Code checks the shape of the answer and asks once for a repair.',
     'Plain code decides what happens next: save a contact, make a task, flag or archive. Reply addresses come from the email itself, never from the AI.',
     'A person approves or rejects each draft. The project sends no email by itself.',
@@ -49,7 +49,7 @@ export const WRITEUP = {
       'A spam email was flagged as an attack.',
     ],
   },
-  cost: 'Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 102 automated tests.',
+  cost: 'Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 111 automated tests.',
   links: [
     { label: 'Open the demo', href: 'https://benringia.github.io/inbox-triage/', icon: 'external' },
     { label: 'Code', href: 'https://github.com/benringia/inbox-triage', icon: 'code' },
