@@ -59,3 +59,10 @@ test('the write-up says Gmail is one of the ways in', () => {
   const steps = textOf(page().match(/<h2>How it works<\/h2>\s*<ol>([\s\S]*?)<\/ol>/)[1]);
   assert.match(steps, /Gmail/);
 });
+
+test('the write-up says an approved reply is sent, and only an approved one', () => {
+  const steps = textOf(page().match(/<h2>How it works<\/h2>\s*<ol>([\s\S]*?)<\/ol>/)[1]);
+  assert.match(steps, /sends it from Gmail/);
+  assert.match(steps, /Nothing goes out without that approval/);
+  assert.ok(!textOf(page()).includes('sends no email'), 'the old claim is gone');
+});

@@ -312,7 +312,7 @@ export const PROJECTS = {
     facts: [
       'A reply that mentions a discount or refund is flagged first',
       'On 52 test emails the local model got 41 right, plain keyword rules 28',
-      '111 automated tests',
+      '154 automated tests',
     ],
     part: 'Idea, design and code, with Claude Code',
     builtWith: 'TypeScript, Node.js, n8n, Ollama, Supabase, Vue 3',

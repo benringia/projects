@@ -14,7 +14,7 @@ export const WRITEUP = {
     'A message arrives from Gmail or a contact form. An n8n workflow passes it to a webhook that checks a shared secret and a daily limit, and the same email is never processed twice.',
     'The AI returns the category, urgency, order number, budget and a draft reply. Code checks the shape of the answer and asks once for a repair.',
     'Plain code decides what happens next: save a contact, make a task, flag or archive. Reply addresses come from the email itself, never from the AI.',
-    'A person approves or rejects each draft. The project sends no email by itself.',
+    'A person approves or rejects each draft. Once one is approved, a third n8n workflow sends it from Gmail, in the same conversation. Nothing goes out without that approval.',
     'Every run is logged with its time and tokens, and a second n8n workflow posts the counts to Discord every morning.',
   ],
   scores: {
@@ -38,6 +38,8 @@ export const WRITEUP = {
     ['I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was already approved.', 'I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.'],
     ['With thinking switched on, the model used up its token limit and returned nothing.', 'I switched thinking off for these calls.'],
     ['Even with thinking off, 5 of the first 36 emails got no answer: the model printed blank lines until it was stopped.', "Its chat template opened a thinking block anyway, while the code asked for plain JSON. The request now closes that block, and all 5 get an answer."],
+    ['n8n\'s own Gmail reply step can send to addresses that the person approving never saw.', 'The code now writes the email itself, with only the address shown on screen.'],
+    ['A send step that was switched off would still have marked the reply as sent.', 'A reply counts as sent only when Gmail answers.'],
     ['The budget was often read wrong.', 'Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.'],
   ],
   stillFailing: {
@@ -49,7 +51,7 @@ export const WRITEUP = {
       'A spam email was flagged as an attack.',
     ],
   },
-  cost: 'Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 111 automated tests.',
+  cost: 'Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 154 automated tests. I have tried sending with a test account, not with real customers.',
   links: [
     { label: 'Open the demo', href: 'https://benringia.github.io/inbox-triage/', icon: 'external' },
     { label: 'Code', href: 'https://github.com/benringia/inbox-triage', icon: 'code' },
