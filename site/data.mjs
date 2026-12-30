@@ -311,8 +311,8 @@ export const PROJECTS = {
     summary: "An AI sorts a small shop's inbox and drafts the replies, and a person approves each one before anything goes out. The demo runs on made-up emails for a made-up ceramics shop.",
     facts: [
       'A reply that mentions a discount or refund is flagged first',
-      'On 52 test emails the local model got 41 right, plain keyword rules 28',
-      '154 automated tests',
+      'On 52 test emails the local model got 42 right, plain keyword rules 28',
+      '162 automated tests',
     ],
     part: 'Idea, design and code, with Claude Code',
     builtWith: 'TypeScript, Node.js, n8n, Ollama, Supabase, Vue 3',
