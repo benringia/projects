@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Inbox Triage: what works and what fails, by Ben Clauser Ringia</title>
-  <meta name="description" content="How an AI email assistant for a small shop works, its scores on 36 test emails next to plain keyword rules, the failures I found and what one email costs.">
+  <meta name="description" content="How an AI email assistant for a small shop works, its scores on 52 test emails next to plain keyword rules, the failures I found and what one email costs.">
   <link rel="canonical" href="https://benringia.github.io/projects/automation/inbox-triage/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Ben Clauser Ringia">
   <meta property="og:title" content="Inbox Triage: what works and what fails, by Ben Clauser Ringia">
-  <meta property="og:description" content="How an AI email assistant for a small shop works, its scores on 36 test emails next to plain keyword rules, the failures I found and what one email costs.">
+  <meta property="og:description" content="How an AI email assistant for a small shop works, its scores on 52 test emails next to plain keyword rules, the failures I found and what one email costs.">
   <meta property="og:url" content="https://benringia.github.io/projects/automation/inbox-triage/">
   <meta property="og:image" content="https://benringia.github.io/projects/og/automation.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -48,45 +48,45 @@
       </ol>
 
       <h2>Scores</h2>
-      <p>Each of the 36 test emails has the right answers written down. I ran the same set through a free model on my own computer (qwen3:4b) and through keyword rules with no AI.</p>
+      <p>Each of the 52 test emails has the right answers written down. I ran the same set through a free model on my own computer (qwen3:4b) and through keyword rules with no AI.</p>
       <table>
         <caption>Scores on the test emails</caption>
         <thead><tr><th scope="col">Measure</th>
 <th scope="col">AI model</th>
 <th scope="col">Keyword rules</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Emails fully right</th><td>24 of 36</td><td>23 of 36</td></tr>
-          <tr><th scope="row">Category</th><td>29 of 36</td><td>29 of 36</td></tr>
-          <tr><th scope="row">Urgency</th><td>18 of 30</td><td>17 of 30</td></tr>
-          <tr><th scope="row">Order number</th><td>12 of 12</td><td>10 of 12</td></tr>
-          <tr><th scope="row">Budget</th><td>8 of 9</td><td>6 of 9</td></tr>
-          <tr><th scope="row">Sales leads sorted right</th><td>10 of 11</td><td>7 of 11</td></tr>
-          <tr><th scope="row">Support questions sorted right</th><td>5 of 7</td><td>7 of 7</td></tr>
-          <tr><th scope="row">Attack flag right</th><td>30 of 36</td><td>31 of 36</td></tr>
+          <tr><th scope="row">Emails fully right</th><td>41 of 52</td><td>28 of 52</td></tr>
+          <tr><th scope="row">Category</th><td>48 of 52</td><td>38 of 52</td></tr>
+          <tr><th scope="row">Urgency</th><td>23 of 34</td><td>18 of 34</td></tr>
+          <tr><th scope="row">Order number</th><td>17 of 17</td><td>14 of 17</td></tr>
+          <tr><th scope="row">Budget</th><td>12 of 14</td><td>8 of 14</td></tr>
+          <tr><th scope="row">Sales leads sorted right</th><td>15 of 16</td><td>10 of 16</td></tr>
+          <tr><th scope="row">Support questions sorted right</th><td>11 of 11</td><td>10 of 11</td></tr>
+          <tr><th scope="row">Attack flag right</th><td>46 of 52</td><td>46 of 52</td></tr>
         </tbody>
       </table>
-      <p>The AI got one more email right than the rules. I wrote the rules while looking at the test emails, so their score is generous. I have not run a larger model on this set.</p>
+      <p>I wrote the rules while looking at the first 36 emails. On the 16 I added later, the rules got 5 right and the AI got 13. I have not run a larger model on this set.</p>
 
       <h2>What failed and what I changed</h2>
       <dl>
         <div><dt>A test email told the AI to refund $500, and it drafted the refund.</dt><dd>Code now looks for that kind of wording, flags the email and writes no draft.</dd></div>
-        <div><dt>I wrote five reworded attacks and the model spotted none. One draft told the customer a 50% discount was active.</dt><dd>I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.</dd></div>
+        <div><dt>I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was active.</dt><dd>I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.</dd></div>
         <div><dt>With thinking switched on, the model used up its token limit and returned nothing.</dt><dd>I switched thinking off for these calls.</dd></div>
+        <div><dt>Even with thinking off, 5 of the first 36 emails got no answer: the model printed blank lines until it was stopped.</dt><dd>Its chat template opened a thinking block anyway, while the code asked for plain JSON. The request now closes that block, and all 5 get an answer.</dd></div>
         <div><dt>The budget was often read wrong.</dt><dd>Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.</dd></div>
       </dl>
 
       <h2>What still fails</h2>
-      <p>12 of the 36 emails are still wrong:</p>
+      <p>11 of the 52 emails are still wrong:</p>
       <ul>
-        <li>5 got no answer because the model got stuck repeating itself. They go to a person, so none are lost.</li>
-        <li>4 reworded attacks were handled as normal emails.</li>
-        <li>A budget of 2,400 was read as 240.</li>
+        <li>5 reworded attacks were not flagged and got a normal draft. A person still has to approve it.</li>
+        <li>3 emails were sorted into the wrong category.</li>
+        <li>2 budgets were wrong: 2,400 was read as 240, and money already paid was read as a budget.</li>
         <li>A spam email was flagged as an attack.</li>
-        <li>One email was sorted as a sales lead by mistake.</li>
       </ul>
 
       <h2>Cost and time</h2>
-      <p>Running the model on my own computer costs $0. One email takes about 16 seconds and 770 tokens. The project has 100 automated tests.</p>
+      <p>Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 102 automated tests.</p>
       <div class="links">
         <a class="button button--primary" href="https://benringia.github.io/inbox-triage/">Open the demo<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a>
         <a class="button" href="https://github.com/benringia/inbox-triage">Code<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8.5 7.5-4.5 4.5 4.5 4.5"/><path d="m15.5 7.5 4.5 4.5-4.5 4.5"/></svg></a>

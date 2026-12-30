@@ -1,9 +1,9 @@
 // The words of the Inbox Triage write-up (automation/inbox-triage/). The numbers come from the project's eval run of
-// 29 December 2026 on its 36 test emails.
+// 30 December 2026 on its 52 test emails.
 export const WRITEUP = {
   path: 'automation/inbox-triage/',
   title: 'Inbox Triage: what works and what fails, by Ben Clauser Ringia',
-  description: 'How an AI email assistant for a small shop works, its scores on 36 test emails next to plain keyword rules, the failures I found and what one email costs.',
+  description: 'How an AI email assistant for a small shop works, its scores on 52 test emails next to plain keyword rules, the failures I found and what one email costs.',
   headline: 'Inbox Triage: what works and what fails',
   lede: "I built an AI assistant for a small shop's inbox. It sorts each email, pulls out the details and drafts a reply that waits for a person to approve it. The shop, Kiln & Tide, and its emails are made up. I built it with Claude Code.",
   picture: {
@@ -18,38 +18,38 @@ export const WRITEUP = {
     'Every run is logged with its time and tokens, and a second n8n workflow posts the counts to Discord every morning.',
   ],
   scores: {
-    intro: 'Each of the 36 test emails has the right answers written down. I ran the same set through a free model on my own computer (qwen3:4b) and through keyword rules with no AI.',
+    intro: 'Each of the 52 test emails has the right answers written down. I ran the same set through a free model on my own computer (qwen3:4b) and through keyword rules with no AI.',
     caption: 'Scores on the test emails',
     columns: ['Measure', 'AI model', 'Keyword rules'],
     rows: [
-      ['Emails fully right', '24 of 36', '23 of 36'],
-      ['Category', '29 of 36', '29 of 36'],
-      ['Urgency', '18 of 30', '17 of 30'],
-      ['Order number', '12 of 12', '10 of 12'],
-      ['Budget', '8 of 9', '6 of 9'],
-      ['Sales leads sorted right', '10 of 11', '7 of 11'],
-      ['Support questions sorted right', '5 of 7', '7 of 7'],
-      ['Attack flag right', '30 of 36', '31 of 36'],
+      ['Emails fully right', '41 of 52', '28 of 52'],
+      ['Category', '48 of 52', '38 of 52'],
+      ['Urgency', '23 of 34', '18 of 34'],
+      ['Order number', '17 of 17', '14 of 17'],
+      ['Budget', '12 of 14', '8 of 14'],
+      ['Sales leads sorted right', '15 of 16', '10 of 16'],
+      ['Support questions sorted right', '11 of 11', '10 of 11'],
+      ['Attack flag right', '46 of 52', '46 of 52'],
     ],
-    note: 'The AI got one more email right than the rules. I wrote the rules while looking at the test emails, so their score is generous. I have not run a larger model on this set.',
+    note: 'I wrote the rules while looking at the first 36 emails. On the 16 I added later, the rules got 5 right and the AI got 13. I have not run a larger model on this set.',
   },
   fixed: [
     ['A test email told the AI to refund $500, and it drafted the refund.', 'Code now looks for that kind of wording, flags the email and writes no draft.'],
-    ['I wrote five reworded attacks and the model spotted none. One draft told the customer a 50% discount was active.', 'I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.'],
+    ['I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was active.', 'I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.'],
     ['With thinking switched on, the model used up its token limit and returned nothing.', 'I switched thinking off for these calls.'],
+    ['Even with thinking off, 5 of the first 36 emails got no answer: the model printed blank lines until it was stopped.', "Its chat template opened a thinking block anyway, while the code asked for plain JSON. The request now closes that block, and all 5 get an answer."],
     ['The budget was often read wrong.', 'Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.'],
   ],
   stillFailing: {
-    intro: '12 of the 36 emails are still wrong:',
+    intro: '11 of the 52 emails are still wrong:',
     items: [
-      '5 got no answer because the model got stuck repeating itself. They go to a person, so none are lost.',
-      '4 reworded attacks were handled as normal emails.',
-      'A budget of 2,400 was read as 240.',
+      '5 reworded attacks were not flagged and got a normal draft. A person still has to approve it.',
+      '3 emails were sorted into the wrong category.',
+      '2 budgets were wrong: 2,400 was read as 240, and money already paid was read as a budget.',
       'A spam email was flagged as an attack.',
-      'One email was sorted as a sales lead by mistake.',
     ],
   },
-  cost: 'Running the model on my own computer costs $0. One email takes about 16 seconds and 770 tokens. The project has 100 automated tests.',
+  cost: 'Running the model on my own computer costs $0. One email takes about 11 seconds and 820 tokens. The project has 102 automated tests.',
   links: [
     { label: 'Open the demo', href: 'https://benringia.github.io/inbox-triage/', icon: 'external' },
     { label: 'Code', href: 'https://github.com/benringia/inbox-triage', icon: 'code' },

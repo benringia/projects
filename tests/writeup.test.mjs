@@ -35,7 +35,7 @@ test('the score table has a caption, column and row headers, and the measured to
   assert.match(table, /<caption>/);
   assert.equal(table.match(/<th scope="col"/g).length, 3);
   const rows = [...table.matchAll(/<tr><th scope="row">([\s\S]*?)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
-  assert.deepEqual(rows[0].slice(1).map(textOf), ['Emails fully right', '24 of 36', '23 of 36']);
+  assert.deepEqual(rows[0].slice(1).map(textOf), ['Emails fully right', '41 of 52', '28 of 52']);
 });
 
 test('the write-up does not read as AI-made', () => {
