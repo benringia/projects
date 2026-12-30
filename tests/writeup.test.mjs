@@ -35,7 +35,7 @@ test('the score table has a caption, column and row headers, and the measured to
   assert.match(table, /<caption>/);
   assert.equal(table.match(/<th scope="col"/g).length, 3);
   const rows = [...table.matchAll(/<tr><th scope="row">([\s\S]*?)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
-  assert.deepEqual(rows[0].slice(1).map(textOf), ['Emails fully right', '42 of 52', '28 of 52']);
+  assert.deepEqual(rows[0].slice(1).map(textOf), ['Emails fully right', '41 of 52', '28 of 52']);
 });
 
 test('the write-up does not read as AI-made', () => {
@@ -70,5 +70,5 @@ test('the write-up says an approved reply is sent, and only an approved one', ()
 test('the write-up says replies use the price list, and what to check in them', () => {
   const text = textOf(page());
   assert.match(text, /reads a short file with prices/);
-  assert.match(text, /adds up some large orders wrongly/);
+  assert.match(text, /Code looks up the prices, does the sum/);
 });

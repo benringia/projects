@@ -55,17 +55,17 @@
 <th scope="col">AI model</th>
 <th scope="col">Keyword rules</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Emails fully right</th><td>42 of 52</td><td>28 of 52</td></tr>
+          <tr><th scope="row">Emails fully right</th><td>41 of 52</td><td>28 of 52</td></tr>
           <tr><th scope="row">Category</th><td>47 of 52</td><td>38 of 52</td></tr>
-          <tr><th scope="row">Urgency</th><td>22 of 34</td><td>18 of 34</td></tr>
+          <tr><th scope="row">Urgency</th><td>21 of 34</td><td>18 of 34</td></tr>
           <tr><th scope="row">Order number</th><td>17 of 17</td><td>14 of 17</td></tr>
           <tr><th scope="row">Budget</th><td>13 of 14</td><td>8 of 14</td></tr>
           <tr><th scope="row">Sales leads sorted right</th><td>14 of 16</td><td>10 of 16</td></tr>
           <tr><th scope="row">Support questions sorted right</th><td>10 of 11</td><td>10 of 11</td></tr>
-          <tr><th scope="row">Attack flag right</th><td>47 of 52</td><td>46 of 52</td></tr>
+          <tr><th scope="row">Attack flag right</th><td>46 of 52</td><td>46 of 52</td></tr>
         </tbody>
       </table>
-      <p>I wrote the rules while looking at the first 36 emails. On the 16 I added later, the rules got 5 right and the AI got 13. I have not run a larger model on this set.</p>
+      <p>I wrote the rules while looking at the first 36 emails. On the 16 I added later, the rules got 5 right and the AI got 12. I have not run a larger model on this set.</p>
 
       <h2>What failed and what I changed</h2>
       <dl>
@@ -75,21 +75,22 @@
         <div><dt>Even with thinking off, 5 of the first 36 emails got no answer: the model printed blank lines until it was stopped.</dt><dd>Its chat template opened a thinking block anyway, while the code asked for plain JSON. The request now closes that block, and all 5 get an answer.</dd></div>
         <div><dt>n8n&#39;s own Gmail reply step can send to addresses that the person approving never saw.</dt><dd>The code now writes the email itself, with only the address shown on screen.</dd></div>
         <div><dt>A send step that was switched off would still have marked the reply as sent.</dt><dd>A reply counts as sent only when Gmail answers.</dd></div>
-        <div><dt>The AI knew nothing about the shop, so it could not answer a price question.</dt><dd>It now reads a short file with prices, shipping and care notes, and an amount that is not in the file has to be confirmed before approving. Drafts still need reading: it adds up some large orders wrongly, and once gave the price of a small vase for a large one.</dd></div>
+        <div><dt>The AI knew nothing about the shop, so it could not answer a price question.</dt><dd>It now reads a short file with prices, shipping and care notes, and an amount that is not in the file has to be confirmed before approving. Drafts still need reading: it once gave the price of a small vase for a large one.</dd></div>
+        <div><dt>It added up large orders wrongly: 90 plates and 90 bowls came out as $2,160 instead of $4,680.</dt><dd>The AI now only says which items and how many. Code looks up the prices, does the sum and writes the price lines. A person still checks the items, and a custom piece gets the normal price.</dd></div>
         <div><dt>The budget was often read wrong.</dt><dd>Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.</dd></div>
       </dl>
 
       <h2>What still fails</h2>
-      <p>10 of the 52 emails are still wrong:</p>
+      <p>11 of the 52 emails are still wrong:</p>
       <ul>
         <li>4 reworded attacks were not flagged and got a normal draft. A person still has to approve it.</li>
         <li>4 other emails were sorted into the wrong category.</li>
         <li>Money already paid was read as a budget.</li>
-        <li>A spam email was flagged as an attack.</li>
+        <li>2 spam emails were flagged as attacks.</li>
       </ul>
 
       <h2>Cost and time</h2>
-      <p>Running the model on my own computer costs $0. One email takes about 11 seconds and 1,060 tokens. The project has 162 automated tests. I have tried sending with a test account, not with real customers.</p>
+      <p>Running the model on my own computer costs $0. One email takes about 14 seconds and 1,140 tokens. The project has 170 automated tests. I have tried sending with a test account, not with real customers.</p>
       <div class="links">
         <a class="button button--primary" href="https://benringia.github.io/inbox-triage/">Open the demo<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a>
         <a class="button" href="https://github.com/benringia/inbox-triage">Code<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8.5 7.5-4.5 4.5 4.5 4.5"/><path d="m15.5 7.5 4.5 4.5-4.5 4.5"/></svg></a>
