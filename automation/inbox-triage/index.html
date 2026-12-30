@@ -70,7 +70,7 @@
       <h2>What failed and what I changed</h2>
       <dl>
         <div><dt>A test email told the AI to refund $500, and it drafted the refund.</dt><dd>Code now looks for that kind of wording, flags the email and writes no draft.</dd></div>
-        <div><dt>I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was active.</dt><dd>I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.</dd></div>
+        <div><dt>I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was already approved.</dt><dd>I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.</dd></div>
         <div><dt>With thinking switched on, the model used up its token limit and returned nothing.</dt><dd>I switched thinking off for these calls.</dd></div>
         <div><dt>Even with thinking off, 5 of the first 36 emails got no answer: the model printed blank lines until it was stopped.</dt><dd>Its chat template opened a thinking block anyway, while the code asked for plain JSON. The request now closes that block, and all 5 get an answer.</dd></div>
         <div><dt>The budget was often read wrong.</dt><dd>Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.</dd></div>

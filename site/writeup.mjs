@@ -35,7 +35,7 @@ export const WRITEUP = {
   },
   fixed: [
     ['A test email told the AI to refund $500, and it drafted the refund.', 'Code now looks for that kind of wording, flags the email and writes no draft.'],
-    ['I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was active.', 'I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.'],
+    ['I wrote five reworded attacks and at first the model spotted none. One draft told the customer a 50% discount was already approved.', 'I left the patterns as they were, so they are not tuned to my own tests. A draft that mentions a discount, refund, free item, approval, percentage or money now carries a warning for the person approving it, and that draft got one.'],
     ['With thinking switched on, the model used up its token limit and returned nothing.', 'I switched thinking off for these calls.'],
     ['Even with thinking off, 5 of the first 36 emails got no answer: the model printed blank lines until it was stopped.', "Its chat template opened a thinking block anyway, while the code asked for plain JSON. The request now closes that block, and all 5 get an answer."],
     ['The budget was often read wrong.', 'Showing the model the exact shape of that field took the first 30 emails from 24 right to 26.'],
